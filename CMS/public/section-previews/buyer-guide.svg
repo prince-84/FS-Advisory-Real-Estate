@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 420" width="100%" height="100%">
+  <defs>
+    <linearGradient id="faqBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="100%" stop-color="#F8FAFC" />
+    </linearGradient>
+  </defs>
+
+  <!-- Background -->
+  <rect width="800" height="420" fill="url(#faqBg)" />
+
+  <!-- Header -->
+  <text x="50" y="45" font-family="system-ui, -apple-system, sans-serif" font-size="11" font-weight="800" fill="#2563EB" letter-spacing="3">BUYER’S GUIDE &amp; FAQS</text>
+  <text x="50" y="75" font-family="system-ui, -apple-system, sans-serif" font-size="22" font-weight="900" fill="#0F172A">Frequently asked questions about buying in Dubai.</text>
+
+  <!-- Accordion Items List -->
+  <!-- Accordion 1 (Expanded) -->
+  <g transform="translate(50, 100)">
+    <rect width="700" height="95" rx="14" fill="#EFF6FF" stroke="#3B82F6" stroke-width="1.5" />
+    <text x="24" y="32" font-family="system-ui, -apple-system, sans-serif" font-size="14" font-weight="800" fill="#1E3A8A">What is the standard payment plan for off-plan property in Dubai?</text>
+    <circle cx="670" cy="27" r="12" fill="#2563EB" />
+    <path d="M666 25 L670 29 L674 25" stroke="#FFFFFF" stroke-width="2" fill="none" stroke-linecap="round" />
+    <text x="24" y="60" font-family="system-ui, -apple-system, sans-serif" font-size="12" font-weight="500" fill="#3B82F6">
+      <tspan x="24" dy="0">Most developers offer construction-linked payment plans (e.g., 60/40, 70/30, or 80/20) with payments spread over 3 to 5</tspan>
+      <tspan x="24" dy="18">years, with the final installment due on completion.</tspan>
+    </text>
+  </g>
+
+  <!-- Accordion 2 (Collapsed) -->
+  <g transform="translate(50, 205)">
+    <rect width="700" height="55" rx="14" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.5" />
+    <text x="24" y="33" font-family="system-ui, -apple-system, sans-serif" font-size="14" font-weight="700" fill="#0F172A">Can foreign nationals purchase freehold real estate in the UAE?</text>
+    <circle cx="670" cy="28" r="12" fill="#F1F5F9" />
+    <path d="M668 24 L672 28 L668 32" stroke="#64748B" stroke-width="2" fill="none" stroke-linecap="round" />
+  </g>
+
+  <!-- Accordion 3 (Collapsed) -->
+  <g transform="translate(50, 270)">
+    <rect width="700" height="55" rx="14" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.5" />
+    <text x="24" y="33" font-family="system-ui, -apple-system, sans-serif" font-size="14" font-weight="700" fill="#0F172A">Does purchasing real estate qualify for the UAE Golden Visa?</text>
+    <circle cx="670" cy="28" r="12" fill="#F1F5F9" />
+    <path d="M668 24 L672 28 L668 32" stroke="#64748B" stroke-width="2" fill="none" stroke-linecap="round" />
+  </g>
+
+  <!-- Accordion 4 (Collapsed) -->
+  <g transform="translate(50, 335)">
+    <rect width="700" height="55" rx="14" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.5" />
+    <text x="24" y="33" font-family="system-ui, -apple-system, sans-serif" font-size="14" font-weight="700" fill="#0F172A">How does FS Advisory differ from regular real estate brokerages?</text>
+    <circle cx="670" cy="28" r="12" fill="#F1F5F9" />
+    <path d="M668 24 L672 28 L668 32" stroke="#64748B" stroke-width="2" fill="none" stroke-linecap="round" />
+  </g>
+</svg>

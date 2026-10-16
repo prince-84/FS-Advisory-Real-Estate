@@ -1,0 +1,66 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --background: #F9F7F2;
+    --foreground: #1C1B1A;
+    --gold: #B89562;
+    --gold-light: #C5A47E;
+    --gold-dark: #9E7D4E;
+    --muted: #6E6C68;
+    --border: #E8E3DA;
+  }
+  
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    overflow-x: hidden;
+  }
+}
+
+.font-serif-luxury {
+  font-family: 'Cormorant Garamond', 'Playfair Display', Georgia, serif;
+}
+
+.font-cinzel {
+  font-family: var(--font-cinzel), 'Cinzel', serif;
+}
+
+.font-poppins {
+  font-family: var(--font-poppins), 'Poppins', sans-serif;
+}
+
+.font-inter {
+  font-family: var(--font-inter), 'Inter', sans-serif;
+}
+
+.font-playfair {
+  font-family: var(--font-playfair), 'Playfair Display', Georgia, serif;
+}
+
+/* Custom luxury gradients */
+.bg-cream {
+  background-color: #F9F7F2;
+}
+
+.bg-gold-gradient {
+  background: linear-gradient(135deg, #C5A47E 0%, #B89562 100%);
+}
+
+.bg-gold-gradient:hover {
+  background: linear-gradient(135deg, #B89562 0%, #A58352 100%);
+}
+
+.text-gold {
+  color: #B89562;
+}
+
+.border-gold {
+  border-color: #B89562;
+}
+
+/* Smooth fade gradient for hero image container */
+.hero-image-overlay-gradient {
+  background: linear-gradient(90deg, #F9F7F2 0%, rgba(249, 247, 242, 0.8) 15%, rgba(249, 247, 242, 0) 40%);
+}

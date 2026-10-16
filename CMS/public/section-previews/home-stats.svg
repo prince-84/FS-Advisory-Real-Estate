@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 420" width="100%" height="100%">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0F172A" />
+      <stop offset="100%" stop-color="#1E293B" />
+    </linearGradient>
+    <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#F59E0B" />
+      <stop offset="100%" stop-color="#D97706" />
+    </linearGradient>
+    <linearGradient id="blueCard" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#1E293B" />
+      <stop offset="100%" stop-color="#0F172A" />
+    </linearGradient>
+  </defs>
+
+  <!-- Background -->
+  <rect width="800" height="420" fill="url(#bgGrad)" />
+  
+  <!-- Subtle Header -->
+  <text x="400" y="55" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="12" font-weight="700" fill="#38BDF8" letter-spacing="3">VERIFIED TRACK RECORD</text>
+  <text x="400" y="85" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="20" font-weight="800" fill="#FFFFFF">Advisory Performance &amp; Market Footprint</text>
+
+  <!-- 4 Metric Cards Grid -->
+  <!-- Card 1 -->
+  <g transform="translate(40, 120)">
+    <rect width="165" height="230" rx="16" fill="url(#blueCard)" stroke="#334155" stroke-width="1.5" />
+    <circle cx="82" cy="55" r="26" fill="#1E3A8A" opacity="0.6" />
+    <text x="82" y="63" text-anchor="middle" font-size="22">👥</text>
+    <text x="82" y="125" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="34" font-weight="900" fill="url(#goldGrad)">500+</text>
+    <text x="82" y="160" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="14" font-weight="700" fill="#F8FAFC">Families Advised</text>
+    <text x="82" y="185" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="11" font-weight="500" fill="#94A3B8">Across UAE &amp; GCC</text>
+  </g>
+
+  <!-- Card 2 -->
+  <g transform="translate(225, 120)">
+    <rect width="165" height="230" rx="16" fill="url(#blueCard)" stroke="#3B82F6" stroke-width="2" />
+    <rect x="52" y="10" width="60" height="18" rx="9" fill="#2563EB" />
+    <text x="82" y="23" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="9" font-weight="800" fill="#FFFFFF">CAPITAL</text>
+    <circle cx="82" cy="55" r="26" fill="#1E3A8A" opacity="0.6" />
+    <text x="82" y="63" text-anchor="middle" font-size="22">🏛️</text>
+    <text x="82" y="125" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="28" font-weight="900" fill="#60A5FA">AED 1.2B+</text>
+    <text x="82" y="160" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="14" font-weight="700" fill="#F8FAFC">Transaction Value</text>
+    <text x="82" y="185" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="11" font-weight="500" fill="#94A3B8">Private Prime Real Estate</text>
+  </g>
+
+  <!-- Card 3 -->
+  <g transform="translate(410, 120)">
+    <rect width="165" height="230" rx="16" fill="url(#blueCard)" stroke="#334155" stroke-width="1.5" />
+    <circle cx="82" cy="55" r="26" fill="#065F46" opacity="0.5" />
+    <text x="82" y="63" text-anchor="middle" font-size="22">🛡️</text>
+    <text x="82" y="125" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="34" font-weight="900" fill="#34D399">100%</text>
+    <text x="82" y="160" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="14" font-weight="700" fill="#F8FAFC">Client First</text>
+    <text x="82" y="185" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="11" font-weight="500" fill="#94A3B8">Independent Advisory</text>
+  </g>
+
+  <!-- Card 4 -->
+  <g transform="translate(595, 120)">
+    <rect width="165" height="230" rx="16" fill="url(#blueCard)" stroke="#334155" stroke-width="1.5" />
+    <circle cx="82" cy="55" r="26" fill="#1E3A8A" opacity="0.6" />
+    <text x="82" y="63" text-anchor="middle" font-size="22">⭐</text>
+    <text x="82" y="125" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="34" font-weight="900" fill="url(#goldGrad)">10+</text>
+    <text x="82" y="160" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="14" font-weight="700" fill="#F8FAFC">Years Experience</text>
+    <text x="82" y="185" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="11" font-weight="500" fill="#94A3B8">In Dubai Prime Markets</text>
+  </g>
+</svg>
