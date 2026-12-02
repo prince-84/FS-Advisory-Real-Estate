@@ -876,7 +876,11 @@ class CmsInitialPagesSeeder extends Seeder
                             'sectionName' => '2. Office & Contact Details',
                             'isVisible' => true,
                             'title' => 'Office & Advisory Communications',
-                            'body' => 'Phone: +971 50 133 4567 • Email: info@fsadvisory.ae • Office: Business Bay, Dubai, UAE • Hours: Monday–Friday 9AM–6PM.',
+                            'address' => '3802, HDS Business Center, Cluster M, Dubai, United Arab Emirates',
+                            'office' => '3802, HDS Business Center, Cluster M, Dubai, United Arab Emirates',
+                            'phone' => '+971 52 447 4422',
+                            'email' => 'faraz@fsadvisory.ae',
+                            'body' => 'Phone: +971 52 447 4422 • Email: faraz@fsadvisory.ae • Office: 3802, HDS Business Center, Cluster M, Dubai, United Arab Emirates • Hours: Monday–Friday 9AM–6PM.',
                             'bgColor' => 'accent-light',
                             'images' => []
                         ]
@@ -891,7 +895,7 @@ class CmsInitialPagesSeeder extends Seeder
                             'sectionName' => '3. Booking Modal & WhatsApp Trigger',
                             'isVisible' => true,
                             'buttonText' => 'Book Strategy Session On WhatsApp',
-                            'buttonUrl' => 'https://wa.me/971501334567',
+                            'buttonUrl' => 'https://wa.me/971524474422',
                             'alignment' => 'center',
                             'bgColor' => 'accent-light',
                             'images' => []

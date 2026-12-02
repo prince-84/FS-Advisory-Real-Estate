@@ -1,6 +1,6 @@
 export type PageStatus = 'Published' | 'Draft';
 
-export type PageTemplate = 'Home' | 'About' | 'Advisory' | 'Opportunities' | 'Services' | 'Insights' | 'Contact' | 'Custom' | 'Blank';
+export type PageTemplate = 'Home' | 'About' | 'Advisory' | 'Opportunities' | 'Services' | 'Insights' | 'Contact' | 'Legal' | 'Custom' | 'Blank';
 
 export type BlockType = 'text' | 'image' | 'button' | 'section';
 
@@ -20,10 +20,14 @@ export interface BlockItem {
   icon?: string; // e.g. Icon path
   image?: string; // e.g. Card preview image
   link?: string; // e.g. Card target link
+  rating?: number | string; // e.g. Review star rating (1-5)
 }
 
 export interface BlockContent {
   sectionName?: string; // Name of component/section (e.g. Hero Section, Stats Bar)
+  category?: string; // e.g. Category tag or eyebrow
+  lastUpdated?: string; // e.g. "21 August 2024"
+  notice?: string; // e.g. Advisory / disclaimer notice box text
   title?: string;
   subtitle?: string;
   body?: string;
@@ -66,6 +70,7 @@ export interface PageItem {
   metaTitle?: string;
   metaDescription?: string;
   metaKeywords?: string;
+  canonicalUrl?: string;
   blocks: PageBlock[];
 }
 

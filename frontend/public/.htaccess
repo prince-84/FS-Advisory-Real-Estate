@@ -1,0 +1,56 @@
+# ==============================================================================
+# FS Real Estate Advisory - cPanel & Apache SEO & Subdomain Security Rules
+# ==============================================================================
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # 1. Force HTTPS
+    RewriteCond %{HTTPS} !=on
+    RewriteCond %{HTTP_HOST} ^(www\.)?fsadvisory\.ae$ [NC]
+    RewriteRule ^ https://fsadvisory.ae%{REQUEST_URI} [R=301,L]
+
+    # 2. Force Canonical non-www (https://fsadvisory.ae)
+    RewriteCond %{HTTP_HOST} ^www\.fsadvisory\.ae$ [NC]
+    RewriteRule ^ https://fsadvisory.ae%{REQUEST_URI} [R=301,L]
+
+    # --------------------------------------------------------------------------
+    # 3. Subdomain Protection for Google Search Console & Crawlers
+    # Whitelisted server subdomains that MUST NOT be touched:
+    #   - api.fsadvisory.ae
+    #   - campaigns.fsadvisory.ae
+    #   - cms.fsadvisory.ae
+    #   - crm.fsadvisory.ae
+    #   - panel.fsadvisory.ae
+    #   - fsadvisory.ae / www.fsadvisory.ae
+    # All OTHER subdomains (e.g. mail.fsadvisory.ae, admin.fsadvisory.ae, webmail., cpanel., etc.)
+    # are blocked from Google Search Console and search crawler indexing.
+    # --------------------------------------------------------------------------
+    RewriteCond %{HTTP_HOST} \.fsadvisory\.ae$ [NC]
+    RewriteCond %{HTTP_HOST} !^(www\.)?fsadvisory\.ae$ [NC]
+    RewriteCond %{HTTP_HOST} !^api\.fsadvisory\.ae$ [NC]
+    RewriteCond %{HTTP_HOST} !^campaigns\.fsadvisory\.ae$ [NC]
+    RewriteCond %{HTTP_HOST} !^cms\.fsadvisory\.ae$ [NC]
+    RewriteCond %{HTTP_HOST} !^crm\.fsadvisory\.ae$ [NC]
+    RewriteCond %{HTTP_HOST} !^panel\.fsadvisory\.ae$ [NC]
+    RewriteRule ^ - [E=UNWANTED_SUBDOMAIN:1]
+</IfModule>
+
+# Apply X-Robots-Tag noindex to any blocked/unwanted subdomain
+<IfModule mod_headers.c>
+    # Tell Google and all search crawlers to NEVER index blocked/unwanted subdomains
+    Header always set X-Robots-Tag "noindex, nofollow, noarchive, nosnippet" env=UNWANTED_SUBDOMAIN
+
+    # Security Headers
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set X-Frame-Options "SAMEORIGIN"
+</IfModule>
+
+# Prevent directory indexing
+Options -Indexes
+
+# Protect sensitive files
+<FilesMatch "^\.(env|git|htaccess)">
+    Order allow,deny
+    Deny from all
+</FilesMatch>

@@ -3,7 +3,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { ChevronRight } from 'lucide-react';
-import { FormattedText, renderFormattedTitle } from '@/utils/formatText';
+import { FormattedText, renderFormattedTitle, detectHeadingTag } from '@/utils/formatText';
 
 interface ServicesHeroSectionProps {
   onOpenBooking?: () => void;
@@ -21,6 +21,7 @@ export default function ServicesHeroSection({ onOpenBooking, content }: Services
   const bodyText = content?.body || 'From advisory and management to legal and immigration support, our services are designed to protect your interests and simplify your journey across the UAE.';
   const primaryBtnText = content?.buttonText || 'BOOK STRATEGY SESSION';
   const secondaryBtnText = content?.secondaryButtonText || 'VIEW OUR SERVICES';
+  const HeadingTag = detectHeadingTag(content?.title, 'h1');
 
   return (
     <section className="relative w-full h-[613px] flex items-center overflow-hidden bg-[#F9F7F2] pt-20">
@@ -49,7 +50,7 @@ export default function ServicesHeroSection({ onOpenBooking, content }: Services
           
           {/* Main Headline - Cinzel Regular */}
           <div>
-            <h1 className="font-cinzel text-2xl sm:text-3xl lg:text-[42px] xl:text-[46px] font-normal leading-[1.2] tracking-tight uppercase">
+            <HeadingTag className="font-cinzel text-2xl sm:text-3xl lg:text-[42px] font-normal leading-[1.2] tracking-tight uppercase">
               {content?.title ? (
                 renderFormattedTitle(content.title, { goldColor: '#C5A47E' })
               ) : (
@@ -62,7 +63,7 @@ export default function ServicesHeroSection({ onOpenBooking, content }: Services
                   <span className="block text-[#1C1B1A]">REAL ESTATE</span>
                 </>
               )}
-            </h1>
+            </HeadingTag>
           </div>
 
           {/* Subtle Divider Line */}

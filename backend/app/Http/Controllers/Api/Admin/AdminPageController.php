@@ -64,6 +64,8 @@ class AdminPageController extends Controller
             'metaDescription' => 'nullable|string',
             'meta_keywords' => 'nullable|string',
             'metaKeywords' => 'nullable|string',
+            'canonical_url' => 'nullable|string',
+            'canonicalUrl' => 'nullable|string',
         ]);
 
         $slug = !empty($validated['slug']) ? Str::slug($validated['slug']) : Str::slug($validated['title']);
@@ -81,6 +83,7 @@ class AdminPageController extends Controller
             'meta_title' => $request->input('meta_title') ?? $request->input('metaTitle'),
             'meta_description' => $request->input('meta_description') ?? $request->input('metaDescription'),
             'meta_keywords' => $request->input('meta_keywords') ?? $request->input('metaKeywords'),
+            'canonical_url' => $request->input('canonical_url') ?? $request->input('canonicalUrl'),
         ]);
 
         if (!empty($validated['blocks']) && is_array($validated['blocks'])) {
@@ -130,6 +133,8 @@ class AdminPageController extends Controller
             'metaDescription' => 'nullable|string',
             'meta_keywords' => 'nullable|string',
             'metaKeywords' => 'nullable|string',
+            'canonical_url' => 'nullable|string',
+            'canonicalUrl' => 'nullable|string',
         ]);
 
         if (isset($validated['title'])) {
@@ -152,6 +157,9 @@ class AdminPageController extends Controller
         }
         if ($request->has('meta_keywords') || $request->has('metaKeywords')) {
             $page->meta_keywords = $request->input('meta_keywords') ?? $request->input('metaKeywords');
+        }
+        if ($request->has('canonical_url') || $request->has('canonicalUrl')) {
+            $page->canonical_url = $request->input('canonical_url') ?? $request->input('canonicalUrl');
         }
         $page->last_edited = 'Just now';
         $page->save();

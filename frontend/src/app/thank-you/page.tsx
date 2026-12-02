@@ -96,7 +96,7 @@ export default function ThankYouPage() {
 
               <div className="flex flex-wrap items-center gap-3 w-full sm:w-auto">
                 <a
-                  href="https://wa.me/971501334567"
+                  href="https://wa.me/971524474422"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center justify-center gap-2 bg-[#25D366] hover:bg-[#20ba5a] text-white font-poppins text-xs font-medium px-5 py-2.5 rounded-full transition-all shadow-sm"
@@ -105,11 +105,11 @@ export default function ThankYouPage() {
                   <span>Chat on WhatsApp</span>
                 </a>
                 <a
-                  href="tel:+971501334567"
+                  href="tel:+971524474422"
                   className="inline-flex items-center justify-center gap-2 bg-[#1C1B1A] hover:bg-[#33312E] text-white font-poppins text-xs font-medium px-5 py-2.5 rounded-full transition-all shadow-sm"
                 >
                   <Phone className="w-3.5 h-3.5 text-[#BFA16A]" />
-                  <span>Call +971 50 133 4567</span>
+                  <span>Call +971 52 447 4422</span>
                 </a>
               </div>
             </div>

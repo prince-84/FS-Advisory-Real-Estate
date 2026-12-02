@@ -1,0 +1,783 @@
+<?php
+
+namespace App\Http\Controllers\Web;
+
+use App\Http\Controllers\Controller;
+use App\Models\Page;
+use App\Models\Setting;
+use App\Models\Review;
+use App\Models\Faq;
+use Illuminate\Http\Request;
+use Illuminate\Http\Response;
+
+class FrontendController extends Controller
+{
+    /**
+     * Resolve robust, production-ready Canonical URL for any path or page
+     */
+    protected function getCanonicalUrl(string $path = '/', ?Page $page = null): string
+    {
+        if ($page && !empty($page->canonical_url)) {
+            $raw = trim($page->canonical_url);
+            if (str_starts_with($raw, 'http://') || str_starts_with($raw, 'https://')) {
+                $parsed = parse_url($raw);
+                $canonicalHost = strtolower($parsed['host'] ?? '');
+                if (in_array($canonicalHost, ['localhost', '127.0.0.1', 'fsadvisory.ae', 'www.fsadvisory.ae'], true) || str_contains($canonicalHost, '.test')) {
+                    $path = $parsed['path'] ?? '/';
+                } else {
+                    return $raw;
+                }
+            } else {
+                $path = '/' . ltrim($raw, '/');
+            }
+        }
+
+        $cleanPath = ($path === '/' || $path === '') ? '/' : '/' . trim($path, '/');
+
+        $host = strtolower(request()->getHost());
+        if (in_array($host, ['localhost', '127.0.0.1'], true) || str_contains($host, '.test')) {
+            return url($cleanPath);
+        }
+
+        return 'https://fsadvisory.ae' . ($cleanPath === '/' ? '/' : $cleanPath);
+    }
+
+    /**
+     * Retrieve page with blocks indexed by section_key
+     */
+    protected function getPageData(string $slug, array $defaultMeta = [])
+    {
+        $page = Page::with([
+            'blocks' => function ($q) {
+                $q->orderBy('order', 'asc');
+            }
+        ])->where('slug', $slug)->first();
+
+        $blocks = [];
+        if ($page && $page->blocks) {
+            foreach ($page->blocks as $block) {
+                if ($block->is_visible !== false) {
+                    $key = $block->section_key ?: $block->id;
+                    $blocks[$key] = $block->content;
+                }
+            }
+        }
+
+        $meta = [
+            'title' => $page?->meta_title ?: ($defaultMeta['title'] ?? 'FS Real Estate | Premier Luxury Properties & Advisory Dubai'),
+            'description' => $page?->meta_description ?: ($defaultMeta['description'] ?? 'Independent luxury real estate advisory and curated property investment opportunities for families and investors across Dubai and the UAE.'),
+            'keywords' => $page?->meta_keywords ?: ($defaultMeta['keywords'] ?? 'dubai real estate, luxury property, property advisory, dubai villas, penthouses, real estate investment'),
+            'canonical' => $this->getCanonicalUrl($slug === 'home' ? '/' : '/' . $slug, $page),
+        ];
+
+        return [$page, $blocks, $meta];
+    }
+
+    public function home()
+    {
+        [$page, $blocks, $meta] = $this->getPageData('home', [
+            'title' => 'FS Real Estate | Premier Luxury Properties & Advisory Dubai',
+            'description' => 'Independent luxury real estate advisory and curated property investment opportunities for families and investors across Dubai and the UAE.',
+        ]);
+
+        $reviews = Review::where('is_active', true)->orderBy('order', 'asc')->get();
+        $faqs = Faq::where('is_active', true)->orderBy('order', 'asc')->get();
+
+        return view('pages.home', compact('page', 'blocks', 'meta', 'reviews', 'faqs'));
+    }
+
+    public function about()
+    {
+        [$page, $blocks, $meta] = $this->getPageData('about', [
+            'title' => 'About Us | FS Real Estate Advisory Dubai',
+            'description' => 'Learn about FS Real Estate Advisory, our core values, leadership, and our established presence in Dubai, Karachi, and Miami.',
+        ]);
+
+        return view('pages.about', compact('page', 'blocks', 'meta'));
+    }
+
+    public function advisory()
+    {
+        [$page, $blocks, $meta] = $this->getPageData('advisory', [
+            'title' => 'Real Estate Advisory Framework | FS Advisory Dubai',
+            'description' => 'Independent property investment strategy and advisory framework engineered to protect your capital and maximize long-term wealth.',
+        ]);
+
+        return view('pages.advisory', compact('page', 'blocks', 'meta'));
+    }
+
+    public function opportunities()
+    {
+        [$page, $blocks, $meta] = $this->getPageData('opportunities', [
+            'title' => 'Curated Property Opportunities | FS Advisory Dubai',
+            'description' => 'Explore premier family living, lifestyle, and high-yield property investment opportunities across Dubai and the UAE.',
+        ]);
+
+        return view('pages.opportunities', compact('page', 'blocks', 'meta'));
+    }
+
+    public function services()
+    {
+        [$page, $blocks, $meta] = $this->getPageData('services', [
+            'title' => 'Comprehensive Real Estate Services | FS Advisory Dubai',
+            'description' => 'From property advisory and management to UAE Golden Visa and Power of Attorney support, discover our six disciplines under one contact.',
+        ]);
+
+        return view('pages.services', compact('page', 'blocks', 'meta'));
+    }
+
+    /**
+     * Dynamic Service Detail Page (/services/{slug})
+     */
+    public function serviceDetail($slug)
+    {
+        $cleanSlug = ltrim($slug, '/');
+        $page = Page::with([
+            'blocks' => function ($q) {
+                $q->orderBy('order', 'asc');
+            }
+        ])
+            ->where(function ($q) use ($cleanSlug) {
+                $q->where('slug', $cleanSlug)
+                    ->orWhere('slug', 'services/' . $cleanSlug)
+                    ->orWhere('id', 'service-' . $cleanSlug)
+                    ->orWhere('id', 'svc-' . $cleanSlug);
+            })
+            ->first();
+
+        if (!$page || strtolower($page->status) !== 'published') {
+            abort(404);
+        }
+
+        $blocks = [];
+        foreach ($page->blocks as $block) {
+            if ($block->is_visible !== false) {
+                $key = $block->section_key ?: $block->id;
+                $blocks[$key] = $block->content;
+            }
+        }
+
+        $heroBlock = $page->blocks->firstWhere('type', 'ServiceHeroSection')
+            ?? $page->blocks->firstWhere('section_key', 'serv-hero')
+            ?? $page->blocks->first();
+
+        $contentBlock = $page->blocks->firstWhere('type', 'ServiceContentSection')
+            ?? $page->blocks->firstWhere('section_key', 'serv-content')
+            ?? $page->blocks->skip(1)->first();
+
+        $hero = $heroBlock ? ($heroBlock->content ?? []) : [];
+        $content = $contentBlock ? ($contentBlock->content ?? []) : [];
+
+        $meta = [
+            'title' => $page->meta_title ?: ($page->page_name ?: $page->title) . ' | FS Real Estate Advisory Dubai',
+            'description' => $page->meta_description ?: 'Comprehensive real estate advisory and investment solutions tailored for Dubai and the UAE.',
+            'keywords' => $page->meta_keywords ?: 'dubai real estate, property advisory, uae property',
+            'canonical' => $this->getCanonicalUrl('/services/' . $cleanSlug, $page),
+        ];
+
+        // Fetch other service pages for sidebar
+        $otherServices = Page::where('id', '!=', $page->id)
+            ->where(function ($q) {
+                $q->where('template', 'Service')
+                    ->orWhere('id', 'like', 'service-%')
+                    ->orWhere('id', 'like', 'svc-%');
+            })
+            ->where('status', 'Published')
+            ->limit(6)
+            ->get();
+
+        return view('pages.service-detail', [
+            'page' => $page,
+            'hero' => $hero,
+            'contentBlock' => $content,
+            'blocks' => $blocks,
+            'otherServices' => $otherServices,
+            'meta' => $meta,
+        ]);
+    }
+
+    /**
+     * Dynamic Market Insight & Article Detail Page (/insights/{slug})
+     */
+    public function insightDetail($slug)
+    {
+        $cleanSlug = ltrim($slug, '/');
+        $page = Page::with([
+            'blocks' => function ($q) {
+                $q->orderBy('order', 'asc');
+            }
+        ])
+            ->where(function ($q) use ($cleanSlug) {
+                $q->where('slug', $cleanSlug)
+                    ->orWhere('slug', 'insights/' . $cleanSlug)
+                    ->orWhere('id', 'insight-' . $cleanSlug)
+                    ->orWhere('id', 'ins-' . $cleanSlug)
+                    ->orWhere('id', 'like', 'insight-' . $cleanSlug . '-%');
+            })
+            ->first();
+
+        if (!$page || strtolower($page->status) !== 'published') {
+            abort(404);
+        }
+
+        $blocks = [];
+        foreach ($page->blocks as $block) {
+            if ($block->is_visible !== false) {
+                $key = $block->section_key ?: $block->id;
+                $blocks[$key] = $block->content;
+            }
+        }
+
+        $heroBlock = $page->blocks->firstWhere('type', 'InsightHeroSection')
+            ?? $page->blocks->firstWhere('section_key', 'ins-hero')
+            ?? $page->blocks->first();
+
+        $contentBlock = $page->blocks->firstWhere('type', 'InsightContentSection')
+            ?? $page->blocks->firstWhere('section_key', 'ins-content')
+            ?? $page->blocks->skip(1)->first();
+
+        $hero = $heroBlock ? ($heroBlock->content ?? []) : [];
+        $content = $contentBlock ? ($contentBlock->content ?? []) : [];
+
+        $meta = [
+            'title' => $page->meta_title ?: ($page->page_name ?: $page->title) . ' | FS Advisory Dubai Insights',
+            'description' => $page->meta_description ?: ($hero['body'] ?? 'Comprehensive real estate market intelligence, reports, and investment analysis across Dubai and the UAE.'),
+            'keywords' => $page->meta_keywords ?: 'dubai real estate, property report, market insights, fs advisory',
+            'canonical' => $this->getCanonicalUrl('/insights/' . $cleanSlug, $page),
+        ];
+
+        // Fetch other/recent published articles for sidebar
+        $recentInsights = Page::where('id', '!=', $page->id)
+            ->where(function ($q) {
+                $q->where('template', 'Insight')
+                    ->orWhere('id', 'like', 'insight-%')
+                    ->orWhere('id', 'like', 'ins-art-%');
+            })
+            ->where('status', 'Published')
+            ->orderBy('created_at', 'desc')
+            ->limit(5)
+            ->get();
+
+        return view('pages.insight-detail', [
+            'page' => $page,
+            'hero' => $hero,
+            'contentBlock' => $content,
+            'blocks' => $blocks,
+            'recentInsights' => $recentInsights,
+            'meta' => $meta,
+        ]);
+    }
+
+    public function insights()
+    {
+        [$page, $blocks, $meta] = $this->getPageData('insights', [
+            'title' => 'Market Insights & Intelligence | FS Advisory Dubai',
+            'description' => 'Authoritative market analysis, investment guides, and real estate data that drive better investment decisions in the UAE.',
+        ]);
+
+        $dynamicArticles = Page::with([
+            'blocks' => function ($q) {
+                $q->orderBy('order', 'asc');
+            }
+        ])
+            ->where(function ($q) {
+                $q->where('template', 'Insight')
+                    ->orWhere('id', 'like', 'insight-%')
+                    ->orWhere('id', 'like', 'ins-art-%');
+            })
+            ->where('status', 'Published')
+            ->orderBy('created_at', 'desc')
+            ->get();
+
+        return view('pages.insights', compact('page', 'blocks', 'meta', 'dynamicArticles'));
+    }
+
+    public function marketInsights()
+    {
+        [$page, $blocks, $meta] = $this->getPageData('market-insights', [
+            'title' => 'Dubai Market Insights & Reports | FS Advisory Dubai',
+            'description' => 'In-depth research reports, community spotlights, and buyer guides for Dubai and UAE real estate markets.',
+        ]);
+
+        return view('pages.market-insights', compact('page', 'blocks', 'meta'));
+    }
+
+    public function contact()
+    {
+        [$page, $blocks, $meta] = $this->getPageData('contact', [
+            'title' => 'Contact Us | Book A Strategy Session | FS Advisory',
+            'description' => 'Get in touch with our team or schedule a complimentary 30-minute private consultation at our Dubai office.',
+        ]);
+
+        return view('pages.contact', compact('page', 'blocks', 'meta'));
+    }
+
+    public function kyc()
+    {
+        $meta = [
+            'title' => 'Client KYC & Onboarding | FS Advisory Dubai',
+            'description' => 'Complete your confidential Know-Your-Customer onboarding profile with FS Real Estate Advisory.',
+            'keywords' => 'kyc, client onboarding, fs advisory compliance',
+            'canonical' => $this->getCanonicalUrl('/kyc'),
+        ];
+
+        return view('pages.kyc', compact('meta'));
+    }
+
+    public function kycForm()
+    {
+        $meta = [
+            'title' => 'KYC Profile Submission | FS Advisory Dubai',
+            'description' => 'Confidential KYC compliance submission portal for investors and clients.',
+            'keywords' => 'kyc form, investor compliance, fs advisory',
+            'canonical' => $this->getCanonicalUrl('/kyc-form'),
+        ];
+
+        return view('pages.kyc-form', compact('meta'));
+    }
+
+    public function thankYou()
+    {
+        $meta = [
+            'title' => 'Thank You | FS Real Estate Advisory',
+            'description' => 'Your submission has been received. Our advisory team will contact you shortly.',
+            'keywords' => 'thank you, fs advisory',
+            'canonical' => $this->getCanonicalUrl('/thank-you'),
+        ];
+
+        return view('pages.thank-you', compact('meta'));
+    }
+
+    /**
+     * Handle Dynamic Custom CMS Pages
+     */
+    public function dynamic(string $slug)
+    {
+        // Don't intercept existing routes
+        if (in_array($slug, ['home', 'index.html', 'admin', 'api'])) {
+            return redirect('/');
+        }
+
+        $page = Page::with([
+            'blocks' => function ($q) {
+                $q->orderBy('order', 'asc');
+            }
+        ])->where('slug', $slug)->first();
+
+        if (!$page || strtolower($page->status) !== 'published') {
+            abort(404);
+        }
+
+        $blocks = [];
+        foreach ($page->blocks as $block) {
+            if ($block->is_visible !== false) {
+                $key = $block->section_key ?: $block->id;
+                $blocks[$key] = $block->content;
+            }
+        }
+
+        // Extract Hero Section block (HeroSection or first block)
+        $heroBlock = $page->blocks->firstWhere('type', 'HeroSection')
+            ?? $page->blocks->firstWhere('section_key', 'hero')
+            ?? $page->blocks->firstWhere('section_key', 'dynamic-hero')
+            ?? $page->blocks->first(function ($b) {
+                return stripos($b->type, 'hero') !== false || stripos($b->id, 'hero') !== false;
+            })
+            ?? $page->blocks->first();
+
+        $hero = $heroBlock ? ($heroBlock->content ?? []) : [];
+
+        // Remaining content blocks excluding hero
+        $contentBlocks = $page->blocks->filter(function ($b) use ($heroBlock) {
+            return !$heroBlock || $b->id !== $heroBlock->id;
+        });
+
+        $meta = [
+            'title' => $page->meta_title ?: $page->title . ' | FS Real Estate Advisory',
+            'description' => $page->meta_description ?: 'Independent luxury real estate advisory and property investment opportunities.',
+            'keywords' => $page->meta_keywords ?: 'dubai real estate, luxury property, property advisory',
+            'canonical' => $this->getCanonicalUrl('/' . ltrim($slug, '/'), $page),
+        ];
+
+        return view('pages.dynamic', compact('page', 'blocks', 'meta', 'hero', 'contentBlocks'));
+    }
+
+    /**
+     * Resolve site origin domain cleanly
+     */
+    protected function getSiteOrigin(): string
+    {
+        $host = strtolower(request()->getHost());
+        if (in_array($host, ['localhost', '127.0.0.1'], true) || str_contains($host, '.test')) {
+            return url('/');
+        }
+        return 'https://fsadvisory.ae';
+    }
+
+    /**
+     * Format timestamp to ISO 8601 UTC with microseconds matching sitemap standard
+     */
+    protected function formatLastmod($date = null): string
+    {
+        if ($date instanceof \DateTimeInterface) {
+            return $date->format('Y-m-d\TH:i:s.u\Z');
+        }
+        if (!empty($date)) {
+            try {
+                return (new \DateTime($date))->format('Y-m-d\TH:i:s.u\Z');
+            } catch (\Throwable $e) {
+            }
+        }
+        return gmdate('Y-m-d\TH:i:s.000000\Z');
+    }
+
+    /**
+     * Helper to render standardized XML urlset
+     */
+    protected function buildXmlUrlset(array $urls): string
+    {
+        $xml = '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
+        $xml .= '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\n";
+
+        foreach ($urls as $u) {
+            $xml .= "  <url>\n";
+            $xml .= "    <loc>" . htmlspecialchars($u['loc']) . "</loc>\n";
+            if (!empty($u['lastmod'])) {
+                $xml .= "    <lastmod>" . $u['lastmod'] . "</lastmod>\n";
+            }
+            if (!empty($u['changefreq'])) {
+                $xml .= "    <changefreq>" . $u['changefreq'] . "</changefreq>\n";
+            }
+            if (isset($u['priority'])) {
+                $xml .= "    <priority>" . $u['priority'] . "</priority>\n";
+            }
+            $xml .= "  </url>\n";
+        }
+
+        $xml .= '</urlset>';
+        return $xml;
+    }
+
+    /**
+     * Dynamic robots.txt controlled directly from database setting and subdomain filter
+     */
+    public function robots()
+    {
+        $host = strtolower(request()->getHost());
+        $allowedPublicDomains = [
+            'fsadvisory.ae',
+            'www.fsadvisory.ae',
+            'api.fsadvisory.ae',
+            'campaigns.fsadvisory.ae',
+            'crm.fsadvisory.ae',
+            'panel.fsadvisory.ae',
+            'localhost',
+            '127.0.0.1',
+        ];
+
+        // Strictly block CMS (cms.fsadvisory.ae) and unwanted subdomains from Google Search Console
+        if (str_starts_with($host, 'cms.') || str_starts_with($host, 'admin.') || (str_ends_with($host, 'fsadvisory.ae') && !in_array($host, $allowedPublicDomains, true))) {
+            $content = "User-agent: *\nDisallow: /\n";
+            return response($content, 200)
+                ->header('Content-Type', 'text/plain')
+                ->header('X-Robots-Tag', 'noindex, nofollow, noarchive, nosnippet')
+                ->header('Cache-Control', 'public, max-age=3600');
+        }
+
+        $indexingSetting = Setting::where('key', 'search_engine_indexing')->value('value');
+        $isIndexingEnabled = in_array($indexingSetting, ['1', 1, 'true', true], true);
+
+        $siteUrl = $this->getSiteOrigin();
+
+        if ($isIndexingEnabled) {
+            $content = "User-agent: *\n"
+                . "Allow: /\n"
+                . "Disallow: /admin/\n"
+                . "Disallow: /admin\n"
+                . "Disallow: /api/\n"
+                . "Disallow: /kyc-form\n"
+                . "Disallow: /thank-you\n\n"
+                . "Sitemap: {$siteUrl}/sitemap.xml\n";
+        } else {
+            $content = "User-agent: *\nDisallow: /\n\nSitemap: {$siteUrl}/sitemap.xml\n";
+        }
+
+        return response($content, 200)
+            ->header('Content-Type', 'text/plain')
+            ->header('Cache-Control', 'public, max-age=30');
+    }
+
+    /**
+     * Main Sitemap Index (Listing all modules tailored strictly for FS Advisory)
+     */
+    public function sitemap()
+    {
+        $host = strtolower(request()->getHost());
+
+        // Do not provide sitemap on CMS or unwanted subdomains
+        if (str_starts_with($host, 'cms.') || str_starts_with($host, 'admin.') || (str_ends_with($host, 'fsadvisory.ae') && !in_array($host, ['fsadvisory.ae', 'www.fsadvisory.ae', 'localhost', '127.0.0.1'], true))) {
+            return response("Sitemap not available on this subdomain.\n", 404, [
+                'Content-Type' => 'text/plain',
+                'X-Robots-Tag' => 'noindex, nofollow, noarchive, nosnippet',
+            ]);
+        }
+
+        $siteUrl = $this->getSiteOrigin();
+
+        // Database updated_at timestamps for this platform's modules
+        $pageLastMod = Page::where('is_fixed', true)->max('updated_at');
+        $serviceLastMod = Page::where(function ($q) {
+            $q->where('template', 'Service')->orWhere('id', 'like', 'service-%')->orWhere('id', 'like', 'svc-%');
+        })->max('updated_at') ?: $pageLastMod;
+        $insightLastMod = Page::where(function ($q) {
+            $q->where('template', 'Insight')->orWhere('id', 'like', 'insight-%')->orWhere('id', 'like', 'ins-%');
+        })->max('updated_at') ?: $pageLastMod;
+        $dynamicLastMod = Page::where('is_fixed', false)->where('status', 'Published')->max('updated_at') ?: $pageLastMod;
+        $legalLastMod = Page::whereIn('slug', ['privacy-policy', 'terms-conditions', 'disclaimer', 'cookie-policy'])->max('updated_at') ?: $pageLastMod;
+
+        $sitemaps = [
+            [
+                'loc' => $siteUrl . '/sitemap/page-sitemap.xml',
+                'lastmod' => $this->formatLastmod($pageLastMod),
+            ],
+            [
+                'loc' => $siteUrl . '/sitemap/service-sitemap.xml',
+                'lastmod' => $this->formatLastmod($serviceLastMod),
+            ],
+            [
+                'loc' => $siteUrl . '/sitemap/insight-sitemap.xml',
+                'lastmod' => $this->formatLastmod($insightLastMod),
+            ],
+            [
+                'loc' => $siteUrl . '/sitemap/dynamic-sitemap.xml',
+                'lastmod' => $this->formatLastmod($dynamicLastMod),
+            ],
+            [
+                'loc' => $siteUrl . '/sitemap/legal-sitemap.xml',
+                'lastmod' => $this->formatLastmod($legalLastMod),
+            ],
+        ];
+
+        return response($this->buildXmlUrlset($sitemaps), 200)
+            ->header('Content-Type', 'application/xml')
+            ->header('Cache-Control', 'public, max-age=60');
+    }
+
+    /**
+     * Sub-Sitemap: Core Website Pages of FS Advisory
+     */
+    public function pageSitemap()
+    {
+        $siteUrl = $this->getSiteOrigin();
+        $pages = Page::all();
+
+        $routes = [
+            ['path' => '/', 'slug' => 'home', 'priority' => '1.0', 'changefreq' => 'daily'],
+            ['path' => '/about', 'slug' => 'about', 'priority' => '0.8', 'changefreq' => 'weekly'],
+            ['path' => '/advisory', 'slug' => 'advisory', 'priority' => '0.8', 'changefreq' => 'weekly'],
+            ['path' => '/opportunities', 'slug' => 'opportunities', 'priority' => '0.9', 'changefreq' => 'daily'],
+            ['path' => '/services', 'slug' => 'services', 'priority' => '0.8', 'changefreq' => 'weekly'],
+            ['path' => '/insights', 'slug' => 'insights', 'priority' => '0.8', 'changefreq' => 'weekly'],
+            ['path' => '/contact', 'slug' => 'contact', 'priority' => '0.7', 'changefreq' => 'monthly'],
+            ['path' => '/kyc', 'slug' => 'kyc', 'priority' => '0.5', 'changefreq' => 'monthly'],
+        ];
+
+        $urls = [];
+        foreach ($routes as $r) {
+            $pageModel = $pages->firstWhere('slug', $r['slug']);
+            $urls[] = [
+                'loc' => $siteUrl . ($r['path'] === '/' ? '/' : $r['path']),
+                'lastmod' => $this->formatLastmod($pageModel?->updated_at),
+                'changefreq' => $r['changefreq'],
+                'priority' => $r['priority'],
+            ];
+        }
+
+        return response($this->buildXmlUrlset($urls), 200)
+            ->header('Content-Type', 'application/xml')
+            ->header('Cache-Control', 'public, max-age=60');
+    }
+
+    /**
+     * Sub-Sitemap: Real Estate Services (/services/{slug})
+     */
+    public function serviceSitemap()
+    {
+        $siteUrl = $this->getSiteOrigin();
+        $servicePages = Page::where('status', 'Published')
+            ->where(function ($q) {
+                $q->where('template', 'Service')
+                    ->orWhere('id', 'like', 'service-%')
+                    ->orWhere('id', 'like', 'svc-%');
+            })
+            ->get();
+
+        $urls = [];
+        foreach ($servicePages as $svc) {
+            $cleanSlug = ltrim($svc->slug, '/');
+            $urls[] = [
+                'loc' => $siteUrl . '/services/' . $cleanSlug,
+                'lastmod' => $this->formatLastmod($svc->updated_at),
+                'changefreq' => 'weekly',
+                'priority' => '0.8',
+            ];
+        }
+
+        return response($this->buildXmlUrlset($urls), 200)
+            ->header('Content-Type', 'application/xml')
+            ->header('Cache-Control', 'public, max-age=60');
+    }
+
+    /**
+     * Sub-Sitemap: Market Insights & Research Articles (/insights/{slug})
+     */
+    public function insightSitemap()
+    {
+        $siteUrl = $this->getSiteOrigin();
+        $insightPages = Page::where('status', 'Published')
+            ->where(function ($q) {
+                $q->where('template', 'Insight')
+                    ->orWhere('id', 'like', 'insight-%')
+                    ->orWhere('id', 'like', 'ins-%');
+            })
+            ->get();
+
+        $urls = [];
+        foreach ($insightPages as $ins) {
+            $cleanSlug = ltrim($ins->slug, '/');
+            $urls[] = [
+                'loc' => $siteUrl . '/insights/' . $cleanSlug,
+                'lastmod' => $this->formatLastmod($ins->updated_at),
+                'changefreq' => 'weekly',
+                'priority' => '0.8',
+            ];
+        }
+
+        return response($this->buildXmlUrlset($urls), 200)
+            ->header('Content-Type', 'application/xml')
+            ->header('Cache-Control', 'public, max-age=60');
+    }
+
+    /**
+     * Sub-Sitemap: Custom Dynamic Pages Created in CMS (/{slug})
+     */
+    public function dynamicSitemap()
+    {
+        $siteUrl = $this->getSiteOrigin();
+        $excludeSlugs = [
+            'home',
+            'about',
+            'advisory',
+            'opportunities',
+            'services',
+            'insights',
+            'market-insights',
+            'contact',
+            'kyc',
+            'kyc-form',
+            'thank-you',
+            'privacy-policy',
+            'terms-conditions',
+            'disclaimer',
+            'cookie-policy'
+        ];
+
+        $dynamicPages = Page::where('status', 'Published')
+            ->where('is_fixed', false)
+            ->whereNotIn('slug', $excludeSlugs)
+            ->where(function ($q) {
+                $q->where('template', 'Dynamic')
+                    ->orWhere('template', 'Custom')
+                    ->orWhereNull('template')
+                    ->orWhereNotIn('template', ['Service', 'Insight', 'Legal']);
+            })
+            ->get();
+
+        $urls = [];
+        foreach ($dynamicPages as $dp) {
+            $cleanSlug = ltrim($dp->slug, '/');
+            $urls[] = [
+                'loc' => $siteUrl . '/' . $cleanSlug,
+                'lastmod' => $this->formatLastmod($dp->updated_at),
+                'changefreq' => 'weekly',
+                'priority' => '0.8',
+            ];
+        }
+
+        return response($this->buildXmlUrlset($urls), 200)
+            ->header('Content-Type', 'application/xml')
+            ->header('Cache-Control', 'public, max-age=60');
+    }
+
+    /**
+     * Sub-Sitemap: Legal & Compliance Pages
+     */
+    public function legalSitemap()
+    {
+        $siteUrl = $this->getSiteOrigin();
+        $pages = Page::whereIn('slug', ['privacy-policy', 'terms-conditions', 'disclaimer', 'cookie-policy'])->get();
+
+        $legalSlugs = ['privacy-policy', 'terms-conditions', 'disclaimer', 'cookie-policy'];
+        $urls = [];
+        foreach ($legalSlugs as $lp) {
+            $pageModel = $pages->firstWhere('slug', $lp);
+            $urls[] = [
+                'loc' => $siteUrl . '/' . $lp,
+                'lastmod' => $this->formatLastmod($pageModel?->updated_at),
+                'changefreq' => 'monthly',
+                'priority' => '0.3',
+            ];
+        }
+
+        return response($this->buildXmlUrlset($urls), 200)
+            ->header('Content-Type', 'application/xml')
+            ->header('Cache-Control', 'public, max-age=60');
+    }
+
+    /**
+     * Generic Sub-Sitemap Dispatcher & Aliases
+     */
+    public function subSitemap(string $section)
+    {
+        return match ($section) {
+            'page-sitemap', 'page', 'pages' => $this->pageSitemap(),
+            'service-sitemap', 'service', 'services', 'project-sitemap', 'project', 'projects' => $this->serviceSitemap(),
+            'insight-sitemap', 'insight', 'insights', 'blog-sitemap', 'blog', 'blogs' => $this->insightSitemap(),
+            'dynamic-sitemap', 'dynamic' => $this->dynamicSitemap(),
+            'legal-sitemap', 'legal' => $this->legalSitemap(),
+            default => abort(404),
+        };
+    }
+
+    /**
+     * Store Consultation Inquiry
+     */
+    public function storeConsultation(Request $request)
+    {
+        $validated = $request->validate([
+            'name' => 'required|string|max:255',
+            'email' => 'required|email|max:255',
+            'phone' => 'required|string|max:100',
+            'interest' => 'nullable|string|max:255',
+            'message' => 'nullable|string',
+        ]);
+
+        \App\Models\Consultation::create([
+            'name' => $validated['name'],
+            'email' => $validated['email'],
+            'phone' => $validated['phone'],
+            'interest' => $validated['interest'] ?? 'General Consultation',
+            'message' => $validated['message'] ?? '',
+            'status' => 'Pending',
+        ]);
+
+        if ($request->wantsJson() || $request->ajax()) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Consultation booking submitted successfully.'
+            ]);
+        }
+
+        return redirect()->route('thank-you');
+    }
+}

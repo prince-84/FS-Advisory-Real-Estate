@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { ChevronRight } from 'lucide-react';
-import { renderFormattedTitle, FormattedText } from '@/utils/formatText';
+import { renderFormattedTitle, FormattedText, detectHeadingTag } from '@/utils/formatText';
 
 interface HeroSectionProps {
   onOpenBooking: () => void;
@@ -22,6 +22,7 @@ export default function HeroSection({ onOpenBooking, content }: HeroSectionProps
   const buttonText = content?.buttonText || 'BOOK CONSULTATION';
   const secondaryButtonText = content?.secondaryButtonText || 'EXPLORE OPPORTUNITIES';
   const heroImage = content?.images?.[0]?.url || '/home_hero.png';
+  const HeadingTag = detectHeadingTag(content?.title, 'h1');
 
   return (
     <section id="home" className="relative w-full min-h-screen flex items-center overflow-hidden bg-[#F9F7F2] pt-20">
@@ -54,8 +55,8 @@ export default function HeroSection({ onOpenBooking, content }: HeroSectionProps
               <FormattedText text={subtitle} />
             </span>
             
-            {/* Main Headline */}
-            <h1 className="font-cinzel text-2xl sm:text-3xl lg:text-[44px] xl:text-[48px] font-normal text-[#1C1B1A] leading-[1.2] tracking-normal">
+            {/* Main Headline - Dynamically follows CMS tag (h1, h2, h3, etc.) */}
+            <HeadingTag className="font-cinzel text-2xl sm:text-3xl lg:text-[42px] font-normal text-[#1C1B1A] leading-[1.2] tracking-normal">
               {content?.title ? (
                 renderFormattedTitle(content.title, { goldColor: '#B89562' })
               ) : (
@@ -67,7 +68,7 @@ export default function HeroSection({ onOpenBooking, content }: HeroSectionProps
                   <span className="block font-normal">LASTING VALUE.</span>
                 </>
               )}
-            </h1>
+            </HeadingTag>
           </div>
 
           {/* Subtle Divider Line */}

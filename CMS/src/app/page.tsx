@@ -114,6 +114,8 @@ export default function CMSMainPage() {
               p.meta_description || p.metaDescription || initialCorePage?.metaDescription || '',
             metaKeywords:
               p.meta_keywords || p.metaKeywords || initialCorePage?.metaKeywords || '',
+            canonicalUrl:
+              p.canonical_url || p.canonicalUrl || initialCorePage?.canonicalUrl || '',
             blocks: finalBlocks.length > 0 ? finalBlocks : initialCorePage?.blocks || [],
           };
         });

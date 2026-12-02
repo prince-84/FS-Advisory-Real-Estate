@@ -51,6 +51,10 @@ export async function apiRequest<T = any>(
     headers.set('Content-Type', 'application/json');
   }
 
+  if (!headers.has('Accept')) {
+    headers.set('Accept', 'application/json');
+  }
+
   const url = endpoint.startsWith('http') ? endpoint : `${API_BASE_URL}${endpoint}`;
   const response = await fetch(url, { ...options, headers });
 
@@ -62,7 +66,14 @@ export async function apiRequest<T = any>(
     throw new Error('Session expired or unauthorized. Please log in again.');
   }
 
-  const data = await response.json();
+  const text = await response.text();
+  let data: any;
+  try {
+    data = text ? JSON.parse(text) : {};
+  } catch {
+    throw new Error(`Server returned unexpected response (${response.status})`);
+  }
+
   if (!response.ok) {
     throw new Error(data.message || `Request failed with status ${response.status}`);
   }

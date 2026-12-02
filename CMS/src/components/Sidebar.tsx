@@ -1,19 +1,15 @@
 'use client';
 
-import React, { useState } from 'react';
+import React from 'react';
 import { 
   LayoutDashboard, 
   FileText, 
   Plus, 
-  Image as ImageIcon, 
   Settings, 
   LogOut, 
-  ChevronRight,
-  ChevronLeft,
-  ChevronDown,
-  Building2,
-  Lock,
-  Sparkles
+  ChevronRight, 
+  ChevronLeft, 
+  Building2 
 } from 'lucide-react';
 import { CMSView, PageItem } from '@/types/cms';
 
@@ -22,7 +18,7 @@ interface SidebarProps {
   setActiveView: (view: CMSView) => void;
   pages: PageItem[];
   onOpenCreateModal: () => void;
-  onEditPage: (pageId: string) => void;
+  onEditPage?: (pageId: string) => void;
   isCollapsed: boolean;
   setIsCollapsed: (collapsed: boolean) => void;
   onLogout?: () => void;
@@ -33,16 +29,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
   setActiveView,
   pages,
   onOpenCreateModal,
-  onEditPage,
   isCollapsed,
   setIsCollapsed,
   onLogout,
 }) => {
-  const [isCoreOpen, setIsCoreOpen] = useState(true);
-  const [isDynamicOpen, setIsDynamicOpen] = useState(true);
-
-  const corePages = pages.filter((p) => p.isFixed);
-  const dynamicPages = pages.filter((p) => !p.isFixed);
 
   return (
     <aside 
@@ -143,109 +133,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
           </nav>
         </div>
 
-        {/* 1. Core Fixed Website Pages Dropdown */}
-        {!isCollapsed && (
-          <div className="border border-slate-200/80 rounded-2xl p-1.5 bg-slate-50/50">
-            <button
-              onClick={() => setIsCoreOpen(!isCoreOpen)}
-              className="w-full flex items-center justify-between px-2.5 py-2 rounded-xl text-[11px] font-bold text-slate-700 uppercase tracking-wider hover:bg-slate-100 transition-colors group"
-            >
-              <div className="flex items-center gap-1.5">
-                <Lock className="w-3.5 h-3.5 text-blue-600" />
-                <span>Core Pages</span>
-                <span className="text-[10px] bg-blue-50 text-blue-700 font-semibold px-1.5 py-0.2 rounded-full border border-blue-200">
-                  {corePages.length}
-                </span>
-              </div>
-              <div className="flex items-center gap-1">
-                <span className="text-[10px] bg-slate-200/70 text-slate-600 px-1.5 py-0.2 rounded font-mono font-normal">
-                  Fixed
-                </span>
-                {isCoreOpen ? (
-                  <ChevronDown className="w-4 h-4 text-slate-400 group-hover:text-slate-700 transition-transform" />
-                ) : (
-                  <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-slate-700 transition-transform" />
-                )}
-              </div>
-            </button>
 
-            {isCoreOpen && (
-              <div className="space-y-0.5 pt-1.5 pr-1 animate-in fade-in slide-in-from-top-1 duration-150">
-                {corePages.map((page) => (
-                  <button
-                    key={page.id}
-                    onClick={() => onEditPage(page.id)}
-                    className="w-full flex items-center justify-between px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:bg-white hover:text-blue-600 hover:shadow-xs transition-all text-left group"
-                  >
-                    <span className="truncate max-w-[130px]">{page.title}</span>
-                    <span className="text-[10px] px-1.5 py-0.5 rounded bg-blue-50 text-blue-600 font-semibold group-hover:bg-blue-600 group-hover:text-white transition-colors">
-                      Core
-                    </span>
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
-        )}
-
-        {/* 2. Dynamic Pages Dropdown */}
-        {!isCollapsed && (
-          <div className="border border-slate-200/80 rounded-2xl p-1.5 bg-slate-50/50">
-            <button
-              onClick={() => setIsDynamicOpen(!isDynamicOpen)}
-              className="w-full flex items-center justify-between px-2.5 py-2 rounded-xl text-[11px] font-bold text-slate-700 uppercase tracking-wider hover:bg-slate-100 transition-colors group"
-            >
-              <div className="flex items-center gap-1.5">
-                <Sparkles className="w-3.5 h-3.5 text-emerald-600" />
-                <span>Dynamic Pages</span>
-                <span className="text-[10px] bg-emerald-50 text-emerald-700 font-semibold px-1.5 py-0.2 rounded-full border border-emerald-200">
-                  {dynamicPages.length}
-                </span>
-              </div>
-              <div className="flex items-center gap-1">
-                <span className="text-[10px] bg-emerald-100/60 text-emerald-700 px-1.5 py-0.2 rounded font-mono font-normal">
-                  Custom
-                </span>
-                {isDynamicOpen ? (
-                  <ChevronDown className="w-4 h-4 text-slate-400 group-hover:text-slate-700 transition-transform" />
-                ) : (
-                  <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-slate-700 transition-transform" />
-                )}
-              </div>
-            </button>
-
-            {isDynamicOpen && (
-              <div className="space-y-0.5 pt-1.5 pr-1 animate-in fade-in slide-in-from-top-1 duration-150">
-                {dynamicPages.length === 0 ? (
-                  <div className="px-3 py-2 text-[11px] text-slate-400 italic">
-                    No custom pages yet. Click "Add Dynamic Page" above to create one.
-                  </div>
-                ) : (
-                  <div className="space-y-0.5 max-h-40 overflow-y-auto">
-                    {dynamicPages.map((page) => (
-                      <button
-                        key={page.id}
-                        onClick={() => onEditPage(page.id)}
-                        className="w-full flex items-center justify-between px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:bg-white hover:text-emerald-700 hover:shadow-xs transition-all text-left group"
-                      >
-                        <span className="truncate max-w-[130px]">{page.title}</span>
-                        <span className={`text-[10px] px-1.5 py-0.5 rounded ${
-                          page.status === 'Published'
-                            ? 'bg-emerald-50 text-emerald-600 font-semibold'
-                            : 'bg-amber-50 text-amber-600 font-semibold'
-                        }`}>
-                          {page.status}
-                        </span>
-                      </button>
-                    ))}
-                  </div>
-                )}
-              </div>
-            )}
-          </div>
-        )}
-
-        {/* Media & Settings */}
+        {/* Settings */}
         <div>
           {!isCollapsed && (
             <div className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider px-3 mb-2">
@@ -253,18 +142,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
             </div>
           )}
           <nav className="space-y-1">
-            <button
-              onClick={() => setActiveView('media')}
-              className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors ${
-                activeView === 'media'
-                  ? 'bg-blue-600 text-white shadow-xs'
-                  : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
-              }`}
-            >
-              <ImageIcon className="w-5 h-5 shrink-0" />
-              {!isCollapsed && <span>Media Library</span>}
-            </button>
-
             <button
               onClick={() => setActiveView('settings')}
               className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors ${

@@ -24,6 +24,22 @@ backend/public/storage
 backend/public/hot
 backend/public/build
 
+FS-Advisory-Unified/storage/*.key
+FS-Advisory-Unified/storage/framework/cache/*
+FS-Advisory-Unified/storage/framework/sessions/*
+FS-Advisory-Unified/storage/framework/views/*
+FS-Advisory-Unified/storage/logs/*.log
+!FS-Advisory-Unified/storage/framework/cache/.gitignore
+!FS-Advisory-Unified/storage/framework/sessions/.gitignore
+!FS-Advisory-Unified/storage/framework/views/.gitignore
+!FS-Advisory-Unified/storage/logs/.gitignore
+FS-Advisory-Unified/public/storage
+FS-Advisory-Unified/public/hot
+FS-Advisory-Unified/public/build
+
+# Deployment & Backup Archives
+*.zip
+
 # Environment Files (Protect secrets)
 **/.env
 **/.env.backup

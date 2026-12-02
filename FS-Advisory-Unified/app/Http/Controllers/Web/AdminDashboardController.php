@@ -1,0 +1,921 @@
+<?php
+
+namespace App\Http\Controllers\Web;
+
+use App\Http\Controllers\Controller;
+use App\Models\Consultation;
+use App\Models\Page;
+use App\Models\PageBlock;
+use App\Models\SiteSetting;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Str;
+
+class AdminDashboardController extends Controller
+{
+    /**
+     * Show login form
+     */
+    public function showLogin()
+    {
+        if (Auth::check()) {
+            return redirect()->route('admin.dashboard');
+        }
+        return view('admin.login');
+    }
+
+    /**
+     * Handle login submission
+     */
+    public function login(Request $request)
+    {
+        $credentials = $request->validate([
+            'email' => 'required|email',
+            'password' => 'required',
+        ]);
+
+        $remember = $request->boolean('remember');
+
+        if (Auth::attempt($credentials, $remember)) {
+            $request->session()->regenerate();
+            return redirect()->intended(route('admin.dashboard'))->with('success', 'Welcome back to FS Advisory Admin Portal.');
+        }
+
+        return back()->withErrors([
+            'email' => 'Invalid email address or password.',
+        ])->onlyInput('email');
+    }
+
+    /**
+     * Handle logout
+     */
+    public function logout(Request $request)
+    {
+        Auth::logout();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
+        return redirect()->route('admin.login')->with('info', 'You have been logged out successfully.');
+    }
+
+    /**
+     * Admin Dashboard Overview
+     */
+    public function dashboard()
+    {
+        $totalPages = Page::count();
+        $totalBlocks = PageBlock::count();
+        $totalLeads = Consultation::count();
+        $recentLeads = Consultation::orderBy('created_at', 'desc')->take(5)->get();
+        $pages = Page::withCount('blocks')->orderBy('title', 'asc')->get();
+
+        return view('admin.dashboard', compact('totalPages', 'totalBlocks', 'totalLeads', 'recentLeads', 'pages'));
+    }
+
+    /**
+     * List all pages
+     */
+    public function pages()
+    {
+        $pages = Page::withCount('blocks')->orderBy('title', 'asc')->get();
+        return view('admin.pages.index', compact('pages'));
+    }
+
+    /**
+     * Show form to create a new page
+     */
+    public function createPage()
+    {
+        $page = new Page([
+            'status' => 'published',
+            'is_fixed' => false,
+            'global_sections' => [],
+        ]);
+
+        return view('admin.pages.create', compact('page'));
+    }
+
+    /**
+     * Store newly created page
+     */
+    public function storePage(Request $request)
+    {
+        $inputTitle = trim($request->input('title') ?: $request->input('page_name') ?: '');
+        if ($inputTitle !== '') {
+            $request->merge([
+                'title' => $inputTitle,
+                'page_name' => $inputTitle,
+            ]);
+        }
+
+        $validated = $request->validate([
+            'title' => 'required|string|max:255',
+            'page_name' => 'nullable|string|max:255',
+            'slug' => 'nullable|string|max:255',
+            'status' => 'nullable|in:published,draft',
+            'subtitle' => 'nullable|string|max:255',
+            'body' => 'nullable|string',
+            'meta_title' => 'nullable|string|max:255',
+            'meta_description' => 'nullable|string',
+            'meta_keywords' => 'nullable|string',
+            'global_sections' => 'nullable|array',
+            'hero_title' => 'nullable|string|max:255',
+            'hero_subtitle' => 'nullable|string|max:255',
+            'hero_body' => 'nullable|string',
+            'hero_button_text' => 'nullable|string|max:255',
+            'hero_button_url' => 'nullable|string|max:255',
+            'hero_secondary_button_text' => 'nullable|string|max:255',
+            'hero_secondary_button_url' => 'nullable|string|max:255',
+            'hero_image' => 'nullable|string|max:500',
+            'hero_image_file' => 'nullable|image|max:12288',
+        ]);
+
+        $rawTitle = !empty($validated['title']) ? $validated['title'] : 'Custom Page';
+        $pageName = trim(!empty($validated['page_name']) ? $validated['page_name'] : $rawTitle);
+
+        $rawSlug = !empty($validated['slug']) ? $validated['slug'] : $pageName;
+        $baseSlug = Str::slug($rawSlug) ?: 'custom-page';
+        $slug = $baseSlug;
+
+        // Unique slug check
+        $count = 1;
+        while (Page::where('slug', $slug)->exists()) {
+            $slug = $baseSlug . '-' . $count;
+            $count++;
+        }
+
+        $pageId = 'custom-' . $slug . '-' . time();
+
+        // Resolve Hero Image (default: /servicehero.png)
+        $heroImageUrl = '/servicehero.png';
+        if ($request->hasFile('hero_image_file') && $request->file('hero_image_file')->isValid()) {
+            $heroFile = $request->file('hero_image_file');
+            $uploadDir = public_path('uploads/hero');
+            if (!file_exists($uploadDir)) {
+                mkdir($uploadDir, 0755, true);
+            }
+            $ext = $heroFile->getClientOriginalExtension() ?: 'png';
+            $safeName = time() . '_' . Str::slug($slug) . '.' . $ext;
+            $heroFile->move($uploadDir, $safeName);
+            $heroImageUrl = '/uploads/hero/' . $safeName;
+        } elseif (!empty($validated['hero_image'])) {
+            $heroImageUrl = trim($validated['hero_image']);
+        }
+
+        $page = Page::create([
+            'id' => $pageId,
+            'page_name' => $pageName,
+            'title' => $pageName,
+            'slug' => $slug,
+            'status' => !empty($validated['status']) ? $validated['status'] : 'published',
+            'template' => 'Dynamic',
+            'is_fixed' => false,
+            'author' => 'FS Advisory Admin',
+            'last_edited' => now()->format('Y-m-d H:i:s'),
+            'meta_title' => !empty($validated['meta_title']) ? $validated['meta_title'] : ($pageName . ' | FS Real Estate Advisory'),
+            'meta_description' => !empty($validated['meta_description']) ? $validated['meta_description'] : ('Read more about ' . $pageName . ' at FS Real Estate Advisory Dubai.'),
+            'meta_keywords' => !empty($validated['meta_keywords']) ? $validated['meta_keywords'] : ($pageName . ', fs advisory, dubai real estate'),
+            'canonical_url' => 'https://fsadvisory.ae/' . ltrim($slug, '/'),
+            'global_sections' => is_array($request->input('global_sections')) ? array_values(array_filter($request->input('global_sections'))) : [],
+        ]);
+
+        // 1. Hero Showcase Section (Order 1, defaults to /servicehero.png)
+        $heroTitle = !empty($validated['hero_title']) ? trim($validated['hero_title']) : $pageName;
+        $heroSubtitle = !empty($validated['hero_subtitle']) ? trim($validated['hero_subtitle']) : (!empty($validated['subtitle']) ? trim($validated['subtitle']) : 'EXCLUSIVE REAL ESTATE ADVISORY');
+        $heroBody = !empty($validated['hero_body']) ? trim($validated['hero_body']) : 'Strategic, independent property advisory and market intelligence across Dubai and the United Arab Emirates.';
+        $heroBtnText = !empty($validated['hero_button_text']) ? trim($validated['hero_button_text']) : 'BOOK STRATEGY SESSION';
+        $heroBtnUrl = !empty($validated['hero_button_url']) ? trim($validated['hero_button_url']) : '#booking-modal';
+        $heroSecBtnText = !empty($validated['hero_secondary_button_text']) ? trim($validated['hero_secondary_button_text']) : 'EXPLORE OPPORTUNITIES';
+        $heroSecBtnUrl = !empty($validated['hero_secondary_button_url']) ? trim($validated['hero_secondary_button_url']) : '/opportunities';
+
+        PageBlock::create([
+            'id' => 'block-' . $slug . '-hero',
+            'page_id' => $page->id,
+            'type' => 'HeroSection',
+            'section_key' => 'hero',
+            'is_visible' => true,
+            'order' => 1,
+            'content' => [
+                'sectionName' => 'Hero Showcase Section',
+                'heading' => $heroTitle,
+                'title' => $heroTitle,
+                'page_name' => $pageName,
+                'subtitle' => $heroSubtitle,
+                'body' => $heroBody,
+                'image' => $heroImageUrl,
+                'images' => [
+                    [
+                        'id' => 'hero-img-' . $slug,
+                        'url' => $heroImageUrl,
+                        'alt' => $pageName,
+                        'caption' => 'Hero Banner',
+                    ]
+                ],
+                'buttonText' => $heroBtnText,
+                'buttonUrl' => $heroBtnUrl,
+                'secondaryButtonText' => $heroSecBtnText,
+                'secondaryButtonUrl' => $heroSecBtnUrl,
+            ],
+        ]);
+
+        // 2. Full In-Depth Content Block (Order 2)
+        PageBlock::create([
+            'id' => 'block-' . $slug . '-fullcontent',
+            'page_id' => $page->id,
+            'type' => 'FullContentSection',
+            'section_key' => 'FullContentSection',
+            'is_visible' => true,
+            'order' => 2,
+            'content' => [
+                'sectionName' => 'Full In-Depth Content',
+                'heading' => $pageName,
+                'page_name' => $pageName,
+                'title' => $pageName,
+                'subtitle' => $validated['subtitle'] ?? 'IN-DEPTH OVERVIEW & INSIGHTS',
+                'body' => $validated['body'] ?? '',
+            ],
+        ]);
+
+        // 3. FAQs Block (Order 3)
+        PageBlock::create([
+            'id' => 'block-' . $slug . '-faqs',
+            'page_id' => $page->id,
+            'type' => 'FaqSection',
+            'section_key' => 'FaqSection',
+            'is_visible' => true,
+            'order' => 3,
+            'content' => [
+                'sectionName' => 'FAQs',
+                'heading' => 'Frequently Asked Questions',
+                'subtitle' => 'ANSWERS & COMMON INQUIRIES',
+                'items' => [
+                    [
+                        'question' => 'What advisory services are provided for ' . $pageName . '?',
+                        'answer' => 'FS Advisory provides end-to-end bespoke guidance, regulatory compliance, portfolio structuring, and dedicated acquisition advisory tailored specifically to your objectives.',
+                    ],
+                    [
+                        'question' => 'How can I schedule a consultation with an FS Advisory partner?',
+                        'answer' => 'You can schedule a private strategic consultation via our booking portal or contact our advisory desk directly in Dubai.',
+                    ],
+                ],
+            ],
+        ]);
+
+        return redirect()->route('admin.pages.index')->with('success', "Page '{$pageName}' created successfully with dedicated Hero Section.");
+    }
+
+    /**
+     * Edit page and its blocks
+     */
+    public function editPage($id)
+    {
+        $page = Page::with(['blocks' => function ($q) {
+            $q->orderBy('order', 'asc');
+        }])->findOrFail($id);
+
+        // Ensure all pages (except 'home' which has dedicated Off-Plan section) have ONLY ONE Content section block
+        if ($page->slug !== 'home') {
+            $contentBlocks = $page->blocks->filter(function ($b) {
+                return in_array($b->section_key, ['FullContentSection', 'page-content', 'main-content', 'serv-content', 'ins-content'])
+                    || in_array($b->type, ['FullContentSection', 'ContentSection', 'ServiceContentSection', 'InsightContentSection', 'LegalContentSection'])
+                    || (stripos($b->section_key, 'content') !== false && stripos($b->section_key, 'hero') === false)
+                    || (stripos($b->type, 'content') !== false && stripos($b->type, 'hero') === false);
+            });
+
+            // If duplicate content blocks exist on this page, consolidate into ONE block and remove redundant ones
+            if ($contentBlocks->count() > 1) {
+                $primary = $contentBlocks->firstWhere('section_key', 'FullContentSection')
+                    ?? $contentBlocks->first(fn($b) => !empty($b->content['body']))
+                    ?? $contentBlocks->first();
+
+                foreach ($contentBlocks as $cb) {
+                    if ($cb->id !== $primary->id) {
+                        // Merge body if primary body is empty but secondary has content
+                        if (empty($primary->content['body']) && !empty($cb->content['body'])) {
+                            $pContent = $primary->content ?? [];
+                            $pContent['body'] = $cb->content['body'];
+                            $primary->content = $pContent;
+                            $primary->save();
+                        }
+                        $cb->delete();
+                    }
+                }
+
+                $page->load(['blocks' => function ($q) {
+                    $q->orderBy('order', 'asc');
+                }]);
+            } elseif ($contentBlocks->count() === 0) {
+                $maxOrder = $page->blocks->max('order') ?? 0;
+                PageBlock::create([
+                    'id' => 'block-' . $page->slug . '-fullcontent',
+                    'page_id' => $page->id,
+                    'type' => 'FullContentSection',
+                    'section_key' => 'FullContentSection',
+                    'is_visible' => true,
+                    'order' => $maxOrder + 1,
+                    'content' => [
+                        'sectionName' => 'Full In-Depth Content',
+                        'heading' => $page->page_name ?? $page->title,
+                        'title' => $page->page_name ?? $page->title,
+                        'subtitle' => 'IN-DEPTH OVERVIEW & INSIGHTS',
+                        'body' => '',
+                    ],
+                ]);
+
+                $page->load(['blocks' => function ($q) {
+                    $q->orderBy('order', 'asc');
+                }]);
+            }
+        }
+
+        // Ensure all pages have an FaqSection block
+        $hasFaqBlock = $page->blocks->contains(function ($b) {
+            return in_array($b->section_key, ['FaqSection', 'home-buyerguide', 'BuyerGuideHomeSection'])
+                || in_array($b->type, ['FaqSection', 'FaqsSection', 'BuyerGuideHomeSection']);
+        });
+
+        if (!$hasFaqBlock) {
+            $maxOrder = $page->blocks->max('order') ?? 0;
+            PageBlock::create([
+                'id' => 'block-' . $page->slug . '-faqs',
+                'page_id' => $page->id,
+                'type' => 'FaqSection',
+                'section_key' => 'FaqSection',
+                'is_visible' => true,
+                'order' => $maxOrder + 1,
+                'content' => [
+                    'sectionName' => 'FAQs',
+                    'heading' => 'Frequently Asked Questions',
+                    'subtitle' => 'ANSWERS & COMMON INQUIRIES',
+                    'items' => [
+                        [
+                            'question' => 'What advisory services are provided for ' . ($page->page_name ?? $page->title) . '?',
+                            'answer' => 'FS Advisory provides end-to-end bespoke guidance, regulatory compliance, portfolio structuring, and dedicated acquisition advisory tailored specifically to your objectives.',
+                        ],
+                        [
+                            'question' => 'How can I schedule a consultation with an FS Advisory partner?',
+                            'answer' => 'You can schedule a private strategic consultation via our booking portal or contact our advisory desk directly in Dubai.',
+                        ],
+                    ],
+                ],
+            ]);
+
+            $page->load(['blocks' => function ($q) {
+                $q->orderBy('order', 'asc');
+            }]);
+        }
+
+        return view('admin.pages.edit', compact('page'));
+    }
+
+    /**
+     * Update page and its blocks
+     */
+    public function updatePage(Request $request, $id)
+    {
+        $page = Page::with('blocks')->findOrFail($id);
+
+        $pageName = trim($request->input('page_name') ?: $request->input('title') ?: '');
+        if ($pageName !== '') {
+            $request->merge([
+                'title' => $pageName,
+                'page_name' => $pageName,
+            ]);
+        }
+
+        $validated = $request->validate([
+            'title' => 'required|string|max:255',
+            'page_name' => 'nullable|string|max:255',
+            'meta_title' => 'nullable|string|max:255',
+            'meta_description' => 'nullable|string',
+            'meta_keywords' => 'nullable|string',
+            'canonical_url' => 'nullable|string',
+            'status' => 'nullable|string',
+            'blocks' => 'nullable|array',
+        ]);
+
+        $page->update([
+            'page_name' => $pageName,
+            'title' => $pageName,
+            'meta_title' => $validated['meta_title'] ?? null,
+            'meta_description' => $validated['meta_description'] ?? null,
+            'meta_keywords' => $validated['meta_keywords'] ?? null,
+            'canonical_url' => (!empty($validated['canonical_url']) && !str_contains($validated['canonical_url'], 'localhost') && !str_contains($validated['canonical_url'], '127.0.0.1'))
+                ? trim($validated['canonical_url'])
+                : ('https://fsadvisory.ae' . ($page->slug === 'home' ? '/' : '/' . ltrim($page->slug, '/'))),
+            'status' => !empty($validated['status']) ? $validated['status'] : 'published',
+            'global_sections' => is_array($request->input('global_sections')) ? array_values(array_filter($request->input('global_sections'))) : [],
+        ]);
+
+        if (!empty($validated['blocks']) && is_array($validated['blocks'])) {
+            foreach ($validated['blocks'] as $blockId => $data) {
+                $block = PageBlock::where('id', $blockId)->where('page_id', $page->id)->first();
+                if ($block) {
+                    $content = $block->content ?? [];
+
+                    // Strip any HTML tags from heading/title so frontend h1 stays clean and fixed
+                    if (array_key_exists('heading', $data) || array_key_exists('page_name', $data) || array_key_exists('title', $data)) {
+                        $blockHeading = trim(strip_tags((string) ($data['heading'] ?? $data['page_name'] ?? $data['title'] ?? '')));
+                        $content['heading'] = $blockHeading;
+                        $content['title'] = $blockHeading;
+                        $content['page_name'] = $blockHeading;
+                    }
+                    if (array_key_exists('subtitle', $data)) {
+                        $content['subtitle'] = trim(strip_tags((string) ($data['subtitle'] ?? '')));
+                    }
+                    $isOppBlock = in_array($block->section_key, ['FeaturedOpportunitiesSection']) 
+                        || $block->id === 'home-opportunities' 
+                        || stripos($block->content['sectionName'] ?? '', 'Featured Opportunities') !== false;
+
+                    if ($isOppBlock) {
+                        unset($content['body']);
+                        unset($content['image']);
+                        unset($content['images']);
+                    } elseif (array_key_exists('body', $data)) {
+                        $rawBody = (string) ($data['body'] ?? '');
+                        $textOnly = trim(strip_tags($rawBody, '<img><iframe><video><audio><svg>'));
+                        $hasMedia = (bool) preg_match('/<(img|iframe|video|audio|svg)/i', $rawBody);
+                        if ($rawBody === '' || (!$hasMedia && $textOnly === '')) {
+                            $content['body'] = '';
+                        } else {
+                            $content['body'] = $rawBody;
+                        }
+                    }
+                    if (array_key_exists('buttonText', $data)) {
+                        $content['buttonText'] = trim(strip_tags((string) ($data['buttonText'] ?? '')));
+                    }
+                    if (array_key_exists('buttonUrl', $data)) {
+                        $content['buttonUrl'] = trim((string) ($data['buttonUrl'] ?? ''));
+                    }
+                    if (array_key_exists('secondaryButtonText', $data)) {
+                        $content['secondaryButtonText'] = trim(strip_tags((string) ($data['secondaryButtonText'] ?? '')));
+                    }
+                    if (array_key_exists('secondaryButtonUrl', $data)) {
+                        $content['secondaryButtonUrl'] = trim((string) ($data['secondaryButtonUrl'] ?? ''));
+                    }
+
+                    // For About Hero section, buttons are not needed
+                    $isAboutHero = ($block->id === 'about-hero' 
+                        || in_array($block->section_key, ['AboutHeroSection']) 
+                        || ($page->slug === 'about' && ($block->order === 1 || str_contains($block->id, 'hero'))));
+                    if ($isAboutHero) {
+                        unset($content['buttonText'], $content['buttonUrl'], $content['secondaryButtonText'], $content['secondaryButtonUrl']);
+                    }
+
+                    // Contact Details fields (phone, email, address, office, hours)
+                    if (array_key_exists('phone', $data)) {
+                        $content['phone'] = trim(strip_tags((string) ($data['phone'] ?? '')));
+                    }
+                    if (array_key_exists('email', $data)) {
+                        $content['email'] = trim(strip_tags((string) ($data['email'] ?? '')));
+                    }
+                    if (array_key_exists('address', $data)) {
+                        $content['address'] = trim(strip_tags((string) ($data['address'] ?? '')));
+                        $content['office'] = $content['address'];
+                    } elseif (array_key_exists('office', $data)) {
+                        $content['office'] = trim(strip_tags((string) ($data['office'] ?? '')));
+                        $content['address'] = $content['office'];
+                    }
+                    if (array_key_exists('hours', $data)) {
+                        $content['hours'] = trim(strip_tags((string) ($data['hours'] ?? '')));
+                    }
+
+                    // Contact Form & WhatsApp fields
+                    if (array_key_exists('whatsappTitle', $data)) {
+                        $content['whatsappTitle'] = trim(strip_tags((string) ($data['whatsappTitle'] ?? '')));
+                    }
+                    if (array_key_exists('whatsappSubtitle', $data)) {
+                        $content['whatsappSubtitle'] = trim(strip_tags((string) ($data['whatsappSubtitle'] ?? '')));
+                    }
+
+                    // Clean unneeded fields from Contact blocks
+                    $isContactHero = ($block->id === 'cnt-hero' || in_array($block->section_key, ['ContactHeroSection']));
+                    if ($isContactHero) {
+                        unset($content['buttonText'], $content['buttonUrl'], $content['secondaryButtonText'], $content['secondaryButtonUrl'], $content['image'], $content['images']);
+                    }
+                    $isContactInfo = ($block->id === 'cnt-info' || in_array($block->section_key, ['ContactDetailsSection']));
+                    if ($isContactInfo) {
+                        unset($content['body'], $content['buttonText'], $content['buttonUrl'], $content['secondaryButtonText'], $content['secondaryButtonUrl'], $content['image'], $content['images']);
+                    }
+                    $isContactForm = ($block->id === 'cnt-form' || in_array($block->section_key, ['BookingFormSection']));
+                    if ($isContactForm) {
+                        unset($content['body'], $content['secondaryButtonText'], $content['secondaryButtonUrl'], $content['image'], $content['images']);
+                    }
+
+                    // Clean unneeded button & image fields from Opportunities Section 2 (Explore Opportunities By)
+                    $isOppCategories = ($block->id === 'opp-categories' 
+                        || in_array($block->section_key, ['OpportunitiesSection']) 
+                        || ($page->slug === 'opportunities' && ($block->order === 2 || strpos($block->id, 'categories') !== false)));
+                    if ($isOppCategories) {
+                        unset($content['buttonText'], $content['buttonUrl'], $content['secondaryButtonText'], $content['secondaryButtonUrl'], $content['image'], $content['images']);
+                    }
+
+                    // Clean unneeded secondary button & items from Opportunities Section 3 (Platform Showcase)
+                    $isOppPlatform = ($block->id === 'opp-platform' 
+                        || in_array($block->section_key, ['OpportunitiesPlatformSection']) 
+                        || ($page->slug === 'opportunities' && ($block->order === 3 || strpos($block->id, 'platform') !== false)));
+                    if ($isOppPlatform) {
+                        unset($content['secondaryButtonText'], $content['secondaryButtonUrl'], $content['items']);
+                    }
+                    if (array_key_exists('bannerTitle', $data)) {
+                        $content['bannerTitle'] = trim(strip_tags((string) ($data['bannerTitle'] ?? '')));
+                    }
+                    if (array_key_exists('bannerBody', $data)) {
+                        $content['bannerBody'] = trim(strip_tags((string) ($data['bannerBody'] ?? '')));
+                    }
+                    if (array_key_exists('bannerButtonText', $data)) {
+                        $content['bannerButtonText'] = trim(strip_tags((string) ($data['bannerButtonText'] ?? '')));
+                    }
+                    if (array_key_exists('bannerButtonUrl', $data)) {
+                        $content['bannerButtonUrl'] = trim((string) ($data['bannerButtonUrl'] ?? ''));
+                    }
+
+                    // Block-level Hero / Primary / Showcase Image Upload from Local Machine
+                    $isContactBlock = ($page->slug === 'contact' || $page->id === 'core-contact' || in_array($block->section_key, ['ContactHeroSection', 'ContactDetailsSection', 'BookingFormSection']));
+                    if (!$isOppBlock && !$isContactBlock) {
+                        $blockHeroFile = $request->file("blocks.{$block->id}.hero_image_file")
+                                      ?? $request->file("blocks.{$block->id}.image_file")
+                                      ?? $request->file("blocks.{$block->id}.image");
+                        if ($blockHeroFile && $blockHeroFile->isValid()) {
+                            $folder = 'hero';
+                            $uploadDir = public_path('uploads/' . $folder);
+                            if (!file_exists($uploadDir)) {
+                                mkdir($uploadDir, 0755, true);
+                            }
+                            $ext = $blockHeroFile->getClientOriginalExtension() ?: 'jpg';
+                            $safeName = time() . '_' . \Illuminate\Support\Str::slug($block->id) . '.' . $ext;
+                            $blockHeroFile->move($uploadDir, $safeName);
+                            $heroUrl = '/uploads/' . $folder . '/' . $safeName;
+
+                            $content['image'] = $heroUrl;
+                            if (isset($content['images']) && is_array($content['images']) && count($content['images']) > 0) {
+                                $content['images'][0]['url'] = $heroUrl;
+                            } else {
+                                $content['images'] = [
+                                    [
+                                        'id' => $block->id . '-img',
+                                        'url' => $heroUrl,
+                                        'alt' => $content['heading'] ?? $content['title'] ?? 'Hero Image',
+                                        'caption' => 'Hero Banner'
+                                    ]
+                                ];
+                            }
+                        } elseif (isset($data['hero_image']) && trim($data['hero_image']) !== '') {
+                            $heroUrl = trim($data['hero_image']);
+                            $content['image'] = $heroUrl;
+                            if (isset($content['images']) && is_array($content['images']) && count($content['images']) > 0) {
+                                $content['images'][0]['url'] = $heroUrl;
+                            } else {
+                                $content['images'] = [
+                                    [
+                                        'id' => $block->id . '-img',
+                                        'url' => $heroUrl,
+                                        'alt' => $content['heading'] ?? $content['title'] ?? 'Hero Image',
+                                        'caption' => 'Hero Banner'
+                                    ]
+                                ];
+                            }
+                        }
+                    }
+
+                    // Support FAQs repeater or statistics / counter items / feature cards
+                    $isFaqBlockType = ($block->type === 'FaqSection' || $block->section_key === 'FaqSection' || in_array($block->section_key, ['home-buyerguide', 'BuyerGuideHomeSection']));
+                    if ($isFaqBlockType) {
+                        $savedFaqs = [];
+                        if (isset($data['items']) && is_array($data['items'])) {
+                            foreach ($data['items'] as $item) {
+                                $q = trim(strip_tags($item['question'] ?? $item['title'] ?? $item['label'] ?? ''));
+                                $a = trim($item['answer'] ?? $item['text'] ?? $item['value'] ?? $item['description'] ?? '');
+                                if ($q !== '' || $a !== '') {
+                                    $savedFaqs[] = [
+                                        'question' => $q,
+                                        'answer' => $a,
+                                        'title' => $q,
+                                        'label' => $q,
+                                        'text' => $a,
+                                        'value' => $a,
+                                    ];
+                                }
+                            }
+                        }
+                        $content['items'] = $savedFaqs;
+                    } elseif (isset($data['items']) && is_array($data['items'])) {
+                        $savedItems = [];
+                        foreach ($data['items'] as $idx => $item) {
+                            $existingItem = $content['items'][$idx] ?? [];
+                            $fig = array_key_exists('title', $item) ? trim(strip_tags((string) $item['title'])) : trim(strip_tags((string) ($item['figure'] ?? $item['label'] ?? ($existingItem['title'] ?? $existingItem['label'] ?? ''))));
+                            $txt = array_key_exists('description', $item) ? trim(strip_tags((string) $item['description'])) : trim(strip_tags((string) ($item['text'] ?? $item['value'] ?? ($existingItem['text'] ?? $existingItem['value'] ?? ''))));
+                            $subtitle = array_key_exists('subtitle', $item) ? trim(strip_tags((string) $item['subtitle'])) : trim(strip_tags((string) ($item['developer'] ?? ($existingItem['subtitle'] ?? $existingItem['developer'] ?? ''))));
+                            $badge = array_key_exists('badge', $item) ? trim(strip_tags((string) $item['badge'])) : trim(strip_tags((string) ($item['category'] ?? ($existingItem['badge'] ?? $existingItem['category'] ?? ''))));
+                            $score = array_key_exists('score', $item) ? trim(strip_tags((string) $item['score'])) : trim(strip_tags((string) ($existingItem['score'] ?? '')));
+                            
+                            // Check for uploaded image file
+                            $uploadedFile = $request->file("blocks.{$block->id}.items.{$idx}.image_file");
+                            if ($uploadedFile && $uploadedFile->isValid()) {
+                                $folder = 'opportunities';
+                                if (strpos($block->id, 'market') !== false || strpos($block->section_key, 'Market') !== false) {
+                                    $folder = 'markets';
+                                } elseif (strpos($block->id, 'advisory') !== false || strpos($block->section_key, 'Advisory') !== false || strpos($block->id, 'framework') !== false) {
+                                    $folder = 'advisory';
+                                }
+                                $uploadDir = public_path('uploads/' . $folder);
+                                if (!file_exists($uploadDir)) {
+                                    mkdir($uploadDir, 0755, true);
+                                }
+                                $ext = $uploadedFile->getClientOriginalExtension() ?: 'jpg';
+                                $safeName = time() . '_' . $idx . '_' . \Illuminate\Support\Str::slug(pathinfo($uploadedFile->getClientOriginalName(), PATHINFO_FILENAME)) . '.' . $ext;
+                                $uploadedFile->move($uploadDir, $safeName);
+                                $image = '/uploads/' . $folder . '/' . $safeName;
+                                $icon = $image;
+                            } else {
+                                $image = array_key_exists('image', $item) ? trim((string) $item['image']) : trim((string) ($existingItem['image'] ?? ''));
+                                $icon = array_key_exists('icon', $item) ? trim((string) $item['icon']) : trim((string) ($existingItem['icon'] ?? ''));
+                            }
+
+                            $link = (in_array($block->section_key, ['FeaturedOpportunitiesSection']) || $block->id === 'home-opportunities' || stripos($block->content['sectionName'] ?? '', 'Featured Opportunities') !== false)
+                                ? ''
+                                : (array_key_exists('link', $item) ? trim((string) $item['link']) : trim((string) ($existingItem['link'] ?? '')));
+
+                            if ($fig !== '' || $txt !== '' || $image !== '' || $icon !== '' || $badge !== '' || $score !== '') {
+                                $savedItems[] = [
+                                    'title' => $fig,
+                                    'figure' => $fig,
+                                    'label' => $fig,
+                                    'text' => $txt,
+                                    'value' => $txt,
+                                    'description' => $txt,
+                                    'subtitle' => $subtitle,
+                                    'developer' => $subtitle,
+                                    'badge' => $badge,
+                                    'category' => $badge,
+                                    'score' => $score,
+                                    'image' => $image ?: $icon,
+                                    'link' => $link,
+                                    'icon' => $icon ?: $image,
+                                ];
+                            }
+                        }
+                        $content['items'] = $savedItems;
+
+                        // Auto-generate clean plain-text description only for stats sections if no body provided
+                        if (empty($data['body']) && !empty($savedItems) && (strpos($block->section_key, 'Stat') !== false || strpos($block->id, 'stat') !== false)) {
+                            $summary = [];
+                            foreach ($savedItems as $si) {
+                                $summary[] = $si['figure'] . ' ' . $si['text'];
+                            }
+                            $content['body'] = implode(' • ', $summary);
+                        }
+                    }
+
+                    $block->is_visible = isset($data['is_visible']) ? ($data['is_visible'] !== '0' && $data['is_visible'] !== 0 && (bool) $data['is_visible']) : true;
+                    $block->order = isset($data['order']) ? (int) $data['order'] : $block->order;
+                    $block->content = $content;
+                    $block->save();
+                    $block->touch();
+                }
+            }
+        }
+
+        return redirect()->route('admin.pages.edit', $page->id)->with('success', 'Page and blocks updated successfully.');
+    }
+
+    /**
+     * Delete page
+     */
+    public function destroyPage($id)
+    {
+        $page = Page::findOrFail($id);
+
+        if ($page->is_fixed) {
+            return back()->with('error', "Core fixed page '{$page->title}' cannot be deleted as it is vital for platform navigation.");
+        }
+
+        $title = $page->page_name ?? $page->title;
+
+        // Cascade delete blocks
+        $page->blocks()->delete();
+        $page->delete();
+
+        return redirect()->route('admin.pages.index')->with('success', "Page '{$title}' has been deleted successfully.");
+    }
+
+    /**
+     * List all consultation leads
+     */
+    public function consultations()
+    {
+        $leads = Consultation::orderBy('created_at', 'desc')->paginate(15);
+        return view('admin.consultations.index', compact('leads'));
+    }
+
+    /**
+     * Update consultation status
+     */
+    public function updateConsultation(Request $request, $id)
+    {
+        $lead = Consultation::findOrFail($id);
+        $lead->update([
+            'status' => $request->input('status', 'Contacted'),
+        ]);
+
+        return back()->with('success', 'Lead status updated.');
+    }
+
+    /**
+     * Site Settings
+     */
+    public function settings()
+    {
+        $settings = SiteSetting::all()->pluck('value', 'key');
+        return view('admin.settings.index', compact('settings'));
+    }
+
+    /**
+     * Update Site Settings
+     */
+    public function updateSettings(Request $request)
+    {
+        $data = $request->except(['_token']);
+
+        foreach ($data as $key => $value) {
+            SiteSetting::updateOrCreate(
+                ['key' => $key],
+                ['value' => $value]
+            );
+        }
+
+        return back()->with('success', 'Site settings saved successfully.');
+    }
+
+    /**
+     * Dedicated Services Management Page
+     */
+    public function services()
+    {
+        $page = Page::with('blocks')->where('id', 'core-services')->first();
+        if (!$page) {
+            $page = Page::create([
+                'id' => 'core-services',
+                'title' => 'Comprehensive Services | FS Real Estate',
+                'slug' => 'services',
+                'status' => 'published',
+            ]);
+        }
+
+        $blocks = $page->blocks->keyBy('type');
+        $heroBlock = $blocks->get('ServicesHeroSection') ?? $page->blocks->firstWhere('section_key', 'serv-hero');
+        $disciplinesBlock = $blocks->get('ServicesDisciplinesSection') ?? $page->blocks->firstWhere('section_key', 'serv-disciplines');
+        $whoWeWorkWithBlock = $blocks->get('ServicesWhoWeWorkWithSection') ?? $page->blocks->firstWhere('section_key', 'serv-workwith');
+
+        return view('admin.services.index', compact('page', 'heroBlock', 'disciplinesBlock', 'whoWeWorkWithBlock'));
+    }
+
+    /**
+     * Update Services Content
+     */
+    public function updateServices(Request $request)
+    {
+        $page = Page::findOrFail('core-services');
+
+        // 1. Update Hero Block
+        if ($request->has('hero')) {
+            $heroData = $request->input('hero');
+            $heroBlock = PageBlock::firstOrNew(['page_id' => $page->id, 'type' => 'ServicesHeroSection']);
+            $currentContent = $heroBlock->content ?? [];
+            $currentContent['title'] = $heroData['title'] ?? ($currentContent['title'] ?? '');
+            $currentContent['body'] = $heroData['body'] ?? ($currentContent['body'] ?? '');
+            $currentContent['buttonText'] = $heroData['buttonText'] ?? 'BOOK STRATEGY SESSION';
+            $currentContent['secondaryButtonText'] = $heroData['secondaryButtonText'] ?? 'VIEW OUR SERVICES';
+            if (!empty($heroData['image_url'])) {
+                $currentContent['images'] = [['url' => $heroData['image_url']]];
+            }
+            $heroBlock->content = $currentContent;
+            $heroBlock->section_key = 'serv-hero';
+            $heroBlock->order = 1;
+            $heroBlock->is_visible = true;
+            $heroBlock->save();
+        }
+
+        // 2. Update Disciplines & Services List
+        if ($request->has('disciplines')) {
+            $discData = $request->input('disciplines');
+            $discBlock = PageBlock::firstOrNew(['page_id' => $page->id, 'type' => 'ServicesDisciplinesSection']);
+            $currentContent = $discBlock->content ?? [];
+            $currentContent['title'] = $discData['title'] ?? ($currentContent['title'] ?? '');
+            $currentContent['subtitle'] = $discData['subtitle'] ?? ($currentContent['subtitle'] ?? '');
+            $currentContent['buttonText'] = $discData['buttonText'] ?? 'View All Services';
+
+            if (!empty($discData['items']) && is_array($discData['items'])) {
+                $currentContent['items'] = array_values($discData['items']);
+            }
+            $discBlock->content = $currentContent;
+            $discBlock->section_key = 'serv-disciplines';
+            $discBlock->order = 2;
+            $discBlock->is_visible = true;
+            $discBlock->save();
+        }
+
+        return redirect()->route('admin.services.index')->with('success', 'Services page content updated successfully.');
+    }
+
+    /**
+     * Dedicated Insights Management Page
+     */
+    public function insights()
+    {
+        $insightsPage = Page::with('blocks')->where('id', 'core-insights')->first();
+        if (!$insightsPage) {
+            $insightsPage = Page::create([
+                'id' => 'core-insights',
+                'title' => 'Market Insights & Advisory Reports',
+                'slug' => 'insights',
+                'status' => 'published',
+            ]);
+        }
+
+        $marketInsightsPage = Page::with('blocks')->where('id', 'core-market-insights')->first();
+
+        $blocks = $insightsPage->blocks->keyBy('type');
+        $heroBlock = $blocks->get('InsightsHeroSection') ?? $insightsPage->blocks->firstWhere('section_key', 'ins-hero');
+        $cardsBlock = $blocks->get('InsightsCardsSection') ?? $insightsPage->blocks->firstWhere('section_key', 'ins-cards');
+
+        return view('admin.insights.index', compact('insightsPage', 'marketInsightsPage', 'heroBlock', 'cardsBlock'));
+    }
+
+    /**
+     * Update Insights Content
+     */
+    public function updateInsights(Request $request)
+    {
+        $page = Page::findOrFail('core-insights');
+
+        // 1. Update Hero Block
+        if ($request->has('hero')) {
+            $heroData = $request->input('hero');
+            $heroBlock = PageBlock::firstOrNew(['page_id' => $page->id, 'type' => 'InsightsHeroSection']);
+            $currentContent = $heroBlock->content ?? [];
+            $currentContent['title'] = $heroData['title'] ?? ($currentContent['title'] ?? '');
+            $currentContent['subtitle'] = $heroData['subtitle'] ?? ($currentContent['subtitle'] ?? '');
+            $currentContent['buttonText'] = $heroData['buttonText'] ?? 'Explore Insights';
+            $heroBlock->content = $currentContent;
+            $heroBlock->section_key = 'ins-hero';
+            $heroBlock->order = 1;
+            $heroBlock->is_visible = true;
+            $heroBlock->save();
+        }
+
+        // 2. Update Articles Cards
+        if ($request->has('cards')) {
+            $cardsData = $request->input('cards');
+            $cardsBlock = PageBlock::firstOrNew(['page_id' => $page->id, 'type' => 'InsightsCardsSection']);
+            $currentContent = $cardsBlock->content ?? [];
+            $currentContent['title'] = $cardsData['title'] ?? ($currentContent['title'] ?? 'Market Intelligence & Articles');
+            $currentContent['subtitle'] = $cardsData['subtitle'] ?? ($currentContent['subtitle'] ?? '');
+
+            if (!empty($cardsData['items']) && is_array($cardsData['items'])) {
+                $currentContent['items'] = array_values($cardsData['items']);
+            }
+            $cardsBlock->content = $currentContent;
+            $cardsBlock->section_key = 'ins-cards';
+            $cardsBlock->order = 2;
+            $cardsBlock->is_visible = true;
+            $cardsBlock->save();
+        }
+
+        return redirect()->route('admin.insights.index')->with('success', 'Market Insights and articles updated successfully.');
+    }
+
+    /**
+     * Upload an image from Summernote or rich-text editor
+     */
+    public function uploadMedia(Request $request)
+    {
+        $request->validate([
+            'image' => 'required|image|mimes:jpeg,png,jpg,gif,webp,svg|max:12288',
+        ]);
+
+        if ($request->hasFile('image') && $request->file('image')->isValid()) {
+            $file = $request->file('image');
+            $uploadDir = public_path('uploads/pages');
+            if (!file_exists($uploadDir)) {
+                mkdir($uploadDir, 0755, true);
+            }
+
+            $ext = $file->getClientOriginalExtension() ?: 'jpg';
+            $safeName = time() . '_' . \Illuminate\Support\Str::random(8) . '.' . strtolower($ext);
+            $file->move($uploadDir, $safeName);
+
+            $url = asset('uploads/pages/' . $safeName);
+
+            return response()->json([
+                'success' => true,
+                'url' => $url,
+            ]);
+        }
+
+        return response()->json([
+            'success' => false,
+            'message' => 'Upload failed or file invalid.',
+        ], 400);
+    }
+}

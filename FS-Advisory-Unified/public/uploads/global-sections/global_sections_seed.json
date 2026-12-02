@@ -1,0 +1,232 @@
+[
+    {
+        "name": "Home - Hero Banner",
+        "section_key": "home-hero",
+        "category": "Home Page",
+        "screenshot": "/uploads/global-sections/gs_home_hero.png",
+        "blade_view": "partials.global_sections.home-hero",
+        "description": "Primary luxury split hero banner with headline, tagline, and dual CTA buttons.",
+        "order": 1,
+        "is_active": true
+    },
+    {
+        "name": "Home - Key Statistics Counter",
+        "section_key": "home-stats",
+        "category": "Home Page",
+        "screenshot": "/uploads/global-sections/gs_home_stats.png",
+        "blade_view": "partials.global_sections.home-stats",
+        "description": "4-Metric statistics bar showcasing Families Advised, Transaction Value, and Experience.",
+        "order": 2,
+        "is_active": true
+    },
+    {
+        "name": "Home - Who We Are (3 Pillars)",
+        "section_key": "home-whoweare",
+        "category": "Home Page",
+        "screenshot": "/uploads/global-sections/gs_home_whoweare.png",
+        "blade_view": "partials.global_sections.home-whoweare",
+        "description": "3 core value feature pillars (Goal-Focused, Market Insight, Independent Advice).",
+        "order": 3,
+        "is_active": true
+    },
+    {
+        "name": "Home - Featured Opportunities",
+        "section_key": "home-opportunities",
+        "category": "Home Page",
+        "screenshot": "/uploads/global-sections/gs_home_opportunities.png",
+        "blade_view": "partials.global_sections.home-opportunities",
+        "description": "3 curated luxury property showcase cards (The Valley, Grand Polo Club, Dubai Hills).",
+        "order": 4,
+        "is_active": true
+    },
+    {
+        "name": "Home - Off-Plan Investment Showcase",
+        "section_key": "home-offplan",
+        "category": "Home Page",
+        "screenshot": "/uploads/global-sections/gs_home_offplan.png",
+        "blade_view": "partials.global_sections.home-offplan",
+        "description": "Dark luxury off-plan showcase banner with investment thesis and private booking.",
+        "order": 5,
+        "is_active": true
+    },
+    {
+        "name": "Home - Client Reviews Carousel",
+        "section_key": "home-reviews",
+        "category": "Home Page",
+        "screenshot": "/uploads/global-sections/gs_home_reviews.png",
+        "blade_view": "partials.global_sections.home-reviews",
+        "description": "Verified high-net-worth client testimonials carousel with ratings.",
+        "order": 6,
+        "is_active": true
+    },
+    {
+        "name": "Home - Buyer Guide & FAQs",
+        "section_key": "home-faqs",
+        "category": "Home Page",
+        "screenshot": "/uploads/global-sections/gs_home_faqs.png",
+        "blade_view": "partials.global_sections.home-faqs",
+        "description": "Interactive 2-column buyer guide FAQ accordion covering off-plan, visa, and escrow.",
+        "order": 7,
+        "is_active": true
+    },
+    {
+        "name": "About - Hero Banner",
+        "section_key": "about-hero",
+        "category": "About Page",
+        "screenshot": "/uploads/global-sections/gs_about_hero.png",
+        "blade_view": "partials.global_sections.about-hero",
+        "description": "About page executive heritage hero banner with skyline imagery.",
+        "order": 8,
+        "is_active": true
+    },
+    {
+        "name": "About - Key Stats Counter",
+        "section_key": "about-stats",
+        "category": "About Page",
+        "screenshot": "/uploads/global-sections/gs_about_stats.png",
+        "blade_view": "partials.global_sections.about-stats",
+        "description": "About page 4-metric statistics bar with client-first performance figures.",
+        "order": 9,
+        "is_active": true
+    },
+    {
+        "name": "About - Our Values (4 Cards)",
+        "section_key": "about-values",
+        "category": "About Page",
+        "screenshot": "/uploads/global-sections/gs_about_values.png",
+        "blade_view": "partials.global_sections.about-values",
+        "description": "4 foundational values cards (Client First, Integrity, Excellence, Long-Term Thinking).",
+        "order": 10,
+        "is_active": true
+    },
+    {
+        "name": "About - Global Markets (Dubai, Karachi, Miami)",
+        "section_key": "about-markets",
+        "category": "About Page",
+        "screenshot": "/uploads/global-sections/gs_about_markets.png",
+        "blade_view": "partials.global_sections.about-markets",
+        "description": "3 international market cards with city photography and regional coverage details.",
+        "order": 11,
+        "is_active": true
+    },
+    {
+        "name": "Advisory - Hero Banner",
+        "section_key": "advisory-hero",
+        "category": "Advisory Page",
+        "screenshot": "/uploads/global-sections/gs_advisory_hero.png",
+        "blade_view": "partials.global_sections.advisory-hero",
+        "description": "Advisory approach hero banner with headline and private consultation buttons.",
+        "order": 12,
+        "is_active": true
+    },
+    {
+        "name": "Advisory - 5-Step Advisory Framework",
+        "section_key": "advisory-framework",
+        "category": "Advisory Page",
+        "screenshot": "/uploads/global-sections/gs_advisory_framework.png",
+        "blade_view": "partials.global_sections.advisory-framework",
+        "description": "5 sequential advisory steps (Understand, Analyse, Curate, Advise, Support) with custom icons.",
+        "order": 13,
+        "is_active": true
+    },
+    {
+        "name": "Advisory - Who We Work With",
+        "section_key": "advisory-whoweworkwith",
+        "category": "Advisory Page",
+        "screenshot": "/uploads/global-sections/gs_advisory_whoweworkwith.png",
+        "blade_view": "partials.global_sections.advisory-whoweworkwith",
+        "description": "3 client profile cards: Families, High-Yield Investors, and Global HNW Clients.",
+        "order": 14,
+        "is_active": true
+    },
+    {
+        "name": "Services - Hero Banner",
+        "section_key": "services-hero",
+        "category": "Services Page",
+        "screenshot": "/uploads/global-sections/gs_services_hero.png",
+        "blade_view": "partials.global_sections.services-hero",
+        "description": "Comprehensive services hero banner with architectural photography.",
+        "order": 15,
+        "is_active": true
+    },
+    {
+        "name": "Services - Six Disciplines Grid",
+        "section_key": "services-disciplines",
+        "category": "Services Page",
+        "screenshot": "/uploads/global-sections/gs_services_disciplines.png",
+        "blade_view": "partials.global_sections.services-disciplines",
+        "description": "6 core advisory disciplines (Property Advisory, Off-Plan, Investor Visa, Golden Visa, POA, Management).",
+        "order": 16,
+        "is_active": true
+    },
+    {
+        "name": "Services - Strategy Consultation Banner",
+        "section_key": "consultation-banner",
+        "category": "Services Page",
+        "screenshot": "/uploads/global-sections/gs_services_consultation.png",
+        "blade_view": "partials.global_sections.consultation-banner",
+        "description": "Dark luxury full-width callout banner with direct WhatsApp and booking buttons.",
+        "order": 17,
+        "is_active": true
+    },
+    {
+        "name": "Opportunities - Hero Banner",
+        "section_key": "opportunities-hero",
+        "category": "Opportunities Page",
+        "screenshot": "/uploads/global-sections/gs_opportunities_hero.png",
+        "blade_view": "partials.global_sections.opportunities-hero",
+        "description": "Premier opportunities hero banner with curated access call-to-actions.",
+        "order": 18,
+        "is_active": true
+    },
+    {
+        "name": "Opportunities - Explore by Category",
+        "section_key": "explore-opportunities",
+        "category": "Opportunities Page",
+        "screenshot": "/uploads/global-sections/gs_opportunities_categories.png",
+        "blade_view": "partials.global_sections.opportunities-categories",
+        "description": "3 lifestyle categories: Family Living, Investment, and Luxury properties.",
+        "order": 19,
+        "is_active": true
+    },
+    {
+        "name": "Opportunities - Digital Platform Showcase",
+        "section_key": "opportunities-platform",
+        "category": "Opportunities Page",
+        "screenshot": "/uploads/global-sections/gs_opportunities_platform.png",
+        "blade_view": "partials.global_sections.opportunities-platform",
+        "description": "Proprietary digital platform presentation with photorealistic laptop mockup.",
+        "order": 20,
+        "is_active": true
+    },
+    {
+        "name": "Opportunities - Platform Features",
+        "section_key": "opportunities-features",
+        "category": "Opportunities Page",
+        "screenshot": "/uploads/global-sections/gs_opportunities_features.png",
+        "blade_view": "partials.global_sections.opportunities-features",
+        "description": "3 core technology highlights: Expert Analysis, Transparent Process, Better Decisions.",
+        "order": 21,
+        "is_active": true
+    },
+    {
+        "name": "Insights - Research Library Hero",
+        "section_key": "insights-hero",
+        "category": "Insights Page",
+        "screenshot": "/uploads/global-sections/gs_insights_hero.png",
+        "blade_view": "partials.global_sections.insights-hero",
+        "description": "Research library banner with category pills and market intelligence summary.",
+        "order": 22,
+        "is_active": true
+    },
+    {
+        "name": "Insights - Market Intelligence Articles Grid",
+        "section_key": "insights-cards",
+        "category": "Insights Page",
+        "screenshot": "/uploads/global-sections/gs_insights_cards.png",
+        "blade_view": "partials.global_sections.insights-cards",
+        "description": "4 featured intelligence reports: Market Outlook, Villa vs Apt, Payment Plans, Community Spotlight.",
+        "order": 23,
+        "is_active": true
+    }
+]

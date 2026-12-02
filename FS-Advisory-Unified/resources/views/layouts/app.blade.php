@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+
+    <title>{{ $meta['title'] ?? 'FS Real Estate | Premier Luxury Properties & Advisory Dubai' }}</title>
+    <meta name="description" content="{{ $meta['description'] ?? 'Independent luxury real estate advisory and curated property investment opportunities for families and investors across Dubai and the UAE.' }}">
+    <meta name="keywords" content="{{ $meta['keywords'] ?? 'dubai real estate, luxury property, property advisory, dubai villas, penthouses, real estate investment' }}">
+    @php
+        // Resolve robust, SEO-compliant canonical URL for current page
+        $rawCanonical = $meta['canonical'] ?? ($page->canonical_url ?? null);
+        $requestHost = strtolower(request()->getHost());
+        $isLocalHost = in_array($requestHost, ['localhost', '127.0.0.1'], true) || str_contains($requestHost, '.test');
+        $siteOrigin = $isLocalHost ? url('/') : 'https://fsadvisory.ae';
+
+        if (!empty($rawCanonical)) {
+            $trimmed = trim($rawCanonical);
+            if (str_starts_with($trimmed, 'http://') || str_starts_with($trimmed, 'https://')) {
+                $parsed = parse_url($trimmed);
+                $canonicalHost = strtolower($parsed['host'] ?? '');
+                if (in_array($canonicalHost, ['localhost', '127.0.0.1', 'fsadvisory.ae', 'www.fsadvisory.ae'], true) || str_contains($canonicalHost, '.test')) {
+                    $cleanPath = $parsed['path'] ?? '/';
+                    $cleanPath = ($cleanPath === '/' || $cleanPath === '') ? '/' : '/' . trim($cleanPath, '/');
+                    $canonicalUrl = rtrim($siteOrigin, '/') . ($cleanPath === '/' ? '/' : $cleanPath);
+                } else {
+                    $canonicalUrl = $trimmed;
+                }
+            } else {
+                $cleanPath = '/' . ltrim($trimmed, '/');
+                $canonicalUrl = rtrim($siteOrigin, '/') . ($cleanPath === '/' ? '/' : rtrim($cleanPath, '/'));
+            }
+        } else {
+            $path = request()->getPathInfo();
+            $cleanPath = ($path === '/' || $path === '') ? '/' : rtrim($path, '/');
+            $canonicalUrl = rtrim($siteOrigin, '/') . ($cleanPath === '/' ? '/' : $cleanPath);
+        }
+
+        $currentHost = strtolower(request()->getHost());
+        $whitelistedHosts = [
+            'fsadvisory.ae',
+            'www.fsadvisory.ae',
+            'api.fsadvisory.ae',
+            'campaigns.fsadvisory.ae',
+            'cms.fsadvisory.ae',
+            'crm.fsadvisory.ae',
+            'panel.fsadvisory.ae',
+            'localhost',
+            '127.0.0.1',
+        ];
+
+        $isUnwantedSubdomain = str_ends_with($currentHost, 'fsadvisory.ae')
+            && !in_array($currentHost, $whitelistedHosts, true);
+
+        try {
+            $indexingSetting = \App\Models\Setting::where('key', 'search_engine_indexing')->value('value');
+            $isIndexable = in_array($indexingSetting, ['1', 1, 'true', true], true);
+        } catch (\Throwable $e) {
+            $isIndexable = true;
+        }
+
+        if ($isUnwantedSubdomain) {
+            $isIndexable = false;
+        }
+    @endphp
+
+    <!-- Canonical URL Tag -->
+    <link rel="canonical" href="{{ $canonicalUrl }}">
+
+    @if($isIndexable)
+        <meta name="robots" content="index, follow">
+        <meta name="googlebot" content="index, follow">
+    @else
+        <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+        <meta name="googlebot" content="noindex, nofollow, noarchive, nosnippet">
+    @endif
+
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="{{ $canonicalUrl }}">
+    <meta property="og:title" content="{{ $meta['title'] ?? 'FS Real Estate | Premier Luxury Properties & Advisory Dubai' }}">
+    <meta property="og:description" content="{{ $meta['description'] ?? 'Independent luxury real estate advisory and curated property investment opportunities.' }}">
+    <meta property="og:image" content="{{ asset('home_hero.png') }}">
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:url" content="{{ $canonicalUrl }}">
+    <meta name="twitter:title" content="{{ $meta['title'] ?? 'FS Real Estate | Premier Luxury Properties & Advisory Dubai' }}">
+    <meta name="twitter:description" content="{{ $meta['description'] ?? 'Independent luxury real estate advisory and curated property investment opportunities.' }}">
+    <meta name="twitter:image" content="{{ asset('home_hero.png') }}">
+
+    <!-- Crisp SVG & Multi-size Favicons -->
+    <link rel="icon" href="{{ asset('favicon.svg') }}?v=2" type="image/svg+xml">
+    <link rel="alternate icon" href="{{ asset('favicon.ico') }}?v=2">
+    <link rel="apple-touch-icon" href="{{ asset('favicon.svg') }}?v=2">
+
+    <!-- Google Fonts Preconnect & Styles -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Cormorant+Garamond:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Schema.org Organization Rich Snippet -->
+    <script type="application/ld+json">
+    {!! json_encode([
+      '@context' => 'https://schema.org',
+      '@type' => 'RealEstateAgent',
+      'name' => 'FS Real Estate Advisory',
+      'url' => 'https://fsadvisory.ae',
+      'logo' => 'https://fsadvisory.ae/logo.svg',
+      'description' => 'Independent luxury real estate advisory and property investment strategies in Dubai and UAE.',
+      'telephone' => '+971 52 447 4422',
+      'email' => 'faraz@fsadvisory.ae',
+      'address' => [
+        '@type' => 'PostalAddress',
+        'streetAddress' => '3802, HDS Business Center, Cluster M, JLT',
+        'addressLocality' => 'Dubai',
+        'addressCountry' => 'AE',
+      ],
+    ], JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT) !!}
+    </script>
+
+    <!-- International Telephone Input (Country Flag & Dialing Codes with Validation) -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/intl-tel-input@24.6.0/build/css/intlTelInput.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/intl-tel-input@24.6.0/build/js/intlTelInput.min.js"></script>
+
+    <style>
+        /* FS Luxury Custom Styling for intl-tel-input */
+        .iti {
+            width: 100% !important;
+            display: block !important;
+            position: relative !important;
+        }
+        .iti__dropdown-content {
+            z-index: 99999 !important;
+            border-radius: 8px !important;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.12) !important;
+            border: 1px solid #E8E3DA !important;
+            font-family: 'Inter', sans-serif !important;
+            font-size: 13px !important;
+            max-height: 240px !important;
+            background: #FFFFFF !important;
+        }
+        .iti__search-input {
+            width: 100% !important;
+            border-radius: 6px !important;
+            border: 1px solid #D8CEBE !important;
+            padding: 8px 12px !important;
+            font-size: 12px !important;
+            margin-bottom: 6px !important;
+            outline: none !important;
+        }
+        .iti__search-input:focus {
+            border-color: #BFA16A !important;
+        }
+        .iti__country {
+            padding: 8px 12px !important;
+            transition: background-color 0.15s ease !important;
+        }
+        .iti__country:hover, .iti__country.iti__highlight {
+            background-color: #FAF5EC !important;
+            color: #9E7B3B !important;
+        }
+        .iti__selected-country {
+            padding-left: 12px !important;
+            padding-right: 8px !important;
+        }
+        .iti__selected-dial-code {
+            font-family: 'Inter', sans-serif !important;
+            font-weight: 500 !important;
+            font-size: 13px !important;
+            color: #1C1B1A !important;
+        }
+        .iti input[type="tel"] {
+            width: 100% !important;
+            border-radius: 6px !important;
+            transition: border-color 0.2s, background-color 0.2s !important;
+        }
+        .iti-validation-msg {
+            color: #DC2626;
+            font-size: 11.5px;
+            margin-top: 5px;
+            font-family: 'Inter', sans-serif;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+    </style>
+
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
+</head>
+<body class="antialiased bg-[#F9F7F2] text-[#1C1B1A] selection:bg-[#B89562] selection:text-white">
+
+    <!-- Global Header -->
+    @include('components.header')
+
+    <!-- Main Page Content -->
+    <main class="min-h-screen w-full overflow-x-hidden pt-20">
+        @yield('content')
+    </main>
+
+    <!-- Global Footer -->
+    @include('components.footer')
+
+    <!-- Global Booking Modal -->
+    @include('components.booking-modal')
+
+    <script>
+        // Global International Telephone Initializer & Country-Based Validator
+        window.initFSPhoneInput = function(inputEl, options = {}) {
+            if (!inputEl) return null;
+            if (inputEl._iti) return inputEl._iti;
+
+            // Create error message container right after input
+            let errorContainer = inputEl.parentElement.querySelector('.iti-validation-msg');
+            if (!errorContainer) {
+                errorContainer = document.createElement('div');
+                errorContainer.className = 'iti-validation-msg hidden';
+                inputEl.insertAdjacentElement('afterend', errorContainer);
+            }
+
+            const errorMap = {
+                0: "Invalid phone number format",
+                1: "Invalid country code",
+                2: "Phone number is too short",
+                3: "Phone number is too long",
+                4: "Invalid phone number format"
+            };
+
+            const iti = window.intlTelInput(inputEl, {
+                initialCountry: "ae", // Default to United Arab Emirates
+                preferredCountries: ["ae", "gb", "us", "pk", "in", "sa", "qa", "kw", "om"],
+                separateDialCode: true,
+                strictMode: true,
+                utilsScript: "https://cdn.jsdelivr.net/npm/intl-tel-input@24.6.0/build/js/utils.js",
+                ...options
+            });
+
+            // Adjust error container to appear after the .iti container
+            setTimeout(() => {
+                const itiWrapper = inputEl.closest('.iti');
+                if (itiWrapper && errorContainer.parentNode !== itiWrapper.parentNode) {
+                    itiWrapper.parentNode.insertBefore(errorContainer, itiWrapper.nextSibling);
+                }
+            }, 60);
+
+            const resetState = () => {
+                inputEl.classList.remove("border-red-500", "focus:border-red-500", "bg-red-50/40");
+                inputEl.classList.add("border-[#D8CEBE]");
+                errorContainer.classList.add("hidden");
+                errorContainer.innerHTML = "";
+            };
+
+            const validateNumber = () => {
+                resetState();
+                const rawVal = inputEl.value.trim();
+                if (!rawVal) {
+                    return false;
+                }
+
+                if (iti.isValidNumber()) {
+                    inputEl.classList.remove("border-red-500", "focus:border-red-500", "bg-red-50/40");
+                    inputEl.classList.add("border-emerald-500");
+                    errorContainer.classList.add("hidden");
+                    return true;
+                } else {
+                    const countryData = iti.getSelectedCountryData();
+                    const errorCode = iti.getValidationError();
+                    const specificMsg = errorMap[errorCode] || "Invalid phone number";
+                    const countryName = countryData.name ? countryData.name.split('(')[0].trim() : 'selected country';
+
+                    inputEl.classList.remove("border-[#D8CEBE]", "border-emerald-500");
+                    inputEl.classList.add("border-red-500", "focus:border-red-500", "bg-red-50/40");
+                    errorContainer.innerHTML = `<svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg><span>${specificMsg} for ${countryName}. Please check format.</span>`;
+                    errorContainer.classList.remove("hidden");
+                    return false;
+                }
+            };
+
+            inputEl.addEventListener('blur', validateNumber);
+            inputEl.addEventListener('input', resetState);
+            inputEl.addEventListener('countrychange', () => {
+                resetState();
+            });
+
+            inputEl._iti = iti;
+            inputEl._itiValidate = validateNumber;
+
+            return iti;
+        };
+
+        // Automatically initialize all type="tel" on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            document.querySelectorAll('input[type="tel"]').forEach(function(input) {
+                // If input is not inside a hidden modal, initialize immediately
+                if (!input.closest('#bookingModal')) {
+                    window.initFSPhoneInput(input);
+                }
+            });
+        });
+    </script>
+</body>
+</html>

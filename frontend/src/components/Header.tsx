@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Menu, X } from 'lucide-react';
+import FaqSchema from '@/components/FaqSchema';
 
 interface HeaderProps {
   onOpenBooking: () => void;
@@ -21,24 +22,26 @@ export default function Header({ onOpenBooking }: HeaderProps) {
     { name: 'INSIGHTS', href: '/insights' },
     { name: 'SERVICES', href: '/services' },
     { name: 'CONTACT', href: '/contact' },
+    { name: 'KYC FORM', href: '/kyc' },
   ];
 
   return (
     <header className="fixed top-0 left-0 right-0 z-50 shrink-0 bg-[#F9F7F2]/95 backdrop-blur-md border-b border-[#E8E3DA]/60 transition-all duration-300">
+      <FaqSchema />
       <div className="max-w-[1440px] mx-auto px-8 sm:px-12 lg:px-16 xl:px-20 h-20 flex items-center justify-between">
         
         {/* Brand Logo */}
-        <Link href="/" className="flex items-center group py-1">
+        <Link href="/" className="flex items-center group py-1 shrink-0">
           {/* eslint-disable-next-html-element-suppression */}
           <img
-            src="/FS Advisory Logo-01.png"
+            src="/logo.svg"
             alt="FS Real Estate Advisory"
-            className="h-12 sm:h-14 w-auto object-contain transition-transform duration-300 group-hover:scale-[1.02]"
+            className="h-10 sm:h-[48px] w-auto object-contain transition-transform duration-300 group-hover:scale-[1.02]"
           />
         </Link>
 
         {/* Desktop Navigation Links */}
-        <nav className="hidden lg:flex items-center space-x-10 xl:space-x-12">
+        <nav className="hidden lg:flex items-center space-x-5 xl:space-x-8 2xl:space-x-10">
           {navItems.map((item) => {
             const isActive = pathname === item.href || (item.href === '/' && pathname === '/');
             return (

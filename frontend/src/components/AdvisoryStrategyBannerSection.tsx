@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import { FormattedText, detectHeadingTag } from '@/utils/formatText';
 
 interface AdvisoryStrategyBannerSectionProps {
   onOpenBooking?: () => void;
@@ -25,6 +26,7 @@ export default function AdvisoryStrategyBannerSection({
   const subtitle = content?.subtitle || 'STRATEGY THAT WORKS';
   const headingTitle = content?.title || 'Independent. Objective. Aligned With Your Goals.';
   const btnText = content?.buttonText || 'BOOK STRATEGY SESSION';
+  const HeadingTag = detectHeadingTag(content?.title, 'h2');
 
   const defaultBadges = [
     {
@@ -93,14 +95,21 @@ export default function AdvisoryStrategyBannerSection({
             {/* Tagline & Main Headline (Exactly 2 Lines) */}
             <div>
               <span className="inline-block font-inter font-normal text-xs sm:text-[13px] tracking-[0.2em] text-[#BFA16A] uppercase mb-3">
-                {subtitle}
+                <FormattedText text={subtitle} />
               </span>
-              <h2 className="font-playfair text-3xl sm:text-4xl lg:text-[42px] xl:text-[44px] font-normal leading-[1.18]">
-                <span className="block text-[#1C1B1A]">Independent. Objective.</span>
-                <span className="block text-[#BFA16A] mt-1">
-                  Aligned With Your Goals.
-                </span>
-              </h2>
+              {/* Main Headline - Dynamically follows CMS tag */}
+              <HeadingTag className="font-playfair text-3xl sm:text-4xl lg:text-[42px] xl:text-[44px] font-normal leading-[1.18]">
+                {content?.title ? (
+                  <FormattedText text={content.title} />
+                ) : (
+                  <>
+                    <span className="block text-[#1C1B1A]">Independent. Objective.</span>
+                    <span className="block text-[#BFA16A] mt-1">
+                      Aligned With Your Goals.
+                    </span>
+                  </>
+                )}
+              </HeadingTag>
             </div>
 
             {/* 3 Feature Badges in a Horizontal Row */}

@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { ChevronRight } from 'lucide-react';
-import { FormattedText, renderFormattedTitle } from '@/utils/formatText';
+import { FormattedText, renderFormattedTitle, detectHeadingTag } from '@/utils/formatText';
 
 interface MarketInsightsHeroSectionProps {
   onOpenBooking?: () => void;
@@ -17,6 +17,7 @@ export default function MarketInsightsHeroSection({
   const titleText = content?.title || 'INSIGHTS THAT KEEP YOU AHEAD';
   const bodyText = content?.body || 'Stay informed with the latest market trends, expert analysis and investment guides from across the UAE.';
   const imageUrl = content?.images?.[0]?.url || '/marketinsight_hero.png';
+  const HeadingTag = detectHeadingTag(content?.title, 'h1');
 
   return (
     <section className="relative w-full h-[613px] flex items-center overflow-hidden bg-[#F9F7F2] pt-20">
@@ -49,12 +50,12 @@ export default function MarketInsightsHeroSection({
               <FormattedText text={subtitleText} />
             </span>
 
-            {/* Main Headline - Cinzel Regular */}
-            <h1 className="font-cinzel text-2xl sm:text-3xl lg:text-[42px] xl:text-[46px] font-normal leading-[1.2] tracking-tight uppercase">
+            {/* Main Headline - Dynamically follows CMS tag */}
+            <HeadingTag className="font-cinzel text-2xl sm:text-3xl lg:text-[42px] font-normal leading-[1.2] tracking-tight uppercase">
               <span className="block text-[#1C1B1A]">
                 {renderFormattedTitle(titleText, { goldColor: '#C5A47E' })}
               </span>
-            </h1>
+            </HeadingTag>
           </div>
 
           {/* Subtle Divider Line */}

@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { ChevronRight } from 'lucide-react';
-import { FormattedText, renderFormattedTitle } from '@/utils/formatText';
+import { FormattedText, renderFormattedTitle, detectHeadingTag } from '@/utils/formatText';
 
 interface OpportunitiesHeroSectionProps {
   onOpenBooking?: () => void;
@@ -24,6 +24,7 @@ export default function OpportunitiesHeroSection({ onOpenBooking, content }: Opp
   const bodyText = content?.body || 'Every opportunity is evaluated through our proprietary framework to ensure it aligns with your goals for lifestyle and value';
   const buttonText = content?.buttonText || 'EXPLORE OPPORTUNITIES';
   const imageUrl = content?.images?.[0]?.url || '/opportunityhero.png';
+  const HeadingTag = detectHeadingTag(content?.title, 'h1');
 
   return (
     <section className="relative w-full h-[600px] flex items-center overflow-hidden bg-[#F9F7F2] pt-20">
@@ -52,12 +53,12 @@ export default function OpportunitiesHeroSection({ onOpenBooking, content }: Opp
           
           {/* Main Headline */}
           <div className="space-y-1">
-            <h1 className="font-cinzel text-2xl sm:text-3xl lg:text-[44px] xl:text-[50px] font-normal text-[#1C1B1A] leading-[1.15] tracking-normal uppercase">
+            <HeadingTag className="font-cinzel text-2xl sm:text-3xl lg:text-[42px] font-normal text-[#1C1B1A] leading-[1.15] tracking-normal uppercase">
               <span className="block font-normal">{renderFormattedTitle(titleText, { goldColor: '#BFA16A' })}</span>
               <span className="block text-[#BFA16A] font-normal mt-1">
                 <FormattedText text={subtitleText} />
               </span>
-            </h1>
+            </HeadingTag>
           </div>
 
           {/* Thin Separator Line */}

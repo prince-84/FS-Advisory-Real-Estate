@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { ChevronRight } from 'lucide-react';
-import { FormattedText, renderFormattedTitle } from '@/utils/formatText';
+import { FormattedText, renderFormattedTitle, detectHeadingTag } from '@/utils/formatText';
 
 interface AboutHeroSectionProps {
   onOpenBooking?: () => void;
@@ -24,6 +24,7 @@ export default function AboutHeroSection({ onOpenBooking, content }: AboutHeroSe
   const btnUrl = content?.buttonUrl;
   const heroImg = content?.images?.[0]?.url || (content as any)?.imageUrl || '/about_hero.png';
   const heroAlt = content?.images?.[0]?.alt || content?.images?.[0]?.caption || 'FS Advisory Office Reception';
+  const HeadingTag = detectHeadingTag(content?.title, 'h1');
 
   const handleButtonClick = (e: React.MouseEvent) => {
     if (!btnUrl || btnUrl === '#book' || btnUrl === '/book') {
@@ -69,8 +70,8 @@ export default function AboutHeroSection({ onOpenBooking, content }: AboutHeroSe
               <FormattedText text={subtitle} />
             </span>
             
-            {/* Main Headline */}
-            <h1 className="font-cinzel text-2xl sm:text-3xl lg:text-[36px] xl:text-[40px] font-normal leading-[1.25] tracking-tight uppercase">
+            {/* Main Headline - Dynamically follows CMS tag */}
+            <HeadingTag className="font-cinzel text-2xl sm:text-3xl lg:text-[42px] font-normal leading-[1.25] tracking-tight uppercase">
               {content?.title ? (
                 renderFormattedTitle(content.title, { goldColor: '#C5A47E' })
               ) : (
@@ -82,7 +83,7 @@ export default function AboutHeroSection({ onOpenBooking, content }: AboutHeroSe
                   <span className="block text-[#C5A47E] whitespace-nowrap">REAL ESTATE DECISIONS.</span>
                 </>
               )}
-            </h1>
+            </HeadingTag>
           </div>
 
           {/* Divider Line between Heading & Content */}

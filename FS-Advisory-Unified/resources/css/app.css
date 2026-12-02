@@ -1,0 +1,184 @@
+@import 'tailwindcss';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+@source '../**/*.blade.php';
+@source '../**/*.js';
+
+@layer base {
+  :root {
+    --background: #F9F7F2;
+    --foreground: #1C1B1A;
+    --gold: #B89562;
+    --gold-light: #C5A47E;
+    --gold-dark: #9E7D4E;
+    --muted: #6E6C68;
+    --border: #E8E3DA;
+    --font-cormorant: 'Cormorant Garamond', Georgia, serif;
+    --font-plus-jakarta: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    --font-cinzel: 'Cinzel', serif;
+    --font-poppins: 'Poppins', sans-serif;
+    --font-inter: 'Inter', sans-serif;
+    --font-playfair: 'Playfair Display', Georgia, serif;
+  }
+  
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-inter), 'Inter', sans-serif;
+    overflow-x: hidden;
+  }
+}
+
+.font-cinzel {
+  font-family: 'Cinzel', serif;
+}
+
+.font-poppins {
+  font-family: 'Poppins', sans-serif;
+}
+
+.font-inter {
+  font-family: 'Inter', sans-serif;
+}
+
+.font-playfair {
+  font-family: 'Playfair Display', Georgia, serif;
+}
+
+.font-cormorant {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+}
+
+.bg-cream {
+  background-color: #F9F7F2;
+}
+
+.bg-gold-gradient {
+  background: linear-gradient(135deg, #C5A47E 0%, #B89562 100%);
+}
+
+.bg-gold-gradient:hover {
+  background: linear-gradient(135deg, #B89562 0%, #A58352 100%);
+}
+
+.text-gold {
+  color: #BFA16A;
+}
+
+.border-gold {
+  border-color: #BFA16A;
+}
+
+/* Rich text typography for CMS / Article content */
+.rich-text-content h1,
+.rich-text-content h2 {
+  font-family: 'Inter', sans-serif;
+  font-weight: 600;
+  color: #1C1B1A;
+  font-size: 1.75rem;
+  line-height: 1.25;
+  margin-top: 2rem;
+  margin-bottom: 0.875rem;
+}
+
+.rich-text-content p {
+  font-family: 'Inter', sans-serif;
+  font-weight: 300;
+  font-size: 0.965rem;
+  line-height: 1.75;
+  color: #2C2A29;
+  margin-bottom: 1rem;
+}
+
+.rich-text-content ul {
+  list-style-type: disc !important;
+  list-style-position: outside !important;
+  padding-left: 1.75rem !important;
+  margin-top: 0.75rem !important;
+  margin-bottom: 1.25rem !important;
+  color: #2C2A29 !important;
+}
+
+.rich-text-content ol {
+  list-style-type: decimal !important;
+  list-style-position: outside !important;
+  padding-left: 1.75rem !important;
+  margin-top: 0.75rem !important;
+  margin-bottom: 1.25rem !important;
+  color: #2C2A29 !important;
+}
+
+.rich-text-content li {
+  display: list-item !important;
+  list-style-position: outside !important;
+  font-family: 'Inter', sans-serif;
+  font-weight: 300;
+  font-size: 0.965rem;
+  line-height: 1.75;
+  margin-bottom: 0.625rem;
+  color: #2C2A29 !important;
+}
+
+.rich-text-content ul li {
+  list-style-type: disc !important;
+}
+
+.rich-text-content ol li {
+  list-style-type: decimal !important;
+}
+
+.rich-text-content ul ul {
+  list-style-type: circle !important;
+  margin-top: 0.25rem !important;
+  margin-bottom: 0.5rem !important;
+  padding-left: 1.5rem !important;
+}
+
+.rich-text-content ul ul li {
+  list-style-type: circle !important;
+}
+
+.rich-text-content ol ol {
+  list-style-type: lower-alpha !important;
+  margin-top: 0.25rem !important;
+  margin-bottom: 0.5rem !important;
+  padding-left: 1.5rem !important;
+}
+
+.rich-text-content ol ol li {
+  list-style-type: lower-alpha !important;
+}
+
+.rich-text-content a {
+  color: #BFA16A;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.rich-text-content strong,
+.rich-text-content b {
+  font-weight: 600;
+  color: #1C1B1A;
+}
+
+.rich-text-content img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 6px;
+  margin: 1.25rem 0;
+  display: inline-block;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+}
+
+.rich-text-content img[style*="float: left"],
+.rich-text-content img.float-left {
+  float: left;
+  margin: 0.5rem 1.5rem 1rem 0;
+}
+
+.rich-text-content img[style*="float: right"],
+.rich-text-content img.float-right {
+  float: right;
+  margin: 0.5rem 0 1rem 1.5rem;
+}

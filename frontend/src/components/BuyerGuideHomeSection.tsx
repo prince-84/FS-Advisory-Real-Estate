@@ -95,9 +95,23 @@ export default function BuyerGuideHomeSection({ onOpenBooking, content }: BuyerG
   const bodyText = content?.body || 'Answers To The Questions We Hear Most From People Exploring An Off-Plan Purchase In The UAE — From How The Process Works To Ownership, Payment Plans, And What To Check Before You Commit.';
   const btnText = content?.buttonText || 'Talk To A Property Advisor';
 
-  // item left-5 is open by default as shown in the design
+  // Dynamically split items from CMS into 2 columns, fallback to default static items
+  const allFaqs: FAQItem[] = (content?.items && content.items.length > 0)
+    ? content.items.map((item, idx) => ({
+        id: `faq-${idx + 1}`,
+        question: item.label,
+        answer: item.value,
+      }))
+    : [...leftColumnFaqs, ...rightColumnFaqs];
+
+  const midPoint = Math.ceil(allFaqs.length / 2);
+  const leftFaqs = (content?.items && content.items.length > 0) ? allFaqs.slice(0, midPoint) : leftColumnFaqs;
+  const rightFaqs = (content?.items && content.items.length > 0) ? allFaqs.slice(midPoint) : rightColumnFaqs;
+
+  // First item or default open item
   const [openItems, setOpenItems] = useState<{ [key: string]: boolean }>({
     'left-5': true,
+    'faq-1': true,
   });
 
   const toggleItem = (id: string) => {
@@ -174,8 +188,8 @@ export default function BuyerGuideHomeSection({ onOpenBooking, content }: BuyerG
           
           {/* Two-Column FAQ Grid */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-x-12 xl:gap-x-16">
-            {renderFaqColumn(leftColumnFaqs)}
-            {renderFaqColumn(rightColumnFaqs)}
+            {renderFaqColumn(leftFaqs)}
+            {renderFaqColumn(rightFaqs)}
           </div>
 
           {/* Bottom Action Footer Row */}

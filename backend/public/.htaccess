@@ -13,13 +13,48 @@
     RewriteCond %{HTTP:x-xsrf-token} .
     RewriteRule .* - [E=HTTP_X_XSRF_TOKEN:%{HTTP:X-XSRF-Token}]
 
+    # --------------------------------------------------------------------------
+    # Subdomain Protection for Google Search Console & Crawlers
+    # Whitelisted server subdomains:
+    #   - api.fsadvisory.ae
+    #   - campaigns.fsadvisory.ae
+    #   - cms.fsadvisory.ae
+    #   - crm.fsadvisory.ae
+    #   - panel.fsadvisory.ae
+    #   - fsadvisory.ae / www.fsadvisory.ae
+    # All OTHER subdomains (e.g. mail.fsadvisory.ae, admin.fsadvisory.ae, webmail., cpanel., etc.)
+    # are blocked from Google Search Console and search crawler indexing.
+    # --------------------------------------------------------------------------
+    RewriteCond %{HTTP_HOST} \.fsadvisory\.ae$ [NC]
+    RewriteCond %{HTTP_HOST} !^(www\.)?fsadvisory\.ae$ [NC]
+    RewriteCond %{HTTP_HOST} !^api\.fsadvisory\.ae$ [NC]
+    RewriteCond %{HTTP_HOST} !^campaigns\.fsadvisory\.ae$ [NC]
+    RewriteCond %{HTTP_HOST} !^cms\.fsadvisory\.ae$ [NC]
+    RewriteCond %{HTTP_HOST} !^crm\.fsadvisory\.ae$ [NC]
+    RewriteCond %{HTTP_HOST} !^panel\.fsadvisory\.ae$ [NC]
+    RewriteRule ^ - [E=UNWANTED_SUBDOMAIN:1]
+
+    # Strict CMS and Admin GSC Protection
+    RewriteCond %{HTTP_HOST} ^cms\.fsadvisory\.ae$ [NC,OR]
+    RewriteCond %{REQUEST_URI} ^/admin [NC]
+    RewriteRule ^ - [E=BLOCK_CMS_GSC:1]
+
     # Redirect Trailing Slashes If Not A Folder...
     RewriteCond %{REQUEST_FILENAME} !-d
     RewriteCond %{REQUEST_URI} (.+)/$
     RewriteRule ^ %1 [L,R=301]
 
+    # Route robots.txt and sitemaps dynamically through Laravel
+    RewriteRule ^(robots\.txt|sitemap.*\.xml)$ index.php [L]
+
     # Send Requests To Front Controller...
     RewriteCond %{REQUEST_FILENAME} !-d
     RewriteCond %{REQUEST_FILENAME} !-f
     RewriteRule ^ index.php [L]
+</IfModule>
+
+# Apply X-Robots-Tag noindex to any blocked/unwanted subdomain and CMS/Admin
+<IfModule mod_headers.c>
+    Header always set X-Robots-Tag "noindex, nofollow, noarchive, nosnippet" env=UNWANTED_SUBDOMAIN
+    Header always set X-Robots-Tag "noindex, nofollow, noarchive, nosnippet" env=BLOCK_CMS_GSC
 </IfModule>

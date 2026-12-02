@@ -83,7 +83,7 @@ export default function ReviewsHomeSection({ content }: ReviewsHomeSectionProps 
           ? item.image
           : (reviewsData[idx % reviewsData.length]?.avatar || 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=150&h=150&q=80'),
         review: item.value || 'Exceptional advisory experience with FS Advisory.',
-        rating: Number(item.score || item.badge || item.rating) || 5,
+        rating: Math.max(1, Math.min(5, Number(item.rating || item.score || item.badge) || 5)),
       }))
     : reviewsData;
 
@@ -212,8 +212,15 @@ export default function ReviewsHomeSection({ content }: ReviewsHomeSectionProps 
                     <div className="w-full border-t border-[#939393]/30 mb-4" />
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-1 text-[#BFA16A]">
-                        {[...Array(item.rating)].map((_, i) => (
-                          <Star key={i} className="w-3.5 h-3.5 fill-[#BFA16A] text-[#BFA16A]" />
+                        {[...Array(5)].map((_, i) => (
+                          <Star
+                            key={i}
+                            className={`w-3.5 h-3.5 ${
+                              i < item.rating
+                                ? 'fill-[#BFA16A] text-[#BFA16A]'
+                                : 'text-[#4A4846] fill-[#2A2928]'
+                            }`}
+                          />
                         ))}
                       </div>
                       <button

@@ -3,7 +3,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { ChevronRight } from 'lucide-react';
-import { FormattedText, renderFormattedTitle } from '@/utils/formatText';
+import { FormattedText, renderFormattedTitle, detectHeadingTag } from '@/utils/formatText';
 
 interface AdvisoryHeroSectionProps {
   onOpenBooking?: () => void;
@@ -24,6 +24,7 @@ export default function AdvisoryHeroSection({ onOpenBooking, content }: Advisory
   const btn1Text = content?.buttonText || 'BOOK CONSULTATION';
   const btn2Text = content?.secondaryButtonText || 'EXPLORE OPPORTUNITIES';
   const heroImg = content?.images?.[0]?.url || '/advisoryhero.png';
+  const HeadingTag = detectHeadingTag(content?.title, 'h1');
   return (
     <section className="relative w-full min-h-screen flex items-center overflow-hidden bg-[#F9F7F2] pt-20">
       {/* Right Background / Image Container */}
@@ -49,16 +50,16 @@ export default function AdvisoryHeroSection({ onOpenBooking, content }: Advisory
       <div className="relative z-10 w-full max-w-[1440px] mx-auto px-8 sm:px-12 lg:px-16 xl:px-20 py-12 lg:py-16">
         <div className="max-w-xl lg:max-w-2xl space-y-6 lg:space-y-7">
           
-          {/* Main Headline */}
+          {/* Main Headline - Dynamically follows CMS tag */}
           <div className="space-y-1">
-            <h1 className="font-cinzel text-3xl sm:text-4xl lg:text-[44px] xl:text-[48px] font-normal text-[#1C1B1A] leading-[1.15] tracking-normal uppercase">
+            <HeadingTag className="font-cinzel text-3xl sm:text-4xl lg:text-[42px] font-normal text-[#1C1B1A] leading-[1.15] tracking-normal uppercase">
               <span className="block font-normal">{renderFormattedTitle(titleText, { goldColor: '#BFA16A' })}</span>
               {subtitleText && (
                 <span className="block text-[#BFA16A] font-normal mt-1">
                   <FormattedText text={subtitleText} />
                 </span>
               )}
-            </h1>
+            </HeadingTag>
           </div>
 
           {/* Thin Separator Line */}

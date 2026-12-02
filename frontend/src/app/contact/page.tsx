@@ -7,6 +7,7 @@ import Footer from '@/components/Footer';
 import BookingModal from '@/components/BookingModal';
 import { Phone, Mail, MapPin, Clock, MessageSquare } from 'lucide-react';
 import { useCmsPage } from '@/hooks/useCmsPage';
+import { buildKeyRequirement, getTrackingContext, sendLeadToCrm } from '@/utils/crmWebhook';
 
 export default function ContactPage() {
   const router = useRouter();
@@ -22,6 +23,7 @@ export default function ContactPage() {
     role: '',
     message: '',
   });
+  const [marketingConsent, setMarketingConsent] = useState(false);
 
   const heroBlock = getBlock('ContactHeroSection') || getBlock('cnt-hero');
   const infoBlock = getBlock('ContactDetailsSection') || getBlock('cnt-info');
@@ -34,20 +36,45 @@ export default function ContactPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSubmitting(true);
+
+    const tracking = getTrackingContext();
+    // Message, question answer, and checkbox marketing consent separated by pipe sign (|)
+    const keyRequirement = buildKeyRequirement(formData.message, formData.role, marketingConsent);
+
+    const crmPayload = {
+      name: formData.fullName,
+      phone: formData.phone,
+      email: formData.email,
+      source: 'Website',
+      sub_source: 'FS Real Estate Advisory',
+      utm_campaign: tracking.utm_campaign,
+      campaign_url: tracking.campaign_url,
+      project: '',
+      developer: '',
+      community: '',
+      property_type: '',
+      key_requirement: keyRequirement,
+      activity_description: 'Lead submitted via Contact Page form',
+    };
+
+    // 1. Direct client-side dispatch to n8n CRM webhook
+    sendLeadToCrm(crmPayload);
+
+    // 2. Submit to backend API which saves to DB & forwards server-to-server to webhook
     try {
-      await fetch('http://localhost:8000/api/v1/public/consultations', {
+      const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
+      await fetch(`${apiUrl}/api/v1/public/consultations`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          name: formData.fullName,
+          ...crmPayload,
           full_name: formData.fullName,
-          email: formData.email,
-          phone: formData.phone,
           user_type: formData.role || 'Client',
           role: formData.role || 'Client',
           service_interest: 'Strategy Session',
-          interest: 'Strategy Session',
+          interest: formData.role || 'Strategy Session',
           message: formData.message,
+          marketing_consent: marketingConsent,
         }),
       });
       router.push('/thank-you');
@@ -60,7 +87,7 @@ export default function ContactPage() {
   };
 
   const handleWhatsApp = () => {
-    window.open('https://wa.me/971501334567', '_blank');
+    window.open('https://wa.me/971524474422', '_blank');
   };
 
   return (
@@ -102,10 +129,10 @@ export default function ContactPage() {
                     <div>
                       <h4 className="font-inter font-semibold text-sm text-[#1C1B1A]">Call us</h4>
                       <a
-                        href={`tel:${infoBlock?.content?.phone?.replace(/\s+/g, '') || '+971501334567'}`}
+                        href={`tel:${infoBlock?.content?.phone?.replace(/\s+/g, '') || '+971524474422'}`}
                         className="font-inter text-sm text-[#858585] hover:text-[#BFA16A] transition-colors"
                       >
-                        {infoBlock?.content?.phone || '+971 50 133 4567'}
+                        {infoBlock?.content?.phone || '+971 52 447 4422'}
                       </a>
                     </div>
                   </div>
@@ -118,10 +145,10 @@ export default function ContactPage() {
                     <div>
                       <h4 className="font-inter font-semibold text-sm text-[#1C1B1A]">Email</h4>
                       <a
-                        href={`mailto:${infoBlock?.content?.email || 'info@fsadvisory.ae'}`}
+                        href={`mailto:${infoBlock?.content?.email || 'faraz@fsadvisory.ae'}`}
                         className="font-inter text-sm text-[#858585] hover:text-[#BFA16A] transition-colors"
                       >
-                        {infoBlock?.content?.email || 'info@fsadvisory.ae'}
+                        {infoBlock?.content?.email || 'faraz@fsadvisory.ae'}
                       </a>
                     </div>
                   </div>
@@ -134,7 +161,7 @@ export default function ContactPage() {
                     <div>
                       <h4 className="font-inter font-semibold text-sm text-[#1C1B1A]">Office</h4>
                       <p className="font-inter text-sm text-[#858585] leading-relaxed max-w-xs">
-                        {infoBlock?.content?.address || infoBlock?.content?.office || 'Empire Heights, A-16, F-A-06, Business Bay, Dubai UAE'}
+                        {infoBlock?.content?.address || infoBlock?.content?.office || '3802, HDS Business Center, Cluster M, Dubai, United Arab Emirates'}
                       </p>
                     </div>
                   </div>
@@ -215,7 +242,7 @@ export default function ContactPage() {
                         required
                         value={formData.phone}
                         onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                        placeholder="+971  50  123  4567"
+                        placeholder="+971 52 447 4422"
                         className="w-full bg-white border border-[#E7E7E7] rounded-[6px] px-4 py-3 text-sm text-[#1C1B1A] placeholder-[#C2C2C2] focus:outline-none focus:border-[#BFA16A] transition-colors"
                       />
                     </div>
@@ -252,6 +279,19 @@ export default function ContactPage() {
                         className="w-full bg-white border border-[#E7E7E7] rounded-[6px] px-4 py-3 text-sm text-[#1C1B1A] placeholder-[#C2C2C2] focus:outline-none focus:border-[#BFA16A] transition-colors resize-none"
                       />
                     </div>
+
+                    {/* Marketing Consent Checkbox */}
+                    <label className="flex items-start gap-3 cursor-pointer group select-none text-left pt-1">
+                      <input
+                        type="checkbox"
+                        checked={marketingConsent}
+                        onChange={(e) => setMarketingConsent(e.target.checked)}
+                        className="mt-0.5 w-4 h-4 rounded border-[#D8CEBE] text-[#BFA16A] focus:ring-[#BFA16A] focus:ring-offset-0 cursor-pointer accent-[#BFA16A] shrink-0"
+                      />
+                      <span className="font-inter text-xs text-[#555] group-hover:text-[#222] transition-colors leading-relaxed">
+                        Yes, send me Dubai property market updates and new launch alerts by email. I can unsubscribe at any time. (Optional &mdash; you&rsquo;ll still get a reply without this.)
+                      </span>
+                    </label>
 
                     {/* Submit Button */}
                     <button

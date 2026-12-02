@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import { FormattedText, detectHeadingTag } from '@/utils/formatText';
 
 interface AboutSectionProps {
   onOpenBooking?: () => void;
@@ -25,6 +26,7 @@ interface AboutSectionProps {
 export default function AboutSection({ onOpenBooking, content }: AboutSectionProps = {}) {
   const valuesTitle = content?.title || 'OUR VALUES';
   const marketsTitle = content?.subtitle || 'OUR MARKETS';
+  const ValuesHeadingTag = detectHeadingTag(content?.title, 'h2');
 
   const defaultValues = [
     {
@@ -96,12 +98,12 @@ export default function AboutSection({ onOpenBooking, content }: AboutSectionPro
         {/* OUR VALUES SECTION */}
         <div className="space-y-8 lg:space-y-10">
           <div className="space-y-3">
-            <h2 className="font-cinzel text-2xl sm:text-3xl lg:text-[36px] font-normal text-[#1C1B1A] uppercase tracking-wider">
-              {valuesTitle}
-            </h2>
+            <ValuesHeadingTag className="font-cinzel text-2xl sm:text-3xl lg:text-[36px] font-normal text-[#1C1B1A] uppercase tracking-wider">
+              <FormattedText text={valuesTitle} />
+            </ValuesHeadingTag>
             {content?.body && (
               <p className="font-poppins text-xs sm:text-sm text-[#666461] font-light max-w-2xl leading-relaxed whitespace-pre-line">
-                {content.body}
+                <FormattedText text={content.body} />
               </p>
             )}
           </div>
@@ -124,12 +126,12 @@ export default function AboutSection({ onOpenBooking, content }: AboutSectionPro
 
                 {/* Title */}
                 <h3 className="font-cinzel text-lg sm:text-xl lg:text-[22px] font-medium text-[#BFA16A] mb-2 leading-tight">
-                  {val.title}
+                  <FormattedText text={val.title} />
                 </h3>
 
                 {/* Description */}
                 <p className="font-poppins text-xs sm:text-sm text-[#666461] font-light leading-relaxed">
-                  {val.description}
+                  <FormattedText text={val.description} />
                 </p>
               </div>
             ))}

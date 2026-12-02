@@ -32,8 +32,9 @@ class PublicPageController extends Controller
     {
         $query = Page::where('slug', $slug);
         
-        // In preview mode or if not strictly production, allow viewing drafts
-        if (!$request->has('preview')) {
+        // Only allow viewing Draft pages if explicit preview parameter is provided (e.g. from CMS preview mode: ?preview=true)
+        $isPreview = $request->boolean('preview') || $request->get('preview') === 'true' || $request->get('preview') === '1';
+        if (!$isPreview) {
             $query->where('status', 'Published');
         }
 
@@ -42,17 +43,10 @@ class PublicPageController extends Controller
         }])->first();
 
         if (!$page) {
-            // Also fallback check without published constraint for editor preview
-            $page = Page::where('slug', $slug)->with(['blocks' => function ($q) {
-                $q->orderBy('order', 'asc');
-            }])->first();
-
-            if (!$page) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'Page not found.',
-                ], 404);
-            }
+            return response()->json([
+                'success' => false,
+                'message' => 'Page not found or is currently not published.',
+            ], 404);
         }
 
         return response()->json([

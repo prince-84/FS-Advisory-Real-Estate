@@ -2,7 +2,7 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { FormattedText, renderFormattedTitle } from '@/utils/formatText';
+import { FormattedText, renderFormattedTitle, detectHeadingTag } from '@/utils/formatText';
 
 interface WhoWeAreHomeSectionProps {
   content?: {
@@ -22,6 +22,7 @@ export default function WhoWeAreHomeSection({ content }: WhoWeAreHomeSectionProp
   const btnText = content?.buttonText || 'LEARN MORE ABOUT US';
   const btnUrl = content?.buttonUrl || '/about';
   const imageSrc = content?.images?.[0]?.url || '/whoweare.png';
+  const HeadingTag = detectHeadingTag(content?.title, 'h2');
 
   const features = content?.items && content.items.length > 0
     ? content.items.map((item) => ({
@@ -63,8 +64,8 @@ export default function WhoWeAreHomeSection({ content }: WhoWeAreHomeSectionProp
             <FormattedText text={subtitle} />
           </span>
 
-          {/* Main Heading - Font Playfair */}
-          <h2 className="font-playfair text-2xl sm:text-3xl lg:text-[40px] font-medium leading-[1.18] tracking-normal">
+          {/* Main Heading - Dynamically follows CMS tag (h1, h2, h3, etc.) */}
+          <HeadingTag className="font-playfair text-2xl sm:text-3xl lg:text-[40px] font-medium leading-[1.18] tracking-normal">
             {content?.title ? (
               renderFormattedTitle(content.title, { goldColor: '#C5A47E' })
             ) : (
@@ -73,7 +74,7 @@ export default function WhoWeAreHomeSection({ content }: WhoWeAreHomeSectionProp
                 <span className="block text-[#C5A47E] mt-1">We build strategies.</span>
               </>
             )}
-          </h2>
+          </HeadingTag>
 
           {/* Paragraph / Content - Font Poppins */}
           <p className="font-poppins text-sm sm:text-base lg:text-[16px] font-light text-[#666461] leading-relaxed max-w-2xl">

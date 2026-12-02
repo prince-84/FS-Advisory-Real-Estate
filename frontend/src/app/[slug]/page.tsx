@@ -29,6 +29,7 @@ import ServicesDisciplinesSection from '@/components/ServicesDisciplinesSection'
 import InsightsHeroSection from '@/components/InsightsHeroSection';
 import InsightsSection from '@/components/InsightsSection';
 import MarketInsightsHeroSection from '@/components/MarketInsightsHeroSection';
+import LegalContentSection from '@/components/LegalContentSection';
 
 export default function DynamicPage() {
   const params = useParams();
@@ -345,6 +346,30 @@ export default function DynamicPage() {
 
   // Render Dynamic Page Blocks in exact order
   const blocks = (pageData.blocks || []).slice().sort((a, b) => (a.order || 0) - (b.order || 0));
+
+  // Dedicated luxury layout for Legal Pages (Privacy Policy, Terms & Conditions, Disclaimer, Cookie Policy)
+  if (pageData.template === 'Legal') {
+    const headerBlock = blocks.find((b) => b.section_key === 'LegalHeaderSection');
+    const contentBlock = blocks.find((b) => b.section_key === 'LegalContentSection') || blocks[0];
+
+    return (
+      <main className="min-h-screen w-full overflow-x-hidden bg-[#FAF9F5] text-[#1C1B1A] selection:bg-[#B89562] selection:text-white">
+        <Header onOpenBooking={handleOpenBooking} />
+        <LegalContentSection
+          content={{
+            category: headerBlock?.content?.category || 'LEGAL',
+            title: pageData.title,
+            subtitle: headerBlock?.content?.subtitle || contentBlock?.content?.subtitle,
+            lastUpdated: contentBlock?.content?.lastUpdated || '21 August 2026',
+            notice: contentBlock?.content?.notice,
+            body: contentBlock?.content?.body,
+          }}
+        />
+        <Footer onOpenBooking={handleOpenBooking} />
+        <BookingModal isOpen={isBookingOpen} onClose={handleCloseBooking} />
+      </main>
+    );
+  }
 
   return (
     <main className="min-h-screen w-full overflow-x-hidden bg-[#F9F7F2] text-[#1C1B1A] selection:bg-[#B89562] selection:text-white">

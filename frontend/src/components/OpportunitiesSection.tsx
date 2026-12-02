@@ -38,11 +38,11 @@ export default function OpportunitiesSection({
   content,
   platformContent,
 }: OpportunitiesSectionProps) {
-  const catTitle = content?.title || 'EXPLORE OPPORTUNITIES BY';
+  const catTitle = content?.heading || content?.title || 'EXPLORE OPPORTUNITIES BY';
   const catBody = content?.body || 'Discover properties and communities that match your lifestyle, your goals, and your vision for the future.';
 
   const platSubtitle = platformContent?.subtitle || 'OPPORTUNITIES';
-  const platTitle = platformContent?.title || 'Explore All Opportunities';
+  const platTitle = platformContent?.heading || platformContent?.title || 'Explore All Opportunities';
   const platBody = platformContent?.body || 'On Our Dedicated Platform.';
   const platBtnText = platformContent?.buttonText || 'visit properties.fsadvisory.ae';
 

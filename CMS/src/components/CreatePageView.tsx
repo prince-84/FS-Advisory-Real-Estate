@@ -189,6 +189,7 @@ export const CreatePageView: React.FC<CreatePageViewProps> = ({
     'Insights',
     'About',
     'Services',
+    'Legal',
     'Blank',
   ];
 

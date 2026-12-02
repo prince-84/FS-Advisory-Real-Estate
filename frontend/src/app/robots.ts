@@ -1,8 +1,9 @@
 import type { MetadataRoute } from 'next';
 
 export default async function robots(): Promise<MetadataRoute.Robots> {
-  const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
-  let isIndexingEnabled = false; // Default OFF
+  const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'https://panel.fsadvisory.ae';
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://fsadvisory.ae';
+  let isIndexingEnabled = false; // Default OFF until enabled in CMS Settings
 
   try {
     const res = await fetch(`${apiUrl}/api/v1/public/settings`, {
@@ -21,7 +22,8 @@ export default async function robots(): Promise<MetadataRoute.Robots> {
     rules: {
       userAgent: '*',
       allow: isIndexingEnabled ? '/' : undefined,
-      disallow: isIndexingEnabled ? undefined : '/',
+      disallow: isIndexingEnabled ? ['/admin/', '/admin', '/thank-you', '/kyc-form', '/api/', '/_next/'] : '/',
     },
+    sitemap: `${siteUrl}/sitemap.xml`,
   };
 }

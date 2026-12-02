@@ -9,25 +9,55 @@ interface FormattedTextProps {
 }
 
 /**
- * Strips empty tags like <COLOR CODE="#..."></COLOR> or <gold></gold>
+ * Detects the block heading/container tag from CMS HTML string
+ * (e.g. <h1>, <h2>, <h3>, <h4>, <h5>, <h6>, <p>, <blockquote>)
+ * Returns the detected tag as a lowercase React element type, or the fallback.
+ */
+export function detectHeadingTag(
+  rawText?: string,
+  fallback: React.ElementType = 'h1'
+): React.ElementType {
+  if (!rawText) return fallback;
+  const match = rawText.trim().match(/^(&lt;|<)(h[1-6]|p|blockquote|div)\b/i);
+  if (match && match[2]) {
+    return match[2].toLowerCase() as React.ElementType;
+  }
+  return fallback;
+}
+
+/**
+ * Strips empty tags and unwanted outer container tags like <h3>, <p>, <div>, etc.
  */
 function cleanTags(str: string): string {
   if (!str) return '';
   return str
+    // Convert entity tags (&lt;h3&gt; -> <h3>, &nbsp; -> space)
+    .replace(/&lt;/gi, '<')
+    .replace(/&gt;/gi, '>')
+    .replace(/&nbsp;/gi, ' ')
+    // Replace closing block tags with space/newline so words don't stick together
+    .replace(/<\/(h[1-6]|p|div|section)>/gi, ' ')
+    // Strip container block tags produced by WYSIWYG editors (H1-H6, p, div, section)
+    .replace(/<(h[1-6]|p|div|section)[^>]*>/gi, '')
+    // Clean empty inline tags
     .replace(/<color[^>]*>\s*<\/color>/gi, '')
     .replace(/\[color[^\]]*\]\s*\[\/color\]/gi, '')
     .replace(/<gold>\s*<\/gold>/gi, '')
     .replace(/\[gold\]\s*\[\/gold\]/gi, '')
     .replace(/<b>\s*<\/b>/gi, '')
-    .replace(/<i>\s*<\/i>/gi, '');
+    .replace(/<i>\s*<\/i>/gi, '')
+    .replace(/<strong>\s*<\/strong>/gi, '')
+    .replace(/<em>\s*<\/em>/gi, '')
+    .replace(/<u>\s*<\/u>/gi, '');
 }
 
 /**
  * Parses CMS rich text containing tags case-insensitively:
  * - <gold>Text</gold> or [gold]Text[/gold] -> Golden Highlight
  * - <color code="#HEX">Text</color> or [color=#HEX]Text[/color] -> Custom Color
- * - <b>Text</b> or [b]Text[/b] -> Bold
- * - <i>Text</i> or [i]Text[/i] -> Italic
+ * - <b>Text</b> or [b]Text[/b] or <strong>Text</strong> -> Bold
+ * - <i>Text</i> or [i]Text[/i] or <em>Text</em> -> Italic
+ * - <u>Text</u> -> Underline
  * - \n or <br/> -> Line break (block)
  */
 export function FormattedText({
@@ -39,22 +69,30 @@ export function FormattedText({
 }: FormattedTextProps) {
   if (!text) return null;
 
-  // Clean empty tags first
+  // Clean empty tags and outer block tags first
   let cleaned = cleanTags(text);
   if (!cleaned.trim()) return null;
 
-  // Normalize all tag variations (case-insensitive, single/double quotes, BBCode)
+  // Normalize all tag variations (case-insensitive, single/double quotes, BBCode, HTML)
   let normalized = cleaned
     .replace(/\[gold\](.*?)\[\/gold\]/gi, '<gold>$1</gold>')
     .replace(/\[color=["']?(.*?)["']?\](.*?)\[\/color\]/gi, '<color code="$1">$2</color>')
     .replace(/<color\s+code=["']?(.*?)["']?\s*>(.*?)<\/color>/gi, '<color code="$1">$2</color>')
+    // Normalize HTML inline styles from Summernote: <span style="...color: #BFA16A...">
+    .replace(/<span\s+style=["'][^"']*color:\s*([^;'"\s]+)[^"']*["']\s*>(.*?)<\/span>/gi, '<color code="$1">$2</color>')
+    .replace(/<font\s+color=["']?(.*?)["']?\s*>(.*?)<\/font>/gi, '<color code="$1">$2</color>')
     .replace(/\[b\](.*?)\[\/b\]/gi, '<b>$1</b>')
+    .replace(/<strong>(.*?)<\/strong>/gi, '<b>$1</b>')
     .replace(/\[i\](.*?)\[\/i\]/gi, '<i>$1</i>')
-    .replace(/\[br\]/gi, '<br/>');
+    .replace(/<em>(.*?)<\/em>/gi, '<i>$1</i>')
+    .replace(/<u>(.*?)<\/u>/gi, '<u>$1</u>')
+    .replace(/\[br\]/gi, '<br/>')
+    // Remove any leftover non-matching span or font tags
+    .replace(/<\/?(span|font)[^>]*>/gi, '');
 
-  // Regex matching <gold>, <color>, <b>, <i>, <br/>, or line breaks
+  // Regex matching <gold>, <color>, <b>, <i>, <u>, <br/>, or line breaks
   const parseNodes = (str: string): React.ReactNode[] => {
-    const regex = /(<gold>.*?<\/gold>|<color code=".*?">.*?<\/color>|<b>.*?<\/b>|<i>.*?<\/i>|<br\s*\/?>|\n)/gi;
+    const regex = /(<gold>.*?<\/gold>|<color code=".*?">.*?<\/color>|<b>.*?<\/b>|<i>.*?<\/i>|<u>.*?<\/u>|<br\s*\/?>|\n)/gi;
     const parts = str.split(regex);
 
     return parts.map((part, idx) => {
@@ -106,6 +144,18 @@ export function FormattedText({
           <em key={idx} className="italic">
             {contentStr}
           </em>
+        );
+      }
+
+      // Match <u>...</u>
+      if (/^<u>(.*?)<\/u>$/i.test(part)) {
+        const match = part.match(/^<u>(.*?)<\/u>$/i);
+        const contentStr = match ? match[1] : part;
+        if (!contentStr) return null;
+        return (
+          <u key={idx} className="underline underline-offset-4">
+            {contentStr}
+          </u>
         );
       }
 
@@ -186,16 +236,35 @@ export function renderFormattedTitle(
     );
   }
 
+  // Market Insights Page Hero: "INSIGHTS THAT KEEP YOU AHEAD"
+  if (/INSIGHTS THAT KEEP/i.test(cleaned)) {
+    return (
+      <>
+        <span className="block">
+          <span style={{ color: goldColor }}>INSIGHTS </span>
+          <span className="text-[#1C1B1A]">THAT KEEP</span>
+        </span>
+        <span className="block text-[#1C1B1A] mt-1">YOU AHEAD</span>
+      </>
+    );
+  }
+
   // 4. Home Page Hero: "BETTER ADVICE. STRONGER DECISIONS. LASTING VALUE."
   if (/STRONGER DECISIONS/i.test(cleaned)) {
     const parts = cleaned.split(/STRONGER DECISIONS\.?/i);
     return (
       <>
-        <span className="block font-normal text-[#1C1B1A]">{parts[0]}</span>
+        <span className="block font-normal text-[#1C1B1A]">
+          <FormattedText text={parts[0]} highlightColor={goldColor} />
+        </span>
         <span className="block font-normal my-1" style={{ color: goldColor }}>
           STRONGER DECISIONS.
         </span>
-        {parts[1] && <span className="block font-normal text-[#1C1B1A]">{parts[1]}</span>}
+        {parts[1] && (
+          <span className="block font-normal text-[#1C1B1A]">
+            <FormattedText text={parts[1]} highlightColor={goldColor} />
+          </span>
+        )}
       </>
     );
   }
@@ -205,11 +274,17 @@ export function renderFormattedTitle(
     const parts = cleaned.split(/WE BUILD STRATEGIES\.?/i);
     return (
       <>
-        <span className="block text-[#1C1B1A]">{parts[0] || "We don't sell properties."}</span>
+        <span className="block text-[#1C1B1A]">
+          <FormattedText text={parts[0] || "We don't sell properties."} highlightColor={goldColor} />
+        </span>
         <span className="block mt-1" style={{ color: goldColor }}>
           We build strategies.
         </span>
-        {parts[1] && <span className="block text-[#1C1B1A]">{parts[1]}</span>}
+        {parts[1] && (
+          <span className="block text-[#1C1B1A]">
+            <FormattedText text={parts[1]} highlightColor={goldColor} />
+          </span>
+        )}
       </>
     );
   }

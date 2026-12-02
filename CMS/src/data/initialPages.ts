@@ -50,7 +50,6 @@ export const INITIAL_CORE_PAGES: PageItem[] = [
           sectionName: '2. Home Key Statistics Bar',
           isVisible: true,
           title: 'Advisory Performance Metrics',
-          body: '500+ Families Advised • AED 1.2B+ Transaction Value • 100% Client First Approach • 10+ Years of Experience',
           bgColor: 'accent-light',
           items: [
             {
@@ -157,26 +156,7 @@ export const INITIAL_CORE_PAGES: PageItem[] = [
               link: '/opportunities'
             }
           ],
-          images: [
-            {
-              id: 'opp-img-1',
-              url: '/the vally.png',
-              alt: 'The Valley by Emaar',
-              caption: 'The Valley (Score: 92 | Family Living)'
-            },
-            {
-              id: 'opp-img-2',
-              url: '/grndpolo.png',
-              alt: 'Grand Polo Club & Resort by Emaar',
-              caption: 'Grand Polo Club & Resort (Score: 89 | Lifestyle)'
-            },
-            {
-              id: 'opp-img-3',
-              url: '/dubaihill.png',
-              alt: 'Dubai Hills Estate by Emaar',
-              caption: 'Dubai Hills Estate (Score: 87 | Family Living)'
-            }
-          ]
+          images: []
         },
       },
       {
@@ -218,32 +198,7 @@ export const INITIAL_CORE_PAGES: PageItem[] = [
               link: '/insights'
             }
           ],
-          images: [
-            {
-              id: 'ins-img-1',
-              url: '/outlook.png',
-              alt: 'Market Outlook 2024',
-              caption: 'Market Outlook (/outlook.png)'
-            },
-            {
-              id: 'ins-img-2',
-              url: '/invest.png',
-              alt: 'Investment Guide: Villa vs Apartment',
-              caption: 'Investment Guide (/invest.png)'
-            },
-            {
-              id: 'ins-img-3',
-              url: '/buyer.png',
-              alt: 'Buyer Guide: Understanding Payment Plans',
-              caption: 'Buyer Guide (/buyer.png)'
-            },
-            {
-              id: 'ins-img-4',
-              url: '/spotlight.png',
-              alt: 'Community Spotlight: Family Living Communities',
-              caption: 'Community Spotlight (/spotlight.png)'
-            }
-          ]
+          images: []
         },
       },
       {
@@ -1138,7 +1093,7 @@ export const INITIAL_CORE_PAGES: PageItem[] = [
           sectionName: '2. Office & Contact Details',
           isVisible: true,
           title: 'Office & Advisory Communications',
-          body: 'Phone: +971 50 133 4567 • Email: info@fsadvisory.ae • Office: Business Bay, Dubai, UAE • Hours: Monday–Friday 9AM–6PM.',
+          body: 'Phone: +971 52 447 4422 • Email: faraz@fsadvisory.ae • Office: 3802, HDS Business Center, Cluster M, Dubai, United Arab Emirates • Hours: Monday–Friday 9AM–6PM.',
           bgColor: 'accent-light',
           images: []
         },
@@ -1152,10 +1107,134 @@ export const INITIAL_CORE_PAGES: PageItem[] = [
           sectionName: '3. Booking Modal & WhatsApp Trigger',
           isVisible: true,
           buttonText: 'Book Strategy Session On WhatsApp',
-          buttonUrl: 'https://wa.me/971501334567',
+          buttonUrl: 'https://wa.me/971524474422',
           alignment: 'center',
           bgColor: 'accent-light',
           images: []
+        },
+      },
+    ],
+  },
+  {
+    id: 'legal-privacy-policy',
+    title: 'Privacy Policy',
+    slug: 'privacy-policy',
+    status: 'Published',
+    template: 'Legal',
+    isFixed: true,
+    lastEdited: 'Just now',
+    author: 'FS Legal Team',
+    canonicalUrl: 'https://fsadvisory.ae/privacy-policy',
+    metaTitle: 'Privacy Policy | FS Real Estate Advisory Dubai',
+    metaDescription: 'Learn how FS Real Estate Advisory collects, uses, and protects your personal data in accordance with UAE PDPL and GDPR.',
+    metaKeywords: 'privacy policy, data protection, uae pdpl, gdpr, fs advisory privacy',
+    blocks: [
+      {
+        id: 'legal-privacy-content',
+        type: 'text',
+        sectionKey: 'LegalContentSection',
+        isVisible: true,
+        content: {
+          sectionName: 'Privacy Policy Content',
+          category: 'LEGAL',
+          title: 'Privacy Policy',
+          subtitle: 'How we collect, use and protect your personal data.',
+          lastUpdated: '21 August 2026',
+          notice: 'This is a general template data protection policy. It covers the UAE Personal Data Protection Law (PDPL), the EU/UK General Data Protection Regulation (GDPR), and US state privacy laws (including California Consumer Privacy Act / CCPA/CPRA) — as you seem to operate globally and engage international buyers and investors. Have this reviewed by a qualified lawyer before publishing.',
+          body: `<h2>1. Who We Are</h2>\n<p>FS Real Estate Advisory is the trading name of FS Advisory for Real Estate L.L.C. ("we", "us", "our"), a company registered in Dubai, United Arab Emirates (DED License No: 1589638). This Privacy Policy explains how we handle personal data collected through our website (fsadvisory.ae), direct inquiries via email, phone, or messaging platforms, and through our interactions with clients, prospective investors, and visitors to our platform.</p>\n<p>Contact for privacy questions: <a href="mailto:faraz@fsadvisory.ae">faraz@fsadvisory.ae</a> | <a href="tel:+971524474422">+971 52 447 4422</a></p>\n\n<h2>2. Personal Data We Collect</h2>\n<p>We collect personal data that you provide directly, and data about how you interact with our website, including:</p>\n<ul>\n  <li><strong>Contact details</strong> — such as full name, email address, phone number, country of residence.</li>\n  <li><strong>Property preferences</strong> — details on your investment requirements (e.g. buying criteria, property types, budgets, timelines, preferred developers or communities).</li>\n  <li><strong>Communications</strong> — records of calls, WhatsApp messages, emails, and notes from advisory consultations.</li>\n  <li><strong>Technical & usage data</strong> — IP address, browser type, device type, pages viewed, time spent on site, referral source, geolocation data at city/country level, and cookie identifiers.</li>\n  <li><strong>Advertising data</strong> — information collected via advertising platforms (e.g. Google Ads, Meta/Facebook, LinkedIn) when you interact with our ads on outside websites, search engines, and social platforms.</li>\n  <li><strong>Data from third parties</strong> — where developers, mortgage providers, or partners share information relevant to an instruction you have asked us to assist with.</li>\n</ul>\n\n<h2>3. How We Use Your Data</h2>\n<ul>\n  <li>To respond to your inquiries and deliver the real estate advisory services you request.</li>\n  <li>To send property recommendations, market updates, and relevant opportunities in Dubai's real estate market (including off-plan releases and developer presentations you opt into).</li>\n  <li>To connect you with accredited developers (Emaar, Nakheel, Sobha, etc.) or partner platforms if you are pursuing a specific property purchase.</li>\n  <li>To improve our website performance, content, and user experience.</li>\n  <li>To comply with legal, regulatory, and licensing obligations (including RERA/Dubai Land Department requirements where applicable).</li>\n  <li>To detect and prevent fraud or misuse of our services.</li>\n</ul>\n\n<h2>4. Legal Basis for Processing (EU/EEA & UK Visitors)</h2>\n<p>Where GDPR applies, we rely on your consent (e.g. for marketing communications and non-essential cookies), our legitimate interests (e.g. responding to inquiries, improving our platform, fraud prevention), or performance of a contract (e.g. once you formally engage us for a mandate). You may withdraw consent at any time without affecting the lawfulness of processing before withdrawal.</p>\n\n<h2>5. Who We Share Data With</h2>\n<ul>\n  <li><strong>Developers (e.g. Emaar and other Dubai developers)</strong> — where necessary to progress a property enquiry, booking, or transaction on your behalf.</li>\n  <li><strong>Service providers</strong> — mortgage consultants, legal advisors, conveyance agents, and property management companies we refer you to, with your prior knowledge and permission.</li>\n  <li><strong>Advertising & analytics platforms</strong> — Google, Meta, and similar platforms, which process data under their own privacy policies to help us deliver relevant advertising and measure performance.</li>\n  <li><strong>Internal providers</strong> — hosting, CRM, and cloud communication tools we use to operate our business.</li>\n  <li><strong>Authorities</strong> — where required by law, regulation, court order, or legal request (e.g. RERA, Dubai Land Department, courts).</li>\n</ul>\n<p>We do not sell your personal data. Where US State laws define a "sale" or "share" for cross-context behavioral advertising, refer to section 8 on your rights.</p>\n\n<h2>6. Email & WhatsApp Marketing</h2>\n<p>We send market updates and recommendations only to people who have expressly requested or opted in to receive marketing communications from us. We do not distribute spam or mass unverified lists.</p>\n<p>We never purchase, rent, lease or exchange email lists, and we do not scrape or harvest addresses from property portals, public registries or social media.</p>\n<p>Every marketing email contains an unsubscribe link, honored within 48 hours. You can also ask us to stop WhatsApp updates at any time with a simple reply.</p>\n\n<h2>7. International Data Transfers</h2>\n<p>We are based in the UAE. If you are located in the EU/EEA, UK, or elsewhere, your data may be transferred to and processed in the UAE and other countries where our service providers operate. Where required, we rely on appropriate safeguards such as Standard Contractual Clauses or equivalent mechanisms for transfers.</p>\n\n<h2>8. Your Rights</h2>\n<p>If you are in the EU/EEA or UK (GDPR): you have the right to access, correct, delete, restrict, or object to processing of your data, request data portability, withdraw consent, and lodge a complaint with your local data protection authority.</p>\n<p>If you are resident in the UAE: the UAE PDPL and equivalent laws grant you similar rights to access, correct, erase, and object to processing of your personal data, and to request restriction of processing.</p>\n<p>If you are in California or another US state with a comprehensive privacy law (CCPA/CPRA and similar): you have a right to know what personal data we collect, access it, delete it, correct inaccuracies, opt out of the "sale" or "sharing" of personal data for cross-context behavioral advertising, and not be discriminated against for exercising these rights.</p>\n<p>To exercise any of these rights, contact us at <a href="mailto:faraz@fsadvisory.ae">faraz@fsadvisory.ae</a>. We may need to verify your identity before handling a request.</p>\n\n<h2>9. Data Retention</h2>\n<p>We retain personal data for as long as needed to provide our services, maintain business records, execute instructions (including UAE real estate documentation), and to comply with applicable records retention rules. Inactive inquiry data is archived and periodically deleted unless ongoing communications or transaction requirements require retention.</p>\n\n<h2>10. Security</h2>\n<p>We use reasonable technical and organizational measures to protect your personal data, but no method of transmission or electronic storage is 100% secure. Use caution when sharing sensitive information online.</p>\n\n<h2>11. Children's Privacy</h2>\n<p>Our services are directed at adults seeking property advisory services. We do not knowingly collect personal data from children.</p>\n\n<h2>12. Changes to this Policy</h2>\n<p>We may update this Privacy Policy from time to time. The "Last updated" date at the top reflects the most recent revision. All updates will be published on this page.</p>\n\n<h2>13. Contact Us</h2>\n<p>FS Real Estate Advisory, 3802, HDS Business Center, Cluster M, Dubai, United Arab Emirates<br/>Website: <a href="https://fsadvisory.ae">fsadvisory.ae</a><br/>Email: <a href="mailto:faraz@fsadvisory.ae">faraz@fsadvisory.ae</a><br/>Phone / WhatsApp: <a href="tel:+971524474422">+971 52 447 4422</a></p>`,
+        },
+      },
+    ],
+  },
+  {
+    id: 'legal-terms-conditions',
+    title: 'Terms & Conditions',
+    slug: 'terms-conditions',
+    status: 'Published',
+    template: 'Legal',
+    isFixed: true,
+    lastEdited: 'Just now',
+    author: 'FS Legal Team',
+    canonicalUrl: 'https://fsadvisory.ae/terms-conditions',
+    metaTitle: 'Terms & Conditions | FS Real Estate Advisory Dubai',
+    metaDescription: 'Review the Terms & Conditions governing your use of the FS Real Estate Advisory platform and advisory services.',
+    metaKeywords: 'terms and conditions, terms of use, legal agreement, real estate advisory terms, fs advisory',
+    blocks: [
+      {
+        id: 'legal-terms-content',
+        type: 'text',
+        sectionKey: 'LegalContentSection',
+        isVisible: true,
+        content: {
+          sectionName: 'Terms & Conditions Content',
+          category: 'LEGAL',
+          title: 'Terms & Conditions',
+          subtitle: 'The terms that apply when you use our website or engage our advisory services.',
+          lastUpdated: '21 August 2026',
+          notice: 'This is a general terms-of-use template for a Dubai-based real estate advisory business providing marketing and advisory for off-plan property. Adapt and have this reviewed by a qualified lawyer before publishing to ensure it accurately reflects your client agreement terms and broker/agency relationship.',
+          body: `<h2>1. Acceptance of These Terms</h2>\n<p>By access or use of the FS Real Estate Advisory website or the services we offer (from here "Site"), or by engaging us for advisory services, you agree to be bound by these Terms & Conditions. If you do not agree, please do not use the Site or our services.</p>\n\n<h2>2. Who We Are</h2>\n<p>FS Real Estate Advisory is the trading name of FS Advisory for Real Estate L.L.C., a licensed real estate company registered in Dubai, United Arab Emirates (DED License No: 1589638). We provide independent advisory and curation for Dubai's leading developers — we are an advisory intermediary, not the developer, seller, or principal counter-party in any transaction we assist with.</p>\n\n<h2>3. Our Role & Fees</h2>\n<p>Our advisory services are generally free to buyers and investors — commission or referral remuneration is typically paid by the relevant developer or seller entity upon successful completion of your transaction. If any bespoke advisory service (such as detailed legal structuring, independent snagging, or property management) carries a separate fee, this will always be discussed and agreed with you before we engage together.</p>\n\n<h2>4. No Professional, Legal, Financial or Investment Advice</h2>\n<p>Nothing on this website or in our communications constitutes binding legal, tax, financial, or investment advice. FS Real Estate Advisory is purely a property advisory and marketing consultant, operating under general market information and data sourced from developers and official government sources. You should always consult independent licensed professionals (lawyer, tax advisor, certified accountant) before committing to any property purchase, investment, or contract.</p>\n\n<h2>5. Acceptable Use of This Site</h2>\n<p>You agree not to:</p>\n<ul>\n  <li>Use this Site for any unlawful purpose or in violation of applicable laws.</li>\n  <li>Attempt to gain unauthorized access to our hosting, servers, networks, or databases.</li>\n  <li>Scrape, copy, or reproduce Site content for commercial purposes without our written permission.</li>\n  <li>Submit false, misleading, or fraudulent information through our forms or contact channels.</li>\n  <li>Use the Site to transmit malware or engage in any activity that damages the Site's operation.</li>\n</ul>\n\n<h2>6. Intellectual Property</h2>\n<p>All text, graphics, logos, and other content on this Site (other than third-party developer imagery and content used with permission or under fair use) is owned by or licensed to FS Real Estate Advisory and may not be reproduced without our written consent.</p>\n\n<h2>7. Third-Party Content & Links</h2>\n<p>This Site may reference or display content from third-party developers (including Emaar Properties) and links to third-party websites. We do not control and are not responsible for the accuracy, reliability, or content of third-party material. Any property information sourced from a developer is subject to change by the developer without notice.</p>\n\n<h2>8. Submissions Through Our Forms</h2>\n<p>When you submit an enquiry, you confirm the information you provide is accurate and that you consent to being contacted by phone, email, or WhatsApp regarding your enquiry, in line with our Privacy Policy.</p>\n\n<h2>9. Limitation of Liability</h2>\n<p>To the fullest extent permitted by law, FS Real Estate Advisory is not liable for any indirect, incidental, or consequential loss arising from your use of this Site or reliance on any information published on it, including indicative pricing, yield estimates, or appreciation projections that do not materialize as expected. Nothing in these Terms excludes liability that cannot be excluded under applicable law.</p>\n\n<h2>10. Indemnification</h2>\n<p>You agree to indemnify and hold FS Real Estate Advisory harmless from any claims or demands arising from your misuse of the Site or breach of these Terms.</p>\n\n<h2>11. Governing Law & Jurisdiction</h2>\n<p>These Terms are governed by the laws of the United Arab Emirates and, where applicable, the Emirate of Dubai. Any disputes arising from these Terms or your use of the Site shall be subject to the exclusive jurisdiction of the courts of Dubai, UAE, without prejudice to any mandatory consumer protection rights you may have under the law of your own country of residence.</p>\n\n<h2>12. Changes to These Terms</h2>\n<p>We may update these Terms from time to time. Continued use of the Site after changes are posted constitutes acceptance of the updated Terms.</p>\n\n<h2>13. Contact Us</h2>\n<p>FS Real Estate Advisory, 3802, HDS Business Center, Cluster M, Dubai, United Arab Emirates<br/>Website: <a href="https://fsadvisory.ae">fsadvisory.ae</a><br/>Email: <a href="mailto:faraz@fsadvisory.ae">faraz@fsadvisory.ae</a><br/>Phone / WhatsApp: <a href="tel:+971524474422">+971 52 447 4422</a></p>`,
+        },
+      },
+    ],
+  },
+  {
+    id: 'legal-disclaimer',
+    title: 'Disclaimer',
+    slug: 'disclaimer',
+    status: 'Published',
+    template: 'Legal',
+    isFixed: true,
+    lastEdited: 'Just now',
+    author: 'FS Legal Team',
+    canonicalUrl: 'https://fsadvisory.ae/disclaimer',
+    metaTitle: 'Disclaimer | FS Real Estate Advisory Dubai',
+    metaDescription: 'Important disclosures, general information statements, and regulatory details regarding FS Real Estate Advisory.',
+    metaKeywords: 'disclaimer, real estate disclaimer, investment disclosure, uae real estate rules, fs advisory',
+    blocks: [
+      {
+        id: 'legal-disclaimer-content',
+        type: 'text',
+        sectionKey: 'LegalContentSection',
+        isVisible: true,
+        content: {
+          sectionName: 'Disclaimer Content',
+          category: 'LEGAL',
+          title: 'Disclaimer',
+          subtitle: 'Important information about how to interpret the content on this website.',
+          lastUpdated: '21 August 2026',
+          notice: 'This is a general disclaimer template. It is a starting point, not legal advice — have it reviewed by a qualified lawyer before publishing, particularly given real estate advertising rules differ across the UAE/GCC, EU/EEA and USA.',
+          body: `<h2>1. General Information Only</h2>\n<p>The content on this website — including community descriptions, pricing, payment plans, rental yield ranges, and market commentary — is provided for general informational purposes only. It does not constitute an offer, solicitation, or recommendation to buy, sell, or invest in any property.</p>\n\n<h2>2. No Guarantee of Returns, Yield or Appreciation</h2>\n<p>Any rental yield percentage, return on investment (ROI), or capital appreciation figure referenced on this Site is an <strong>indicative estimate</strong> based on general market information at the time of publication. It is not a forecast, promise, or guarantee of future performance. Actual returns depend on factors outside our control, including market conditions, tenancy, service charges, and the specific unit purchased. Past performance of any community or developer is not a reliable indicator of future results.</p>\n\n<h2>3. Not Financial, Legal, Tax or Immigration Advice</h2>\n<p>Nothing on this website constitutes financial, legal, tax, or immigration advice, including in relation to Golden Visa eligibility, mortgage suitability, or investment structuring. You should obtain independent professional advice specific to your circumstances before making any decision.</p>\n\n<h2>4. Developer & Property Information</h2>\n<p>Prices, availability, floor plans, payment plans, and handover dates referenced on this Site are supplied or derived from developer marketing materials (including, where applicable, Emaar Properties) and are subject to change by the developer without notice. We recommend confirming current figures directly with us before making any commitment.</p>\n\n<h2>5. Regulatory Status</h2>\n<p>FS Real Estate Advisory is a real estate advisory firm operating under DED License No: 1589638. We are licensed to operate in Dubai's real estate market; we are not RERA, the Dubai Land Department, or any other government authority, and nothing on this Site should be read as an official government communication.</p>\n\n<h2>6. Testimonials</h2>\n<p>Client testimonials published on this Site reflect the genuine, individual experience of that client at the time it was given. Testimonials are not necessarily representative of the experience of every client, and past client outcomes do not guarantee similar results for you.</p>\n\n<h2>7. Third-Party Links</h2>\n<p>This Site may link to third-party websites for your convenience. We do not endorse and are not responsible for the content, accuracy, or practices of any third-party site.</p>\n\n<h2>8. Accuracy of Information</h2>\n<p>While we take reasonable care to keep information on this Site accurate and up to date, we make no warranty as to its completeness or accuracy, and we accept no liability for any error or omission. See also our Terms & Conditions for our limitation of liability.</p>\n\n<h2>9. Contact Us</h2>\n<p>FS Real Estate Advisory, 3802, HDS Business Center, Cluster M, Dubai, United Arab Emirates<br/>Email: <a href="mailto:faraz@fsadvisory.ae">faraz@fsadvisory.ae</a><br/>Phone / WhatsApp: <a href="tel:+971524474422">+971 52 447 4422</a></p>`,
+        },
+      },
+    ],
+  },
+  {
+    id: 'legal-cookie-policy',
+    title: 'Cookie Policy',
+    slug: 'cookie-policy',
+    status: 'Published',
+    template: 'Legal',
+    isFixed: true,
+    lastEdited: 'Just now',
+    author: 'FS Legal Team',
+    canonicalUrl: 'https://fsadvisory.ae/cookie-policy',
+    metaTitle: 'Cookie Policy | FS Real Estate Advisory Dubai',
+    metaDescription: 'Understand how cookies and tracking technologies are utilized across the FS Real Estate Advisory website.',
+    metaKeywords: 'cookie policy, cookies, tracking technologies, analytics, advertising tags, fs advisory',
+    blocks: [
+      {
+        id: 'legal-cookie-content',
+        type: 'text',
+        sectionKey: 'LegalContentSection',
+        isVisible: true,
+        content: {
+          sectionName: 'Cookie Policy Content',
+          category: 'LEGAL',
+          title: 'Cookie Policy',
+          subtitle: 'How we use cookies and similar technologies on this website, and how you can control them.',
+          lastUpdated: '21 August 2026',
+          notice: 'Note: This policy describes cookies this website may use once analytics and advertising tags are installed (e.g. Google Ads, Meta Pixel, LinkedIn Insight Tag). Before turning on any such tag for visitors in the EU/EEA or UK, GDPR/ePrivacy rules generally require a consent banner that blocks non-essential cookies until the visitor opts in — this page alone does not satisfy that requirement. Update the list below to match the exact tools actually installed, and add a consent banner before running EU-facing ads or analytics.',
+          body: `<h2>1. What Are Cookies?</h2>\n<p>Cookies are small text files placed on your device when you visit a website. They help the site function, remember your preferences, and — where used for marketing — understand how visitors interact with ads and content. "Similar technologies" includes things like pixels, tags and local storage that work in a comparable way.</p>\n\n<h2>2. Types of Cookies We Use</h2>\n<ul>\n  <li><strong>Strictly Necessary</strong><br/>Required for the website to function — for example, remembering that you've opened the mobile menu or an enquiry form. These cannot be switched off without affecting core site functionality.</li>\n  <li><strong>Analytics & Performance</strong><br/>Help us understand how visitors use the site (pages viewed, time on page, general location at a city/country level) so we can improve it. These may be set by tools such as Google Analytics.</li>\n  <li><strong>Advertising & Marketing</strong><br/>Used to measure the performance of our paid advertising (Google Ads, Meta/Facebook and Instagram ads, LinkedIn ads) and to show you relevant remarketing ads if you've previously visited our site. These are typically set by the advertising platform itself.</li>\n  <li><strong>Functional</strong><br/>Remember choices you've made (such as a form you've partially filled in) to improve your experience on return visits.</li>\n</ul>\n\n<h2>3. Third-Party Cookies</h2>\n<p>Some cookies on this Site may be set by third parties we work with, including advertising and analytics platforms (e.g. Google, Meta, LinkedIn) and embedded media (e.g. our lifestyle video player). These third parties are responsible for their own cookies and privacy practices; we recommend reviewing their respective privacy and cookie policies.</p>\n\n<h2>4. Cookies and Your Region</h2>\n<ul>\n  <li><strong>EU/EEA and UK visitors:</strong> non-essential cookies (analytics, advertising, functional) should only be set with your prior consent, and you should be able to withdraw consent at any time.</li>\n  <li><strong>US visitors:</strong> depending on your state, you may have the right to opt out of the "sale" or "sharing" of your data via cookies for cross-context behavioral advertising — see our Privacy Policy for how to exercise this.</li>\n  <li><strong>UAE/GCC visitors:</strong> we aim to only use cookies as reasonably necessary and disclosed in this policy, consistent with the UAE Personal Data Protection Law.</li>\n</ul>\n\n<h2>5. How to Control Cookies</h2>\n<ul>\n  <li>Most browsers let you block or delete cookies via their settings menu — check your browser's help section for instructions.</li>\n  <li>You can opt out of Google's advertising cookies via <strong>Google Ads Settings</strong>.</li>\n  <li>You can manage Meta/Facebook ad preferences via your <strong>Facebook Ad Preferences</strong>.</li>\n  <li>You can opt out of many advertising networks at once via the <strong>Your Online Choices (EU)</strong> or <strong>Digital Advertising Alliance (US)</strong> opt-out pages.</li>\n  <li>Blocking essential cookies may prevent parts of this Site — such as our enquiry forms — from working correctly.</li>\n</ul>\n\n<h2>6. Changes to This Policy</h2>\n<p>We may update this Cookie Policy as we add or change the tools this Site uses. The "Last updated" date above reflects the most recent revision.</p>\n\n<h2>7. Contact Us</h2>\n<p>FS Real Estate Advisory, 3802, HDS Business Center, Cluster M, Dubai, United Arab Emirates<br/>Email: <a href="mailto:faraz@fsadvisory.ae">faraz@fsadvisory.ae</a><br/>Phone / WhatsApp: <a href="tel:+971524474422">+971 52 447 4422</a></p>`,
         },
       },
     ],

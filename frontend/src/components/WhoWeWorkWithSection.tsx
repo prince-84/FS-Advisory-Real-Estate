@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import { FormattedText } from '@/utils/formatText';
 
 interface WhoWeWorkWithSectionProps {
   content?: {
@@ -51,7 +52,7 @@ export default function WhoWeWorkWithSection({ content }: WhoWeWorkWithSectionPr
         {/* Section Heading - Playfair Light, Black, line-height 1.64 */}
         <div className="text-center">
           <h2 className="font-playfair font-light text-3xl sm:text-4xl lg:text-[42px] text-[#1C1B1A] leading-[1.64] tracking-normal">
-            {sectionTitle}
+            <FormattedText text={sectionTitle} />
           </h2>
         </div>
 
@@ -74,12 +75,12 @@ export default function WhoWeWorkWithSection({ content }: WhoWeWorkWithSectionPr
 
               {/* Title */}
               <h3 className="font-poppins font-bold text-lg sm:text-xl text-[#1C1B1A] mb-3">
-                {item.title}
+                <FormattedText text={item.title} />
               </h3>
 
               {/* Description Content with #858585 Color */}
               <p className="font-poppins font-light text-xs sm:text-sm text-[#858585] leading-relaxed max-w-[260px] mx-auto tracking-[0.02em]">
-                {item.description}
+                <FormattedText text={item.description} />
               </p>
             </div>
           ))}

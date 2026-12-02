@@ -51,7 +51,15 @@ export default function StatsSection({ content }: StatsSectionProps = {}) {
                   : 'items-center justify-center text-center'
               }`}
             >
-              <div className="inline-flex flex-col items-center text-center">
+              <div
+                className={`inline-flex flex-col ${
+                  index === 0
+                    ? 'items-start text-left'
+                    : index === stats.length - 1
+                    ? 'items-end text-right'
+                    : 'items-center text-center'
+                }`}
+              >
                 <span className="font-poppins text-2xl sm:text-3xl lg:text-[34px] font-bold text-[#1C1B1A] group-hover:text-[#BFA16A] transition-colors duration-300 mb-1">
                   {stat.number}
                 </span>

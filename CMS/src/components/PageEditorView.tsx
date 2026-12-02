@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { 
   ArrowLeft, 
   Eye, 
@@ -39,6 +39,7 @@ import {
 import { PageItem, PageBlock, BlockType, PageStatus, SectionImage, BlockItem } from '@/types/cms';
 import { GLOBAL_SECTIONS_CATALOG, GlobalSectionDefinition } from '@/data/globalSectionsCatalog';
 import { ImageFieldWithPicker } from './ImageFieldWithPicker';
+import { TipTapEditor } from './TipTapEditor';
 
 interface PageEditorViewProps {
   page: PageItem;
@@ -63,235 +64,17 @@ const RichTextEditorInput: React.FC<{
   onChange,
   isTextArea = false,
   rows = 3,
-  showThreeLineBuilder = false,
   placeholder,
-  inputClassName = '',
 }) => {
-  const [useThreeLines, setUseThreeLines] = useState(false);
-  const [line1, setLine1] = useState('');
-  const [line2Gold, setLine2Gold] = useState('');
-  const [line3, setLine3] = useState('');
-  const textareaRef = React.useRef<HTMLTextAreaElement>(null);
-
-  useEffect(() => {
-    if (value && showThreeLineBuilder) {
-      if (value.includes('STRONGER DECISIONS.')) {
-        const parts = value.split('STRONGER DECISIONS.');
-        setLine1(parts[0].replace(/<.*?>|\[.*?\]/g, '').trim());
-        setLine2Gold('STRONGER DECISIONS.');
-        setLine3((parts[1] || '').replace(/<.*?>|\[.*?\]/g, '').trim());
-      } else if (value.includes('\n')) {
-        const lines = value.split('\n');
-        setLine1(lines[0] || '');
-        setLine2Gold(lines[1] || '');
-        setLine3(lines[2] || '');
-      }
-    }
-  }, []);
-
-  const insertTag = (startTag: string, endTag: string = '') => {
-    const el = textareaRef.current;
-    if (!el) {
-      if (!endTag) {
-        onChange(`${value}${startTag}`);
-      } else {
-        const sampleText = startTag.includes('gold') ? 'Golden Text' : 'Colored Text';
-        onChange(`${value}${startTag}${sampleText}${endTag}`);
-      }
-      return;
-    }
-
-    const start = el.selectionStart ?? value.length;
-    const end = el.selectionEnd ?? value.length;
-    const selectedText = value.substring(start, end);
-
-    let replacement = '';
-    if (!endTag) {
-      replacement = startTag;
-    } else if (selectedText.length > 0) {
-      replacement = `${startTag}${selectedText}${endTag}`;
-    } else {
-      const sample = startTag.includes('gold')
-        ? 'Golden Text'
-        : startTag.includes('color')
-        ? 'Colored Text'
-        : startTag.includes('b>')
-        ? 'Bold Text'
-        : startTag.includes('i>')
-        ? 'Italic Text'
-        : 'Text';
-      replacement = `${startTag}${sample}${endTag}`;
-    }
-
-    const newValue = value.substring(0, start) + replacement + value.substring(end);
-    onChange(newValue);
-
-    setTimeout(() => {
-      if (el) {
-        el.focus();
-        const cursorTarget = start + replacement.length;
-        el.setSelectionRange(cursorTarget, cursorTarget);
-      }
-    }, 10);
-  };
-
-  const updateThreeLines = (l1: string, l2: string, l3: string) => {
-    setLine1(l1);
-    setLine2Gold(l2);
-    setLine3(l3);
-    const constructed = `${l1}\n<gold>${l2}</gold>\n${l3}`.trim();
-    onChange(constructed);
-  };
-
   return (
-    <div className="space-y-2 p-3.5 bg-slate-50/80 border border-slate-200/90 rounded-2xl shadow-2xs">
-      <div className="flex items-center justify-between">
-        <label className="text-[11px] font-bold uppercase tracking-wider text-slate-700">
-          {label}
-        </label>
-
-        {showThreeLineBuilder && (
-          <button
-            type="button"
-            onClick={() => setUseThreeLines(!useThreeLines)}
-            className="text-[10px] font-bold text-amber-800 bg-amber-100 hover:bg-amber-200 border border-amber-300 px-2.5 py-1 rounded-lg transition-colors cursor-pointer flex items-center gap-1 shadow-2xs"
-          >
-            {useThreeLines ? '⚡ Plain Editor' : '✨ 3-Line Gold Title Builder'}
-          </button>
-        )}
-      </div>
-
-      {useThreeLines ? (
-        <div className="space-y-2 pt-1">
-          <div>
-            <label className="text-[10px] font-bold text-slate-500 uppercase block mb-0.5">Line 1 (Normal Text)</label>
-            <input
-              type="text"
-              value={line1}
-              onChange={(e) => updateThreeLines(e.target.value, line2Gold, line3)}
-              placeholder="BETTER ADVICE."
-              className="w-full bg-white border border-slate-200 text-slate-900 text-xs rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-amber-500 font-semibold"
-            />
-          </div>
-          <div>
-            <label className="text-[10px] font-bold text-amber-600 uppercase block mb-0.5 flex items-center gap-1">
-              <span className="w-2 h-2 rounded-full bg-amber-500 inline-block" /> Line 2 (Golden Highlight)
-            </label>
-            <input
-              type="text"
-              value={line2Gold}
-              onChange={(e) => updateThreeLines(line1, e.target.value, line3)}
-              placeholder="STRONGER DECISIONS."
-              className="w-full bg-amber-50/60 border border-amber-300 text-amber-900 font-bold text-xs rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-amber-500"
-            />
-          </div>
-          <div>
-            <label className="text-[10px] font-bold text-slate-500 uppercase block mb-0.5">Line 3 (Normal Text)</label>
-            <input
-              type="text"
-              value={line3}
-              onChange={(e) => updateThreeLines(line1, line2Gold, e.target.value)}
-              placeholder="LASTING VALUE."
-              className="w-full bg-white border border-slate-200 text-slate-900 text-xs rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-amber-500 font-semibold"
-            />
-          </div>
-        </div>
-      ) : (
-        <>
-          {/* Quick Formatting Toolbar (Directly above the text box) */}
-          <div className="flex items-center flex-wrap gap-1.5 p-1.5 bg-white border border-slate-200 rounded-xl shadow-2xs">
-            <button
-              type="button"
-              onClick={() => insertTag('<gold>', '</gold>')}
-              className="px-2.5 py-1 text-[11px] font-bold bg-amber-100 text-amber-800 hover:bg-amber-200 rounded-lg border border-amber-300 flex items-center gap-1 transition-colors cursor-pointer shadow-2xs"
-              title="Insert Golden Highlighted Text (or wrap selected text)"
-            >
-              ✨ Gold Text
-            </button>
-            <div className="h-4 w-[1px] bg-slate-200 mx-0.5" />
-            <button
-              type="button"
-              onClick={() => insertTag('<color code="#BFA16A">', '</color>')}
-              className="w-5 h-5 rounded-full bg-[#BFA16A] border border-amber-400 hover:scale-110 transition-transform cursor-pointer"
-              title="Gold Color (#BFA16A)"
-            />
-            <button
-              type="button"
-              onClick={() => insertTag('<color code="#C5A47E">', '</color>')}
-              className="w-5 h-5 rounded-full bg-[#C5A47E] border border-amber-400 hover:scale-110 transition-transform cursor-pointer"
-              title="Bronze Gold Color (#C5A47E)"
-            />
-            <button
-              type="button"
-              onClick={() => insertTag('<color code="#1C1B1A">', '</color>')}
-              className="w-5 h-5 rounded-full bg-[#1C1B1A] border border-slate-400 hover:scale-110 transition-transform cursor-pointer"
-              title="Dark Color (#1C1B1A)"
-            />
-            <button
-              type="button"
-              onClick={() => insertTag('<color code="#858585">', '</color>')}
-              className="w-5 h-5 rounded-full bg-[#858585] border border-slate-400 hover:scale-110 transition-transform cursor-pointer"
-              title="Gray Muted Color (#858585)"
-            />
-            <div className="h-4 w-[1px] bg-slate-200 mx-0.5" />
-            <button
-              type="button"
-              onClick={() => insertTag('<b>', '</b>')}
-              className="px-2 py-1 text-[11px] font-bold text-slate-700 hover:bg-slate-100 rounded-lg cursor-pointer"
-              title="Bold Text (<b>...</b>)"
-            >
-              <b>B</b>
-            </button>
-            <button
-              type="button"
-              onClick={() => insertTag('<i>', '</i>')}
-              className="px-2 py-1 text-[11px] font-serif italic text-slate-700 hover:bg-slate-100 rounded-lg cursor-pointer"
-              title="Italic Text (<i>...</i>)"
-            >
-              <i>I</i>
-            </button>
-            <button
-              type="button"
-              onClick={() => insertTag('\n')}
-              className="px-2 py-1 text-[10px] text-slate-600 hover:bg-slate-100 rounded-lg border border-slate-200 cursor-pointer"
-              title="Insert Line Break (↵ Break)"
-            >
-              ↵ Break
-            </button>
-          </div>
-
-          {/* Actual Input / Textarea */}
-          <textarea
-            ref={textareaRef}
-            rows={isTextArea ? rows : Math.max(rows, 2)}
-            value={value}
-            onChange={(e) => onChange(e.target.value)}
-            className={`w-full bg-white border border-slate-200 text-slate-900 rounded-xl p-3 focus:outline-none focus:ring-2 focus:ring-blue-600 font-sans resize-y leading-relaxed shadow-2xs transition-all ${inputClassName}`}
-            placeholder={placeholder || 'Type content... Use toolbar above to format or highlight text'}
-          />
-        </>
-      )}
-
-      {/* Live Mini Preview Box */}
-      {value && (
-        <div className="p-2.5 bg-white/90 rounded-xl border border-slate-200 text-xs space-y-1 shadow-2xs">
-          <span className="text-[9px] font-bold tracking-wider uppercase text-slate-400 block">
-            Live Preview (Realtime Render)
-          </span>
-          <div className="text-slate-800 leading-snug">
-            {value.split('\n').map((line, idx) => (
-              <div key={idx}>
-                {line.includes('<gold>') || line.includes('[gold]') || line.includes('STRONGER DECISIONS') ? (
-                  <span className="text-[#BFA16A] font-semibold">{line.replace(/<.*?>|\[.*?\]/g, '')}</span>
-                ) : (
-                  <span>{line.replace(/<.*?>|\[.*?\]/g, '')}</span>
-                )}
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
-    </div>
+    <TipTapEditor
+      label={label}
+      value={value}
+      onChange={onChange}
+      placeholder={placeholder}
+      minHeight={isTextArea ? `${Math.max(rows * 32, 130)}px` : '90px'}
+      showGoldOption={true}
+    />
   );
 };
 
@@ -306,8 +89,15 @@ export const PageEditorView: React.FC<PageEditorViewProps> = ({
   const [selectedBlockId, setSelectedBlockId] = useState<string | null>(
     page.blocks[0]?.id || null
   );
-  // Active Section Tab ('all' or specific block.id)
-  const [activeTab, setActiveTab] = useState<string>(page.blocks[0]?.id || 'all');
+  // Active Section Tab (specific block.id or 'seo')
+  const [activeTab, setActiveTab] = useState<string>(page.blocks[0]?.id || 'seo');
+  const canvasScrollRef = useRef<HTMLDivElement>(null);
+
+  // Smooth scroll canvas to top on section tab change
+  useEffect(() => {
+    canvasScrollRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
+  }, [activeTab]);
+
   const [autosaveStatus, setAutosaveStatus] = useState<'Saved' | 'Saving...'>('Saved');
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
 
@@ -375,9 +165,9 @@ export const PageEditorView: React.FC<PageEditorViewProps> = ({
   // Sync prop changes
   useEffect(() => {
     setCurrentPage(page);
-    const initialId = page.blocks[0]?.id || null;
+    const initialId = page.blocks[0]?.id || 'seo';
     setSelectedBlockId(initialId);
-    setActiveTab(initialId || 'all');
+    setActiveTab((prev) => (page.blocks.some((b) => b.id === prev) || prev === 'seo' ? prev : initialId));
     setHistory([page.blocks]);
     setHistoryIndex(0);
   }, [page]);
@@ -424,8 +214,8 @@ export const PageEditorView: React.FC<PageEditorViewProps> = ({
     }
   };
 
-  // Handler to update SEO metadata (meta title, description, keywords)
-  const handleUpdateSeoMetadata = (field: 'metaTitle' | 'metaDescription' | 'metaKeywords', value: string) => {
+  // Handler to update SEO metadata (meta title, description, keywords, canonical URL)
+  const handleUpdateSeoMetadata = (field: 'metaTitle' | 'metaDescription' | 'metaKeywords' | 'canonicalUrl', value: string) => {
     setAutosaveStatus('Saving...');
     const updated = {
       ...currentPage,
@@ -527,19 +317,23 @@ export const PageEditorView: React.FC<PageEditorViewProps> = ({
     updateBlocks(updatedBlocks);
   };
 
-  // Update specific item inside block.content.items
+  // Update specific item inside block.content.items (supports single field or multi-field updates)
   const handleUpdateBlockItem = (
     blockId: string,
     itemIndex: number,
-    field: keyof BlockItem,
-    value: string
+    fieldOrUpdates: keyof BlockItem | Partial<BlockItem> | Record<string, any>,
+    value?: string
   ) => {
     const updatedBlocks = currentPage.blocks.map((b) => {
       if (b.id === blockId) {
         const currentItems = b.content.items || [];
-        const newItems = currentItems.map((item, idx) =>
-          idx === itemIndex ? { ...item, [field]: value } : item
-        );
+        const newItems = currentItems.map((item, idx) => {
+          if (idx !== itemIndex) return item;
+          if (typeof fieldOrUpdates === 'object' && fieldOrUpdates !== null) {
+            return { ...item, ...fieldOrUpdates };
+          }
+          return { ...item, [fieldOrUpdates as string]: value };
+        });
         return {
           ...b,
           content: {
@@ -743,7 +537,7 @@ export const PageEditorView: React.FC<PageEditorViewProps> = ({
     }
     const updatedBlocks = currentPage.blocks.filter((b) => b.id !== blockId);
     updateBlocks(updatedBlocks);
-    const nextId = updatedBlocks[0]?.id || 'all';
+    const nextId = updatedBlocks[0]?.id || 'seo';
     setSelectedBlockId(nextId);
     setActiveTab(nextId);
   };
@@ -776,34 +570,62 @@ export const PageEditorView: React.FC<PageEditorViewProps> = ({
     updateBlocks(updatedBlocks);
   };
 
-  // Save changes
-  const handleSave = (status?: PageStatus) => {
+  // Save changes (Always publishes directly)
+  const handleSave = () => {
     const updated = {
       ...currentPage,
-      status: status || currentPage.status,
+      status: 'Published' as PageStatus,
       lastEdited: 'Just now',
     };
     onSavePage(updated);
-    alert(`"${updated.title}" saved successfully (${updated.status})!`);
+    alert(`"${updated.title}" published successfully!`);
+  };
+
+  // Open live page preview directly in browser tab
+  const handleOpenBrowserPreview = () => {
+    const frontendUrl = process.env.NEXT_PUBLIC_FRONTEND_URL || 'https://fsadvisory.ae';
+    const cleanSlug = (currentPage.slug || '').trim().replace(/^\//, '');
+    const targetUrl = !cleanSlug || cleanSlug === 'home' ? frontendUrl : `${frontendUrl}/${cleanSlug}`;
+    window.open(targetUrl, '_blank', 'noopener,noreferrer');
   };
 
   const selectedBlock = currentPage.blocks.find((b) => b.id === selectedBlockId);
 
-  // Filter blocks based on active tab
-  const displayedBlocks = activeTab === 'all'
-    ? currentPage.blocks
-    : currentPage.blocks.filter((b) => b.id === activeTab);
+  // Filter blocks based on active tab: display exclusively the active individual section
+  const activeBlock = currentPage.blocks.find((b) => b.id === activeTab) || (activeTab === 'seo' ? null : currentPage.blocks[0]);
+  const displayedBlocks = activeTab === 'seo' ? [] : (activeBlock ? [activeBlock] : []);
 
-  // Helper to format concise box labels without horizontal scrolling
+  // Helper to format clean, sequentially numbered section tab names
   const getShortSectionName = (name?: string, idx?: number) => {
-    if (!name) return `Sec ${(idx ?? 0) + 1}`;
-    return name
-      .replace(/ Section$/i, '')
-      .replace(/ Preview$/i, '')
-      .replace(/ Showcase$/i, '')
-      .replace(/Home Key Statistics Bar/i, '2. Stats Bar')
-      .replace(/Featured Opportunities/i, '4. Opportunities')
-      .replace(/Market Insights/i, '5. Insights');
+    const sectionIndex = (idx ?? 0) + 1;
+    if (!name) return `${sectionIndex}. Section ${sectionIndex}`;
+
+    // 1. Strip any existing leading numbers like "1. ", "2. ", "2. 2. ", etc.
+    let cleanName = name.replace(/^(\d+[\.\s\-]+)+/g, '').trim();
+
+    // 2. Strip trailing redundant words
+    cleanName = cleanName
+      .replace(/\s+Section$/i, '')
+      .replace(/\s+Preview$/i, '')
+      .replace(/\s+Showcase$/i, '');
+
+    // 3. Simplify verbose names
+    if (/Home Key Statistics Bar|Key Statistics|Stats Bar|Track Record/i.test(cleanName)) {
+      cleanName = 'Stats Bar';
+    } else if (/Featured Opportunities|Curated Opportunities/i.test(cleanName)) {
+      cleanName = 'Opportunities';
+    } else if (/Market Insights/i.test(cleanName)) {
+      cleanName = 'Insights';
+    } else if (/Off-Plan Properties in Dubai/i.test(cleanName)) {
+      cleanName = 'Off-Plan Properties in Dubai';
+    } else if (/Client Reviews/i.test(cleanName)) {
+      cleanName = 'Client Reviews';
+    } else if (/Buyer Guide & FAQ/i.test(cleanName)) {
+      cleanName = 'Buyer Guide & FAQ';
+    }
+
+    // 4. Return cleanly numbered label (e.g. "1. Hero", "2. Stats Bar", "3. Who We Are", "4. Opportunities", "5. Insights", ...)
+    return `${sectionIndex}. ${cleanName}`;
   };
 
   return (
@@ -822,13 +644,8 @@ export const PageEditorView: React.FC<PageEditorViewProps> = ({
           <div className="h-5 w-px bg-slate-200" />
           <div>
             <div className="flex items-center gap-2">
-              <h2 className="font-bold text-slate-900 text-base flex items-center gap-1.5">
+              <h2 className="font-bold text-slate-900 text-base">
                 {currentPage.title}
-                {currentPage.isFixed && (
-                  <span className="text-[10px] bg-blue-50 text-blue-700 px-2 py-0.5 rounded-full font-semibold border border-blue-200 flex items-center gap-1">
-                    <Lock className="w-3 h-3" /> Core Page (Fixed Structure)
-                  </span>
-                )}
               </h2>
               <span className={`text-[10px] px-2 py-0.5 rounded-full font-semibold ${
                 currentPage.status === 'Published' 
@@ -842,52 +659,20 @@ export const PageEditorView: React.FC<PageEditorViewProps> = ({
           </div>
         </div>
 
-        {/* Center: Undo/Redo & Autosave */}
-        <div className="flex items-center gap-4">
-          <div className="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200">
-            <button
-              onClick={handleUndo}
-              disabled={historyIndex <= 0}
-              className="p-1.5 text-slate-600 hover:text-slate-900 disabled:opacity-30 disabled:hover:text-slate-600 rounded-lg"
-              title="Undo"
-            >
-              <RotateCcw className="w-4 h-4" />
-            </button>
-            <button
-              onClick={handleRedo}
-              disabled={historyIndex >= history.length - 1}
-              className="p-1.5 text-slate-600 hover:text-slate-900 disabled:opacity-30 disabled:hover:text-slate-600 rounded-lg"
-              title="Redo"
-            >
-              <RotateCw className="w-4 h-4" />
-            </button>
-          </div>
-
-          <div className="flex items-center gap-1.5 text-xs text-slate-500">
-            <span className={`w-2 h-2 rounded-full ${
-              autosaveStatus === 'Saved' ? 'bg-emerald-500' : 'bg-blue-600 animate-pulse'
-            }`} />
-            <span className="font-medium text-[11px]">{autosaveStatus}</span>
-          </div>
-        </div>
 
         {/* Right: Actions */}
         <div className="flex items-center gap-3">
           <button
-            onClick={() => setIsPreviewOpen(true)}
-            className="px-3.5 py-2 rounded-xl text-slate-700 hover:bg-slate-100 border border-slate-200 text-xs font-semibold flex items-center gap-1.5 transition-colors"
+            type="button"
+            onClick={handleOpenBrowserPreview}
+            className="px-3.5 py-2 rounded-xl text-slate-700 hover:bg-slate-100 border border-slate-200 text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
+            title={`Open live preview of "${currentPage.title}" in new browser tab`}
           >
             <Eye className="w-4 h-4 text-slate-500" />
-            Preview Page
+            <span>Preview Page</span>
           </button>
           <button
-            onClick={() => handleSave('Draft')}
-            className="px-3.5 py-2 rounded-xl text-slate-700 hover:bg-slate-100 border border-slate-200 text-xs font-bold transition-colors"
-          >
-            Save Draft
-          </button>
-          <button
-            onClick={() => handleSave('Published')}
+            onClick={() => handleSave()}
             className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition-colors shadow-xs flex items-center gap-1.5"
           >
             <CheckCircle2 className="w-4 h-4" />
@@ -896,25 +681,9 @@ export const PageEditorView: React.FC<PageEditorViewProps> = ({
         </div>
       </div>
 
-      {/* Sections Box Navigation Bar (Wrapped boxes, no scrollbar) */}
-      <div className="bg-white border-b border-slate-200 px-6 py-2.5 flex flex-wrap items-center justify-between gap-3 shadow-2xs">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider shrink-0 pr-1 flex items-center gap-1.5">
-            <Layers className="w-3.5 h-3.5 text-blue-600" /> Sections:
-          </span>
-
-          {/* All Sections Overview Box */}
-          <button
-            onClick={() => setActiveTab('all')}
-            className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all border shrink-0 ${
-              activeTab === 'all'
-                ? 'bg-blue-600 text-white border-blue-600 shadow-xs'
-                : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100 hover:border-slate-300'
-            }`}
-          >
-            All Sections ({currentPage.blocks.length})
-          </button>
-
+      {/* Sections Box Navigation Bar (Single line, no wrapping, clean layout) */}
+      <div className="bg-white border-b border-slate-200 px-4 sm:px-6 py-2 flex items-center justify-between gap-3 shadow-2xs overflow-x-auto no-scrollbar">
+        <div className="flex items-center gap-1.5 sm:gap-2 flex-nowrap shrink-0">
           {/* Individual Section Boxes */}
           {currentPage.blocks.map((block, idx) => {
             const isTabActive = activeTab === block.id;
@@ -925,14 +694,15 @@ export const PageEditorView: React.FC<PageEditorViewProps> = ({
             return (
               <button
                 key={block.id}
+                type="button"
                 onClick={() => {
                   setActiveTab(block.id);
                   setSelectedBlockId(block.id);
                 }}
                 title={block.content.sectionName || `Section ${idx + 1}`}
-                className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all flex items-center gap-1.5 shrink-0 border ${
+                className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all flex items-center gap-1.5 shrink-0 whitespace-nowrap border cursor-pointer ${
                   isTabActive
-                    ? 'bg-blue-600 text-white border-blue-600 shadow-xs'
+                    ? 'bg-blue-600 text-white border-blue-600 shadow-xs ring-2 ring-blue-600/20'
                     : isBlockVisible
                     ? 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50 hover:border-slate-300'
                     : 'bg-amber-50 text-amber-800 border-amber-300 hover:bg-amber-100'
@@ -946,32 +716,31 @@ export const PageEditorView: React.FC<PageEditorViewProps> = ({
                     <EyeOff className="w-2.5 h-2.5" /> Hidden
                   </span>
                 )}
-
-                {/* Images Counter Badge */}
-                {imagesCount > 0 && (
-                  <span className={`text-[10px] px-1.5 py-0.2 rounded font-mono ${
-                    isTabActive ? 'bg-blue-700 text-white' : 'bg-slate-100 text-slate-600'
-                  }`}>
-                    🖼️ {imagesCount}
-                  </span>
-                )}
               </button>
             );
           })}
-        </div>
 
-        {/* Section Library and Quick Add Actions */}
-        <div className="flex items-center gap-2 shrink-0">
+          {/* Dedicated SEO & Page Metadata Tab */}
           <button
             type="button"
-            onClick={() => setIsSectionLibraryOpen(true)}
-            className="text-xs bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-bold px-3.5 py-1.5 rounded-xl flex items-center gap-1.5 shrink-0 transition-all shadow-xs cursor-pointer"
+            onClick={() => {
+              setActiveTab('seo');
+              setSelectedBlockId(null);
+            }}
+            title="Configure meta title, description, and keywords for search engines"
+            className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all flex items-center gap-1.5 shrink-0 whitespace-nowrap border cursor-pointer ${
+              activeTab === 'seo'
+                ? 'bg-blue-600 text-white border-blue-600 shadow-xs ring-2 ring-blue-600/20'
+                : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50 hover:border-slate-300'
+            }`}
           >
-            <Sparkles className="w-3.5 h-3.5" />
-            Website Sections Library ({GLOBAL_SECTIONS_CATALOG.length})
+            <Search className="w-3.5 h-3.5" />
+            <span>SEO & Metadata</span>
           </button>
+        </div>
 
-          {!currentPage.isFixed && (
+        {!currentPage.isFixed && (
+          <div className="flex items-center gap-2 shrink-0">
             <button
               type="button"
               onClick={() => handleAddBlock('text')}
@@ -979,115 +748,146 @@ export const PageEditorView: React.FC<PageEditorViewProps> = ({
             >
               <Plus className="w-3.5 h-3.5" /> Blank Section
             </button>
-          )}
-        </div>
+          </div>
+        )}
       </div>
 
       {/* Main Canvas & Settings Layout */}
       <div className="flex-1 flex overflow-hidden">
         {/* Center Editor Canvas */}
-        <div className="flex-1 overflow-y-auto p-8 space-y-6">
-          {/* SEO Metadata & Search Engine Optimization Card (Present on ALL pages: Core & Dynamic) */}
-          <div className="max-w-5xl mx-auto bg-white border border-slate-200 rounded-3xl p-6 shadow-xs space-y-4">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-              <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center font-bold">
-                  <Search className="w-4 h-4" />
+        <div ref={canvasScrollRef} className="flex-1 overflow-y-auto p-8 space-y-6">
+          {/* SEO Metadata & Search Engine Optimization Card (Shown when SEO tab is selected) */}
+          {activeTab === 'seo' && (
+            <div className="max-w-5xl mx-auto bg-white border border-slate-200 rounded-3xl p-6 shadow-xs space-y-4">
+              <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-8 h-8 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center font-bold">
+                    <Search className="w-4 h-4" />
+                  </div>
+                  <div>
+                    <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
+                      SEO & Search Engine Metadata
+                      <span className="text-[10px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full font-semibold border border-slate-200">
+                        Page Metadata
+                      </span>
+                    </h3>
+                    <p className="text-[11px] text-slate-500">Configure meta title, meta description, and keywords for search engines</p>
+                  </div>
                 </div>
+              </div>
+
+              {/* 3 Input Boxes for SEO */}
+              <div className="grid grid-cols-1 gap-4">
+                {/* 1. Meta Title */}
                 <div>
-                  <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
-                    SEO & Search Engine Metadata
-                    <span className="text-[10px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full font-semibold border border-slate-200">
-                      Page Metadata
+                  <div className="flex items-center justify-between mb-1.5">
+                    <label className="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
+                      Meta Title
+                    </label>
+                    <span className={`text-[10px] font-mono ${
+                      (currentPage.metaTitle || '').length > 60 ? 'text-amber-600 font-bold' : 'text-slate-400'
+                    }`}>
+                      {(currentPage.metaTitle || '').length} / 60 chars
                     </span>
-                  </h3>
-                  <p className="text-[11px] text-slate-500">Configure meta title, meta description, and keywords for search engines</p>
+                  </div>
+                  <input
+                    type="text"
+                    placeholder="e.g. FS Real Estate | Premier Luxury Properties & Investment Advisory Dubai"
+                    value={currentPage.metaTitle || ''}
+                    onChange={(e) => handleUpdateSeoMetadata('metaTitle', e.target.value)}
+                    className="w-full bg-slate-50 border border-slate-200 text-slate-900 text-xs rounded-xl px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:bg-white transition-all font-medium"
+                  />
+                </div>
+
+                {/* 2. Meta Description */}
+                <div>
+                  <div className="flex items-center justify-between mb-1.5">
+                    <label className="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
+                      Meta Description
+                    </label>
+                    <span className={`text-[10px] font-mono ${
+                      (currentPage.metaDescription || '').length > 160 ? 'text-amber-600 font-bold' : 'text-slate-400'
+                    }`}>
+                      {(currentPage.metaDescription || '').length} / 160 chars
+                    </span>
+                  </div>
+                  <textarea
+                    rows={3}
+                    placeholder="e.g. Discover prime luxury real estate in Dubai with FS Real Estate. Exclusive villas, penthouses, and strategic property investments..."
+                    value={currentPage.metaDescription || ''}
+                    onChange={(e) => handleUpdateSeoMetadata('metaDescription', e.target.value)}
+                    className="w-full bg-slate-50 border border-slate-200 text-slate-900 text-xs rounded-xl px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:bg-white transition-all font-medium resize-none leading-relaxed"
+                  />
+                </div>
+
+                {/* 3. Meta Keywords */}
+                <div>
+                  <div className="flex items-center justify-between mb-1.5">
+                    <label className="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
+                      Meta Keywords
+                    </label>
+                    <span className="text-[10px] text-slate-400 font-mono">
+                      Comma-separated tags
+                    </span>
+                  </div>
+                  <input
+                    type="text"
+                    placeholder="e.g. dubai real estate, luxury property, luxury villas, property investment, fs real estate"
+                    value={currentPage.metaKeywords || ''}
+                    onChange={(e) => handleUpdateSeoMetadata('metaKeywords', e.target.value)}
+                    className="w-full bg-slate-50 border border-slate-200 text-slate-900 text-xs rounded-xl px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:bg-white transition-all font-medium font-mono"
+                  />
+                </div>
+
+                {/* 4. Canonical URL */}
+                <div>
+                  <div className="flex items-center justify-between mb-1.5">
+                    <label className="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
+                      Canonical URL
+                    </label>
+                    <span className="text-[10px] text-slate-400 font-mono">
+                      rel=&quot;canonical&quot; tag (optional)
+                    </span>
+                  </div>
+                  <input
+                    type="text"
+                    placeholder={`e.g. https://fsadvisory.ae${currentPage.slug === 'home' ? '' : '/' + currentPage.slug}`}
+                    value={currentPage.canonicalUrl || ''}
+                    onChange={(e) => handleUpdateSeoMetadata('canonicalUrl', e.target.value)}
+                    className="w-full bg-slate-50 border border-slate-200 text-slate-900 text-xs rounded-xl px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:bg-white transition-all font-medium font-mono"
+                  />
+                  <p className="text-[11px] text-slate-400 mt-1">
+                    Leave blank to automatically use standard page address ({`https://fsadvisory.ae${currentPage.slug === 'home' ? '' : '/' + currentPage.slug}`}).
+                  </p>
                 </div>
               </div>
             </div>
+          )}
 
-            {/* 3 Input Boxes for SEO */}
-            <div className="grid grid-cols-1 gap-4">
-              {/* 1. Meta Title (Input Box) */}
-              <div>
-                <div className="flex items-center justify-between mb-1.5">
-                  <label className="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
-                    Meta Title <span className="text-blue-600 font-normal text-[11px] font-mono">(input box)</span>
-                  </label>
-                  <span className={`text-[10px] font-mono ${
-                    (currentPage.metaTitle || '').length > 60 ? 'text-amber-600 font-bold' : 'text-slate-400'
-                  }`}>
-                    {(currentPage.metaTitle || '').length} / 60 chars
+          {/* Active Section Info Header for Core Pages */}
+          {currentPage.isFixed && activeTab !== 'seo' && activeBlock && (
+            <div className="max-w-5xl mx-auto bg-blue-50/70 border border-blue-200 rounded-2xl px-5 py-3 shadow-xs flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2.5">
+                <div className="p-1.5 rounded-lg bg-blue-600 text-white shrink-0">
+                  <Lock className="w-3.5 h-3.5" />
+                </div>
+                <div className="text-xs">
+                  <span className="font-bold text-blue-900">
+                    Editing Section: {activeBlock.content.sectionName || activeBlock.id}
+                  </span>
+                  <span className="text-blue-600 ml-2 text-[11px]">
+                    (Select any tab above to switch sections)
                   </span>
                 </div>
-                <input
-                  type="text"
-                  placeholder="e.g. FS Real Estate | Premier Luxury Properties & Investment Advisory Dubai"
-                  value={currentPage.metaTitle || ''}
-                  onChange={(e) => handleUpdateSeoMetadata('metaTitle', e.target.value)}
-                  className="w-full bg-slate-50 border border-slate-200 text-slate-900 text-xs rounded-xl px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:bg-white transition-all font-medium"
-                />
               </div>
-
-              {/* 2. Meta Description (Textarea Box) */}
-              <div>
-                <div className="flex items-center justify-between mb-1.5">
-                  <label className="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
-                    Meta Description <span className="text-blue-600 font-normal text-[11px] font-mono">(textarea box)</span>
-                  </label>
-                  <span className={`text-[10px] font-mono ${
-                    (currentPage.metaDescription || '').length > 160 ? 'text-amber-600 font-bold' : 'text-slate-400'
-                  }`}>
-                    {(currentPage.metaDescription || '').length} / 160 chars
-                  </span>
-                </div>
-                <textarea
-                  rows={3}
-                  placeholder="e.g. Discover prime luxury real estate in Dubai with FS Real Estate. Exclusive villas, penthouses, and strategic property investments..."
-                  value={currentPage.metaDescription || ''}
-                  onChange={(e) => handleUpdateSeoMetadata('metaDescription', e.target.value)}
-                  className="w-full bg-slate-50 border border-slate-200 text-slate-900 text-xs rounded-xl px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:bg-white transition-all font-medium resize-none leading-relaxed"
-                />
-              </div>
-
-              {/* 3. Meta Keywords (Input Box) */}
-              <div>
-                <div className="flex items-center justify-between mb-1.5">
-                  <label className="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
-                    Meta Keywords / Keywords <span className="text-blue-600 font-normal text-[11px] font-mono">(input box)</span>
-                  </label>
-                  <span className="text-[10px] text-slate-400 font-mono">
-                    Comma-separated tags
-                  </span>
-                </div>
-                <input
-                  type="text"
-                  placeholder="e.g. dubai real estate, luxury property, luxury villas, property investment, fs real estate"
-                  value={currentPage.metaKeywords || ''}
-                  onChange={(e) => handleUpdateSeoMetadata('metaKeywords', e.target.value)}
-                  className="w-full bg-slate-50 border border-slate-200 text-slate-900 text-xs rounded-xl px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:bg-white transition-all font-medium font-mono"
-                />
-              </div>
-            </div>
-          </div>
-
-          {/* Core Page Fixed Structure Notice Banner */}
-          {currentPage.isFixed && (
-            <div className="max-w-5xl mx-auto bg-blue-50/70 border border-blue-200 rounded-2xl p-4 shadow-xs flex items-start gap-3">
-              <div className="p-2 rounded-xl bg-blue-600 text-white shrink-0 mt-0.5">
-                <Lock className="w-4 h-4" />
-              </div>
-              <div className="text-xs">
-                <div className="font-bold text-blue-900 flex items-center gap-2">
-                  <span>Core Website Page (Fixed Frontend Structure)</span>
-                  <span className="text-[10px] bg-blue-100 text-blue-800 px-2 py-0.5 rounded-full font-mono">
-                    Tabbed Sections Mode
-                  </span>
-                </div>
-                <div className="text-blue-700 mt-0.5 leading-relaxed">
-                  Click any tab above to switch sections directly. Use the <strong>Show / Hide</strong> toggle to control live section visibility, and attach or edit multiple section images below.
-                </div>
-              </div>
+              <button
+                type="button"
+                onClick={() => setActiveTab('seo')}
+                className="text-[11px] font-semibold text-blue-700 hover:text-blue-900 flex items-center gap-1 bg-white px-2.5 py-1 rounded-lg border border-blue-200 hover:bg-blue-50 transition-colors cursor-pointer"
+              >
+                <Search className="w-3 h-3" />
+                Page SEO
+              </button>
             </div>
           )}
 
@@ -1154,152 +954,6 @@ export const PageEditorView: React.FC<PageEditorViewProps> = ({
                         </span>
                       )}
                     </div>
-
-                    {/* Section Visibility & Actions Bar */}
-                    <div className="flex items-center gap-2">
-                      {/* One-Click Global Sync Button */}
-                      {block.sectionKey && onSyncSectionToPages && (
-                        (() => {
-                          const matchingPages = getPagesWithSectionKey(block.sectionKey);
-                          const count = matchingPages.length;
-                          return (
-                            <button
-                              type="button"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                handleOpenSyncModal(block);
-                              }}
-                              className={`px-2.5 py-1 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all border cursor-pointer ${
-                                count > 0
-                                  ? 'bg-blue-50 text-blue-700 border-blue-200 hover:bg-blue-100 hover:border-blue-300 shadow-2xs'
-                                  : 'bg-slate-50 text-slate-500 border-slate-200 hover:bg-slate-100'
-                              }`}
-                              title={
-                                count > 0
-                                  ? `Sync edits of this section to ${count} other page(s) (${matchingPages.map((p) => p.title).join(', ')})`
-                                  : 'This section is currently only on this page'
-                              }
-                            >
-                              <RefreshCw className="w-3.5 h-3.5 text-blue-600" />
-                              <span>{count > 0 ? `Sync (${count} Pages)` : 'Sync Section'}</span>
-                            </button>
-                          );
-                        })()
-                      )}
-
-                      {/* Show / Hide Toggle Button */}
-                      <button
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          handleToggleVisibility(block.id);
-                        }}
-                        className={`px-3 py-1 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-colors border ${
-                          isBlockVisible
-                            ? 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100'
-                            : 'bg-amber-50 text-amber-800 border-amber-300 hover:bg-amber-100'
-                        }`}
-                        title={isBlockVisible ? 'Section is visible on live site. Click to hide.' : 'Section is hidden. Click to show.'}
-                      >
-                        {isBlockVisible ? (
-                          <>
-                            <Eye className="w-3.5 h-3.5 text-emerald-600" />
-                            <span>Visible</span>
-                          </>
-                        ) : (
-                          <>
-                            <EyeOff className="w-3.5 h-3.5 text-amber-600" />
-                            <span>Hidden</span>
-                          </>
-                        )}
-                      </button>
-
-                      {/* Content Alignment Selector */}
-                      <div className="flex items-center gap-0.5 bg-white border border-slate-200 rounded-xl p-0.5 shadow-2xs">
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            handleUpdateBlockContent(block.id, 'alignment', 'left');
-                          }}
-                          className={`p-1 rounded-lg transition-colors cursor-pointer ${
-                            (block.content.alignment || 'left') === 'left'
-                              ? 'bg-blue-600 text-white'
-                              : 'text-slate-400 hover:text-slate-700'
-                          }`}
-                          title="Align Left"
-                        >
-                          <AlignLeft className="w-3.5 h-3.5" />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            handleUpdateBlockContent(block.id, 'alignment', 'center');
-                          }}
-                          className={`p-1 rounded-lg transition-colors cursor-pointer ${
-                            block.content.alignment === 'center'
-                              ? 'bg-blue-600 text-white'
-                              : 'text-slate-400 hover:text-slate-700'
-                          }`}
-                          title="Align Center"
-                        >
-                          <AlignCenter className="w-3.5 h-3.5" />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            handleUpdateBlockContent(block.id, 'alignment', 'right');
-                          }}
-                          className={`p-1 rounded-lg transition-colors cursor-pointer ${
-                            block.content.alignment === 'right'
-                              ? 'bg-blue-600 text-white'
-                              : 'text-slate-400 hover:text-slate-700'
-                          }`}
-                          title="Align Right"
-                        >
-                          <AlignRight className="w-3.5 h-3.5" />
-                        </button>
-                      </div>
-
-                      {/* Move Up/Down & Delete buttons */}
-                      <div className="flex items-center gap-1 bg-white border border-slate-200 rounded-xl p-0.5">
-                        <button
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            handleMoveBlock(index, 'up');
-                          }}
-                          disabled={index === 0}
-                          className="p-1 text-slate-400 hover:text-slate-700 disabled:opacity-20"
-                          title="Move Up"
-                        >
-                          <ArrowUp className="w-3.5 h-3.5" />
-                        </button>
-                        <button
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            handleMoveBlock(index, 'down');
-                          }}
-                          disabled={index === currentPage.blocks.length - 1}
-                          className="p-1 text-slate-400 hover:text-slate-700 disabled:opacity-20"
-                          title="Move Down"
-                        >
-                          <ArrowDown className="w-3.5 h-3.5" />
-                        </button>
-                        {!currentPage.isFixed && (
-                          <button
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              handleDeleteBlock(block.id);
-                            }}
-                            className="p-1 text-slate-400 hover:text-red-600"
-                            title="Delete Section"
-                          >
-                            <Trash2 className="w-3.5 h-3.5" />
-                          </button>
-                        )}
-                      </div>
-                    </div>
                   </div>
 
                   {/* Hidden Alert Banner if hidden */}
@@ -1338,19 +992,25 @@ export const PageEditorView: React.FC<PageEditorViewProps> = ({
                         />
                       )}
 
-                      <RichTextEditorInput
-                        label="Headline Title"
-                        value={block.content.title || ''}
-                        onChange={(val) =>
-                          handleUpdateBlockContent(block.id, 'title', val)
-                        }
-                        showThreeLineBuilder={true}
-                        placeholder="Headline Title... e.g. BETTER ADVICE. STRONGER DECISIONS. LASTING VALUE."
-                        inputClassName="text-lg sm:text-xl font-bold text-slate-900 leading-tight"
-                        rows={2}
-                      />
+                      {block.sectionKey !== 'OffPlanPropertiesSection' &&
+                        block.id !== 'home-offplan' && (
+                        <RichTextEditorInput
+                          label="Headline Title"
+                          value={block.content.title || ''}
+                          onChange={(val) =>
+                            handleUpdateBlockContent(block.id, 'title', val)
+                          }
+                          showThreeLineBuilder={true}
+                          placeholder="Headline Title... e.g. BETTER ADVICE. STRONGER DECISIONS. LASTING VALUE."
+                          inputClassName="text-lg sm:text-xl font-bold text-slate-900 leading-tight"
+                          rows={2}
+                        />
+                      )}
 
-                      {block.content.body !== undefined && (
+                      {block.content.body !== undefined &&
+                        block.sectionKey !== 'HomeStatsSection' &&
+                        block.sectionKey !== 'StatsSection' &&
+                        block.id !== 'home-stats' && (
                         <RichTextEditorInput
                           label="Body Content Description"
                           value={block.content.body || ''}
@@ -1713,27 +1373,100 @@ export const PageEditorView: React.FC<PageEditorViewProps> = ({
                                       </div>
                                     </div>
 
-                                    {/* Star Rating */}
-                                    <div>
-                                      <label className="text-[10px] font-bold text-slate-400 uppercase block mb-0.5">
-                                        Star Rating
-                                      </label>
-                                      <div className="flex items-center gap-2">
-                                        <input
-                                          type="text"
-                                          value={item.badge || item.score || '5'}
-                                          onChange={(e) => {
-                                            handleUpdateBlockItem(block.id, itmIdx, 'badge', e.target.value);
-                                            handleUpdateBlockItem(block.id, itmIdx, 'score', e.target.value);
-                                          }}
-                                          className="w-16 text-xs font-bold text-amber-700 bg-white border border-slate-200 rounded-lg px-2 py-1 focus:outline-none focus:ring-1 focus:ring-blue-600 text-center"
-                                          placeholder="5"
-                                        />
-                                        <div className="flex items-center text-amber-400 text-xs tracking-wider">
-                                          {'★'.repeat(Math.min(5, Math.max(1, Number(item.badge || item.score || 5))))}
+                                    {/* Star Rating - Interactive Clickable Stars & Stepper */}
+                                    {(() => {
+                                      const rawVal = item.rating !== undefined && item.rating !== '' ? item.rating : (item.score || item.badge || 5);
+                                      const currentRating = Math.max(1, Math.min(5, Number(rawVal) || 5));
+                                      const setReviewRating = (newVal: number | string) => {
+                                        const safeNum = Math.max(1, Math.min(5, Number(newVal) || 5));
+                                        const strVal = String(safeNum);
+                                        handleUpdateBlockItem(block.id, itmIdx, {
+                                          rating: safeNum,
+                                          score: strVal,
+                                          badge: strVal,
+                                        });
+                                      };
+
+                                      return (
+                                        <div>
+                                          <div className="flex items-center justify-between mb-1.5">
+                                            <label className="text-[10px] font-bold text-slate-500 uppercase flex items-center gap-1">
+                                              <span>Star Rating</span>
+                                              <span className="text-slate-400 font-normal lowercase">(click stars to change)</span>
+                                            </label>
+                                            <span className="text-xs font-bold text-amber-600 bg-amber-50 px-2 py-0.5 rounded-full border border-amber-200">
+                                              {currentRating} / 5 Stars
+                                            </span>
+                                          </div>
+                                          <div className="flex items-center gap-3 bg-white border border-slate-200 rounded-xl px-3 py-2 shadow-2xs">
+                                            {/* Clickable 5 Stars */}
+                                            <div className="flex items-center gap-1 cursor-pointer select-none">
+                                              {[1, 2, 3, 4, 5].map((starVal) => {
+                                                const isFilled = starVal <= currentRating;
+                                                return (
+                                                  <button
+                                                    type="button"
+                                                    key={starVal}
+                                                    onClick={(e) => {
+                                                      e.stopPropagation();
+                                                      setReviewRating(starVal);
+                                                    }}
+                                                    className={`text-xl transition-all hover:scale-125 focus:outline-none cursor-pointer ${
+                                                      isFilled ? 'text-amber-400 drop-shadow-xs' : 'text-slate-200 hover:text-amber-300'
+                                                    }`}
+                                                    title={`Set to ${starVal} Star${starVal > 1 ? 's' : ''}`}
+                                                  >
+                                                    ★
+                                                  </button>
+                                                );
+                                              })}
+                                            </div>
+
+                                            {/* Stepper Buttons (- and +) and Dropdown */}
+                                            <div className="flex items-center gap-1.5 border-l border-slate-200 pl-3">
+                                              <button
+                                                type="button"
+                                                onClick={(e) => {
+                                                  e.stopPropagation();
+                                                  setReviewRating(currentRating - 1);
+                                                }}
+                                                disabled={currentRating <= 1}
+                                                className="w-6 h-6 rounded-md bg-slate-100 hover:bg-slate-200 disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center text-xs font-bold text-slate-700 transition-colors cursor-pointer"
+                                                title="Decrease rating"
+                                              >
+                                                -
+                                              </button>
+                                              <select
+                                                value={String(currentRating)}
+                                                onChange={(e) => {
+                                                  e.stopPropagation();
+                                                  setReviewRating(e.target.value);
+                                                }}
+                                                className="text-xs font-bold text-slate-800 bg-white border border-slate-200 rounded px-1.5 py-0.5 focus:outline-none focus:ring-1 focus:ring-blue-600 cursor-pointer"
+                                              >
+                                                <option value="5">5 Stars</option>
+                                                <option value="4">4 Stars</option>
+                                                <option value="3">3 Stars</option>
+                                                <option value="2">2 Stars</option>
+                                                <option value="1">1 Star</option>
+                                              </select>
+                                              <button
+                                                type="button"
+                                                onClick={(e) => {
+                                                  e.stopPropagation();
+                                                  setReviewRating(currentRating + 1);
+                                                }}
+                                                disabled={currentRating >= 5}
+                                                className="w-6 h-6 rounded-md bg-slate-100 hover:bg-slate-200 disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center text-xs font-bold text-slate-700 transition-colors cursor-pointer"
+                                                title="Increase rating"
+                                              >
+                                                +
+                                              </button>
+                                            </div>
+                                          </div>
                                         </div>
-                                      </div>
-                                    </div>
+                                      );
+                                    })()}
 
                                     {/* Review Testimonial Text */}
                                     <div>
@@ -2024,12 +1757,28 @@ export const PageEditorView: React.FC<PageEditorViewProps> = ({
                     )}
 
                     {/* Section Images Management & Gallery (1 or more images per section) */}
-                    <div className="pt-4 border-t border-slate-100 space-y-3">
-                      <div className="flex items-center justify-between">
-                        <label className="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
-                          <ImageIcon className="w-4 h-4 text-blue-600" />
-                          Section Images & Media Assets ({blockImages.length})
-                        </label>
+                    {block.sectionKey !== 'FeaturedOpportunitiesSection' &&
+                      block.sectionKey !== 'OpportunitiesSection' &&
+                      block.id !== 'home-opportunities' &&
+                      block.sectionKey !== 'InsightsSection' &&
+                      block.sectionKey !== 'InsightsCardsSection' &&
+                      block.id !== 'home-insights' &&
+                      block.sectionKey !== 'HomeStatsSection' &&
+                      block.sectionKey !== 'StatsSection' &&
+                      block.id !== 'home-stats' &&
+                      block.sectionKey !== 'OffPlanPropertiesSection' &&
+                      block.id !== 'home-offplan' &&
+                      block.sectionKey !== 'ReviewsHomeSection' &&
+                      block.id !== 'home-reviews' &&
+                      block.sectionKey !== 'BuyerGuideHomeSection' &&
+                      block.id !== 'home-buyerguide' &&
+                      block.id !== 'global-buyerguide' && (
+                      <div className="pt-4 border-t border-slate-100 space-y-3">
+                        <div className="flex items-center justify-between">
+                          <label className="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
+                            <ImageIcon className="w-4 h-4 text-blue-600" />
+                            Section Images & Media Assets ({blockImages.length})
+                          </label>
                         <button
                           onClick={(e) => {
                             e.stopPropagation();
@@ -2134,6 +1883,7 @@ export const PageEditorView: React.FC<PageEditorViewProps> = ({
                         </div>
                       )}
                     </div>
+                  )}
                   </div>
                 </div>
               );

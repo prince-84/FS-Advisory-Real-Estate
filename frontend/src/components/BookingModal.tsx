@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { X, CheckCircle2, ShieldCheck, Clock, Calendar } from 'lucide-react';
+import { buildKeyRequirement, getTrackingContext, sendLeadToCrm } from '@/utils/crmWebhook';
 
 interface BookingModalProps {
   isOpen: boolean;
@@ -18,6 +19,7 @@ export default function BookingModal({ isOpen, onClose }: BookingModalProps) {
     interest: 'Acquisition Advisory',
     message: '',
   });
+  const [marketingConsent, setMarketingConsent] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
 
@@ -27,20 +29,42 @@ export default function BookingModal({ isOpen, onClose }: BookingModalProps) {
     e.preventDefault();
     setIsSubmitting(true);
 
+    const tracking = getTrackingContext();
+    // Message, question answer, and checkbox marketing consent separated by pipe sign (|)
+    const keyRequirement = buildKeyRequirement(formData.message, formData.interest, marketingConsent);
+
+    const crmPayload = {
+      name: formData.name,
+      phone: formData.phone,
+      email: formData.email,
+      source: 'Website',
+      sub_source: 'FS Real Estate Advisory',
+      utm_campaign: tracking.utm_campaign,
+      campaign_url: tracking.campaign_url,
+      project: '',
+      developer: '',
+      community: '',
+      property_type: '',
+      key_requirement: keyRequirement,
+      activity_description: 'Consultation booking requested via modal',
+    };
+
+    // 1. Direct client-side dispatch to n8n CRM webhook
+    sendLeadToCrm(crmPayload);
+
+    // 2. Submit to backend API which saves to DB & forwards server-to-server to webhook
     try {
-      // Post to Laravel backend API public consultation endpoint
       const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
       const res = await fetch(`${apiUrl}/api/v1/public/consultations`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          name: formData.name,
+          ...crmPayload,
           full_name: formData.name,
-          phone: formData.phone,
-          email: formData.email,
           service_interest: formData.interest,
           interest: formData.interest,
           message: formData.message,
+          marketing_consent: marketingConsent,
         }),
       });
 
@@ -158,7 +182,7 @@ export default function BookingModal({ isOpen, onClose }: BookingModalProps) {
                   <input
                     type="tel"
                     required
-                    placeholder="+971 50 000 0000"
+                    placeholder="+971 52 447 4422"
                     value={formData.phone}
                     onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                     className="w-full px-4 py-3 rounded-lg border border-[#D8CEBE] bg-white text-sm text-[#1C1B1A] focus:outline-none focus:border-[#B89562]"
@@ -194,6 +218,19 @@ export default function BookingModal({ isOpen, onClose }: BookingModalProps) {
                   className="w-full px-4 py-3 rounded-lg border border-[#D8CEBE] bg-white text-sm text-[#1C1B1A] focus:outline-none focus:border-[#B89562]"
                 />
               </div>
+
+              {/* Marketing Consent Checkbox */}
+              <label className="flex items-start gap-3 cursor-pointer group select-none text-left pt-1">
+                <input
+                  type="checkbox"
+                  checked={marketingConsent}
+                  onChange={(e) => setMarketingConsent(e.target.checked)}
+                  className="mt-0.5 w-4 h-4 rounded border-[#D8CEBE] text-[#B89562] focus:ring-[#B89562] focus:ring-offset-0 cursor-pointer accent-[#B89562] shrink-0"
+                />
+                <span className="font-inter text-xs text-[#555] group-hover:text-[#222] transition-colors leading-relaxed">
+                  Yes, send me Dubai property market updates and new launch alerts by email. I can unsubscribe at any time. (Optional &mdash; you&rsquo;ll still get a reply without this.)
+                </span>
+              </label>
 
               <div className="flex items-center justify-between pt-2">
                 <div className="flex items-center gap-2 text-[#6E6C68] text-xs">

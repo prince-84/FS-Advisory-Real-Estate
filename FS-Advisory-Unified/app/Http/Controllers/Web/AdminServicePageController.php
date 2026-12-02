@@ -1,0 +1,512 @@
+<?php
+
+namespace App\Http\Controllers\Web;
+
+use App\Http\Controllers\Controller;
+use App\Models\Page;
+use App\Models\PageBlock;
+use Illuminate\Http\Request;
+use Illuminate\Support\Str;
+
+class AdminServicePageController extends Controller
+{
+    /**
+     * List all dynamic service pages
+     */
+    public function index()
+    {
+        $servicePages = Page::with(['blocks' => function ($q) {
+            $q->orderBy('order', 'asc');
+        }])
+        ->where('template', 'Service')
+        ->orWhere('id', 'like', 'service-%')
+        ->orWhere('id', 'like', 'svc-%')
+        ->orderBy('created_at', 'desc')
+        ->get();
+
+        return view('admin.services.pages.index', compact('servicePages'));
+    }
+
+    /**
+     * Show form to create a new dynamic service page
+     */
+    public function create()
+    {
+        $page = new Page([
+            'status' => 'Published',
+            'template' => 'Service',
+            'author' => 'FS Advisory Admin',
+        ]);
+
+        $hero = [
+            'title' => '',
+            'subtitle' => 'PREMIER ADVISORY DISCIPLINE',
+            'body' => '',
+            'image' => '/servicehero.png',
+            'buttonText' => 'BOOK STRATEGY SESSION',
+            'buttonUrl' => '#booking-modal',
+            'secondaryButtonText' => 'EXPLORE SERVICES',
+            'secondaryButtonUrl' => '/services',
+        ];
+
+        $contentBlock = [
+            'title' => 'Overview & Strategic Methodology',
+            'subtitle' => 'IN-DEPTH ADVISORY SCOPE',
+            'body' => '',
+        ];
+
+        $faq = [
+            'heading' => 'Frequently Asked Questions',
+            'subtitle' => 'SERVICE INQUIRIES & DETAILS',
+            'is_visible' => true,
+            'items' => [
+                [
+                    'question' => 'What does this advisory service encompass?',
+                    'answer' => 'Our service encompasses tailored strategic advisory, end-to-end documentation assistance, and direct representation with key authorities across Dubai and the UAE.',
+                ],
+                [
+                    'question' => 'How can I schedule a consultation with an FS Advisory partner?',
+                    'answer' => 'You can schedule a private strategic consultation via our booking portal or contact our advisory desk directly in Dubai.',
+                ],
+            ],
+        ];
+
+        return view('admin.services.pages.form', compact('page', 'hero', 'contentBlock', 'faq'));
+    }
+
+    /**
+     * Store new dynamic service page
+     */
+    public function store(Request $request)
+    {
+        $validated = $request->validate([
+            'title' => 'required|string|max:255',
+            'slug' => 'nullable|string|max:255',
+            'status' => 'required|string|in:Published,Draft',
+            'meta_title' => 'nullable|string|max:255',
+            'meta_description' => 'nullable|string',
+            'meta_keywords' => 'nullable|string',
+
+            // Hero section
+            'hero_title' => 'nullable|string',
+            'hero_subtitle' => 'nullable|string',
+            'hero_body' => 'nullable|string',
+            'hero_image' => 'nullable|string',
+            'hero_image_file' => 'nullable|image|max:12288',
+            'hero_button_text' => 'nullable|string|max:100',
+            'hero_button_url' => 'nullable|string|max:255',
+            'hero_secondary_button_text' => 'nullable|string|max:100',
+            'hero_secondary_button_url' => 'nullable|string|max:255',
+
+            // Content editor
+            'content_title' => 'nullable|string',
+            'content_subtitle' => 'nullable|string',
+            'content_body' => 'nullable|string',
+
+            // FAQs section
+            'faq_heading' => 'nullable|string|max:255',
+            'faq_subtitle' => 'nullable|string|max:255',
+            'faq_is_visible' => 'nullable',
+            'faq_items' => 'nullable|array',
+        ]);
+
+        // Clean & unique slug
+        $baseSlug = Str::slug($validated['slug'] ?: $validated['title']);
+        $slug = $baseSlug;
+        $count = 1;
+        while (Page::where('slug', $slug)->exists()) {
+            $slug = $baseSlug . '-' . $count;
+            $count++;
+        }
+
+        $pageId = 'service-' . $slug . '-' . time();
+
+        // 1. Create Page
+        $page = Page::create([
+            'id' => $pageId,
+            'page_name' => $validated['title'],
+            'title' => $validated['title'],
+            'slug' => $slug,
+            'status' => $validated['status'],
+            'template' => 'Service',
+            'is_fixed' => false,
+            'author' => 'FS Advisory Admin',
+            'last_edited' => now()->format('Y-m-d H:i:s'),
+            'meta_title' => $validated['meta_title'] ?: ($validated['title'] . ' | FS Real Estate Advisory Dubai'),
+            'meta_description' => $validated['meta_description'] ?: ('Explore comprehensive ' . $validated['title'] . ' solutions engineered for high-net-worth investors across Dubai and the UAE.'),
+            'meta_keywords' => $validated['meta_keywords'] ?: ($validated['title'] . ', dubai real estate, luxury property advisory, fs advisory'),
+            'canonical_url' => 'https://fsadvisory.ae/services/' . ltrim($slug, '/'),
+            'global_sections' => $request->input('global_sections', []),
+        ]);
+
+        // 2. Handle Hero Image File Upload
+        $heroImagePath = $validated['hero_image'] ?: '/servicehero.png';
+        if ($request->hasFile('hero_image_file')) {
+            $file = $request->file('hero_image_file');
+            if ($file->isValid()) {
+                $destPath = public_path('uploads/hero');
+                if (!file_exists($destPath)) {
+                    mkdir($destPath, 0755, true);
+                }
+                $ext = $file->getClientOriginalExtension() ?: 'jpg';
+                $cleanName = Str::slug(pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME));
+                $fileName = time() . '_' . $cleanName . '.' . $ext;
+                $file->move($destPath, $fileName);
+                $heroImagePath = '/uploads/hero/' . $fileName;
+            }
+        }
+
+        // 3. Create Hero Block
+        $heroContent = [
+            'heading' => $validated['hero_title'] ?: $validated['title'],
+            'title' => $validated['hero_title'] ?: $validated['title'],
+            'subtitle' => $validated['hero_subtitle'] ?: 'PREMIER ADVISORY DISCIPLINE',
+            'body' => $validated['hero_body'] ?: '',
+            'image' => $heroImagePath,
+            'images' => [
+                ['url' => $heroImagePath, 'alt' => $validated['title']],
+            ],
+            'buttonText' => $validated['hero_button_text'] ?: 'BOOK STRATEGY SESSION',
+            'buttonUrl' => $validated['hero_button_url'] ?: '#booking-modal',
+            'secondaryButtonText' => $validated['hero_secondary_button_text'] ?: 'EXPLORE SERVICES',
+            'secondaryButtonUrl' => $validated['hero_secondary_button_url'] ?: '/services',
+        ];
+
+        PageBlock::create([
+            'id' => 'svc-' . $slug . '-hero',
+            'page_id' => $page->id,
+            'type' => 'ServiceHeroSection',
+            'section_key' => 'serv-hero',
+            'is_visible' => true,
+            'order' => 1,
+            'content' => $heroContent,
+        ]);
+
+        // 4. Create Content Block (Summernote Rich HTML)
+        $contentBlockData = [
+            'heading' => $validated['content_title'] ?: 'Overview & Strategic Methodology',
+            'title' => $validated['content_title'] ?: 'Overview & Strategic Methodology',
+            'subtitle' => $validated['content_subtitle'] ?: 'IN-DEPTH ADVISORY SCOPE',
+            'body' => $validated['content_body'] ?: '',
+        ];
+
+        PageBlock::create([
+            'id' => 'svc-' . $slug . '-content',
+            'page_id' => $page->id,
+            'type' => 'ServiceContentSection',
+            'section_key' => 'serv-content',
+            'is_visible' => true,
+            'order' => 2,
+            'content' => $contentBlockData,
+        ]);
+
+        // 5. Create FAQ Block
+        $faqItems = [];
+        if ($request->has('faq_items') && is_array($request->input('faq_items'))) {
+            foreach ($request->input('faq_items') as $fItem) {
+                $q = trim(strip_tags($fItem['question'] ?? ''));
+                $a = trim($fItem['answer'] ?? '');
+                if ($q !== '' || $a !== '') {
+                    $faqItems[] = [
+                        'question' => $q,
+                        'answer' => $a,
+                        'title' => $q,
+                        'text' => $a,
+                    ];
+                }
+            }
+        }
+
+        PageBlock::create([
+            'id' => 'svc-' . $slug . '-faqs',
+            'page_id' => $page->id,
+            'type' => 'FaqSection',
+            'section_key' => 'FaqSection',
+            'is_visible' => $request->boolean('faq_is_visible', true),
+            'order' => 3,
+            'content' => [
+                'sectionName' => 'FAQs',
+                'heading' => $request->input('faq_heading') ?: 'Frequently Asked Questions',
+                'subtitle' => $request->input('faq_subtitle') ?: 'SERVICE INQUIRIES & DETAILS',
+                'items' => $faqItems,
+            ],
+        ]);
+
+        return redirect()->route('admin.services.pages.index')->with('success', "Service page '{$page->title}' created successfully.");
+    }
+
+    /**
+     * Show form to edit existing dynamic service page
+     */
+    public function edit($id)
+    {
+        $page = Page::with(['blocks' => function ($q) {
+            $q->orderBy('order', 'asc');
+        }])->findOrFail($id);
+
+        $heroBlock = $page->blocks->firstWhere('type', 'ServiceHeroSection') 
+            ?? $page->blocks->firstWhere('section_key', 'serv-hero')
+            ?? $page->blocks->first();
+
+        $contentBlockModel = $page->blocks->firstWhere('type', 'ServiceContentSection')
+            ?? $page->blocks->firstWhere('section_key', 'serv-content')
+            ?? $page->blocks->skip(1)->first();
+
+        $hero = $heroBlock ? ($heroBlock->content ?? []) : [
+            'title' => $page->title,
+            'subtitle' => 'PREMIER ADVISORY DISCIPLINE',
+            'body' => '',
+            'image' => '/servicehero.png',
+            'buttonText' => 'BOOK STRATEGY SESSION',
+            'buttonUrl' => '#booking-modal',
+            'secondaryButtonText' => 'EXPLORE SERVICES',
+            'secondaryButtonUrl' => '/services',
+        ];
+
+        $contentBlock = $contentBlockModel ? ($contentBlockModel->content ?? []) : [
+            'title' => 'Overview & Strategic Methodology',
+            'subtitle' => 'IN-DEPTH ADVISORY SCOPE',
+            'body' => '',
+        ];
+
+        $faqBlock = $page->blocks->firstWhere('type', 'FaqSection')
+            ?? $page->blocks->firstWhere('section_key', 'FaqSection')
+            ?? $page->blocks->firstWhere('section_key', 'serv-faqs');
+
+        $faq = $faqBlock ? [
+            'heading' => $faqBlock->content['heading'] ?? 'Frequently Asked Questions',
+            'subtitle' => $faqBlock->content['subtitle'] ?? 'SERVICE INQUIRIES & DETAILS',
+            'is_visible' => $faqBlock->is_visible ?? true,
+            'items' => $faqBlock->content['items'] ?? [],
+        ] : [
+            'heading' => 'Frequently Asked Questions',
+            'subtitle' => 'SERVICE INQUIRIES & DETAILS',
+            'is_visible' => true,
+            'items' => [
+                [
+                    'question' => 'What does this ' . $page->title . ' service include?',
+                    'answer' => 'Our service encompasses tailored strategic advisory, end-to-end documentation assistance, and direct representation with key authorities across Dubai and the UAE.',
+                ],
+                [
+                    'question' => 'How can I schedule a consultation with an FS Advisory partner?',
+                    'answer' => 'You can schedule a private strategic consultation via our booking portal or contact our advisory desk directly in Dubai.',
+                ],
+            ],
+        ];
+
+        return view('admin.services.pages.form', compact('page', 'hero', 'contentBlock', 'faq'));
+    }
+
+    /**
+     * Update existing dynamic service page
+     */
+    public function update(Request $request, $id)
+    {
+        $page = Page::with('blocks')->findOrFail($id);
+
+        $validated = $request->validate([
+            'title' => 'required|string|max:255',
+            'slug' => 'nullable|string|max:255',
+            'status' => 'required|string|in:Published,Draft',
+            'meta_title' => 'nullable|string|max:255',
+            'meta_description' => 'nullable|string',
+            'meta_keywords' => 'nullable|string',
+
+            // Hero section
+            'hero_title' => 'nullable|string',
+            'hero_subtitle' => 'nullable|string',
+            'hero_body' => 'nullable|string',
+            'hero_image' => 'nullable|string',
+            'hero_image_file' => 'nullable|image|max:12288',
+            'hero_button_text' => 'nullable|string|max:100',
+            'hero_button_url' => 'nullable|string|max:255',
+            'hero_secondary_button_text' => 'nullable|string|max:100',
+            'hero_secondary_button_url' => 'nullable|string|max:255',
+
+            // Content editor
+            'content_title' => 'nullable|string',
+            'content_subtitle' => 'nullable|string',
+            'content_body' => 'nullable|string',
+
+            // FAQs section
+            'faq_heading' => 'nullable|string|max:255',
+            'faq_subtitle' => 'nullable|string|max:255',
+            'faq_is_visible' => 'nullable',
+            'faq_items' => 'nullable|array',
+        ]);
+
+        // Clean slug
+        $newSlug = Str::slug($validated['slug'] ?: $validated['title']);
+        if ($newSlug !== $page->slug) {
+            $baseSlug = $newSlug;
+            $count = 1;
+            while (Page::where('slug', $newSlug)->where('id', '!=', $page->id)->exists()) {
+                $newSlug = $baseSlug . '-' . $count;
+                $count++;
+            }
+        }
+
+        // 1. Update Page
+        $page->update([
+            'page_name' => $validated['title'],
+            'title' => $validated['title'],
+            'slug' => $newSlug,
+            'status' => $validated['status'],
+            'last_edited' => now()->format('Y-m-d H:i:s'),
+            'meta_title' => $validated['meta_title'] ?: ($validated['title'] . ' | FS Real Estate Advisory Dubai'),
+            'meta_description' => $validated['meta_description'] ?: ('Comprehensive ' . $validated['title'] . ' solutions engineered for high-net-worth investors across Dubai and the UAE.'),
+            'meta_keywords' => $validated['meta_keywords'] ?: ($validated['title'] . ', dubai real estate, luxury property advisory'),
+            'canonical_url' => 'https://fsadvisory.ae/services/' . ltrim($newSlug, '/'),
+            'global_sections' => $request->input('global_sections', []),
+        ]);
+
+        // 2. Handle Hero Image File Upload
+        $heroBlock = $page->blocks->firstWhere('type', 'ServiceHeroSection') 
+            ?? $page->blocks->firstWhere('section_key', 'serv-hero');
+
+        $heroContent = $heroBlock ? ($heroBlock->content ?? []) : [];
+        $heroImagePath = $validated['hero_image'] ?: ($heroContent['image'] ?? ($heroContent['images'][0]['url'] ?? '/servicehero.png'));
+
+        if ($request->hasFile('hero_image_file')) {
+            $file = $request->file('hero_image_file');
+            if ($file->isValid()) {
+                $destPath = public_path('uploads/hero');
+                if (!file_exists($destPath)) {
+                    mkdir($destPath, 0755, true);
+                }
+                $ext = $file->getClientOriginalExtension() ?: 'jpg';
+                $cleanName = Str::slug(pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME));
+                $fileName = time() . '_' . $cleanName . '.' . $ext;
+                $file->move($destPath, $fileName);
+                $heroImagePath = '/uploads/hero/' . $fileName;
+            }
+        }
+
+        $heroContent['heading'] = $validated['hero_title'] ?: $validated['title'];
+        $heroContent['title'] = $validated['hero_title'] ?: $validated['title'];
+        $heroContent['subtitle'] = $validated['hero_subtitle'] ?: 'PREMIER ADVISORY DISCIPLINE';
+        $rawHeroBody = (string) ($validated['hero_body'] ?? '');
+        $heroTextOnly = trim(strip_tags($rawHeroBody, '<img><iframe><video><audio><svg>'));
+        $heroHasMedia = (bool) preg_match('/<(img|iframe|video|audio|svg)/i', $rawHeroBody);
+        $heroContent['body'] = (!$heroHasMedia && $heroTextOnly === '') ? '' : $rawHeroBody;
+        $heroContent['image'] = $heroImagePath;
+        $heroContent['images'] = [
+            ['url' => $heroImagePath, 'alt' => $validated['title']],
+        ];
+        $heroContent['buttonText'] = $validated['hero_button_text'] ?: 'BOOK STRATEGY SESSION';
+        $heroContent['buttonUrl'] = $validated['hero_button_url'] ?: '#booking-modal';
+        $heroContent['secondaryButtonText'] = $validated['hero_secondary_button_text'] ?: 'EXPLORE SERVICES';
+        $heroContent['secondaryButtonUrl'] = $validated['hero_secondary_button_url'] ?: '/services';
+
+        if ($heroBlock) {
+            $heroBlock->update([
+                'content' => $heroContent,
+                'order' => 1,
+            ]);
+        } else {
+            PageBlock::create([
+                'id' => 'svc-' . $newSlug . '-hero',
+                'page_id' => $page->id,
+                'type' => 'ServiceHeroSection',
+                'section_key' => 'serv-hero',
+                'is_visible' => true,
+                'order' => 1,
+                'content' => $heroContent,
+            ]);
+        }
+
+        // 3. Update Content Block
+        $contentBlockModel = $page->blocks->firstWhere('type', 'ServiceContentSection')
+            ?? $page->blocks->firstWhere('section_key', 'serv-content');
+
+        $contentBlockData = $contentBlockModel ? ($contentBlockModel->content ?? []) : [];
+        $contentBlockData['heading'] = $validated['content_title'] ?: 'Overview & Strategic Methodology';
+        $contentBlockData['title'] = $validated['content_title'] ?: 'Overview & Strategic Methodology';
+        $contentBlockData['subtitle'] = $validated['content_subtitle'] ?: 'IN-DEPTH ADVISORY SCOPE';
+        $rawContentBody = (string) ($validated['content_body'] ?? '');
+        $contentTextOnly = trim(strip_tags($rawContentBody, '<img><iframe><video><audio><svg>'));
+        $contentHasMedia = (bool) preg_match('/<(img|iframe|video|audio|svg)/i', $rawContentBody);
+        $contentBlockData['body'] = (!$contentHasMedia && $contentTextOnly === '') ? '' : $rawContentBody;
+
+        if ($contentBlockModel) {
+            $contentBlockModel->update([
+                'content' => $contentBlockData,
+                'order' => 2,
+            ]);
+        } else {
+            PageBlock::create([
+                'id' => 'svc-' . $newSlug . '-content',
+                'page_id' => $page->id,
+                'type' => 'ServiceContentSection',
+                'section_key' => 'serv-content',
+                'is_visible' => true,
+                'order' => 2,
+                'content' => $contentBlockData,
+            ]);
+        }
+
+        // 4. Update or Create FAQ Block
+        $faqBlock = $page->blocks->firstWhere('type', 'FaqSection')
+            ?? $page->blocks->firstWhere('section_key', 'FaqSection')
+            ?? $page->blocks->firstWhere('section_key', 'serv-faqs');
+
+        $faqItems = [];
+        if ($request->has('faq_items') && is_array($request->input('faq_items'))) {
+            foreach ($request->input('faq_items') as $fItem) {
+                $q = trim(strip_tags($fItem['question'] ?? ''));
+                $a = trim($fItem['answer'] ?? '');
+                if ($q !== '' || $a !== '') {
+                    $faqItems[] = [
+                        'question' => $q,
+                        'answer' => $a,
+                        'title' => $q,
+                        'text' => $a,
+                    ];
+                }
+            }
+        }
+
+        $faqContent = [
+            'sectionName' => 'FAQs',
+            'heading' => $request->input('faq_heading') ?: 'Frequently Asked Questions',
+            'subtitle' => $request->input('faq_subtitle') ?: 'SERVICE INQUIRIES & DETAILS',
+            'items' => $faqItems,
+        ];
+        $faqVisible = $request->boolean('faq_is_visible', true);
+
+        if ($faqBlock) {
+            $faqBlock->update([
+                'content' => $faqContent,
+                'is_visible' => $faqVisible,
+                'order' => 3,
+            ]);
+        } else {
+            PageBlock::create([
+                'id' => 'svc-' . $newSlug . '-faqs',
+                'page_id' => $page->id,
+                'type' => 'FaqSection',
+                'section_key' => 'FaqSection',
+                'is_visible' => $faqVisible,
+                'order' => 3,
+                'content' => $faqContent,
+            ]);
+        }
+
+        return redirect()->route('admin.services.pages.index')->with('success', "Service page '{$page->title}' updated successfully.");
+    }
+
+    /**
+     * Delete dynamic service page
+     */
+    public function destroy($id)
+    {
+        $page = Page::findOrFail($id);
+        $title = $page->title;
+
+        // Cascade delete blocks
+        $page->blocks()->delete();
+        $page->delete();
+
+        return redirect()->route('admin.services.pages.index')->with('success', "Service page '{$title}' deleted successfully.");
+    }
+}
