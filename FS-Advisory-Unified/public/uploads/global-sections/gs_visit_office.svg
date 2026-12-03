@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" width="640" height="360">
+  <rect width="640" height="360" fill="#FFFFFF"/>
+  <text x="320" y="42" text-anchor="middle" font-family="Georgia, serif" font-size="22" fill="#1C1B1A">Visit our office</text>
+  <!-- Left peek image -->
+  <rect x="44" y="102" width="196" height="184" rx="6" fill="#EFECE5" stroke="#E8E3DA" stroke-width="1.2"/>
+  <!-- Right peek image -->
+  <rect x="400" y="102" width="196" height="184" rx="6" fill="#EFECE5" stroke="#E8E3DA" stroke-width="1.2"/>
+  <!-- Center main image -->
+  <rect x="132" y="72" width="376" height="244" rx="8" fill="#FAF8F5" stroke="#C5A47E" stroke-width="1.8"/>
+  <!-- Left & Right scroll buttons -->
+  <circle cx="62" cy="194" r="16" fill="#FFFFFF" stroke="#C5A47E" stroke-width="1.5"/>
+  <path d="M65 188 L58 194 L65 200" fill="none" stroke="#B89562" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="578" cy="194" r="16" fill="#FFFFFF" stroke="#C5A47E" stroke-width="1.5"/>
+  <path d="M575 188 L582 194 L575 200" fill="none" stroke="#B89562" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Dots -->
+  <rect x="296" y="332" width="22" height="5" rx="2.5" fill="#C5A47E"/>
+  <circle cx="328" cy="334.5" r="2.5" fill="#DCD6CC"/>
+  <circle cx="340" cy="334.5" r="2.5" fill="#DCD6CC"/>
+</svg>

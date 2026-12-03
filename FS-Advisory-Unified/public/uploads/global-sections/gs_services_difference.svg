@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" width="640" height="360">
+  <rect width="640" height="360" fill="#F9F7F2"/>
+  <line x1="48" y1="42" x2="72" y2="42" stroke="#C5A47E" stroke-width="1.5"/>
+  <text x="82" y="45" font-family="Inter, Arial, sans-serif" font-size="8" font-weight="600" letter-spacing="2" fill="#8C877F">THE DIFFERENCE</text>
+  <text x="48" y="82" font-family="Georgia, serif" font-size="26" fill="#1C1B1A">Why FS Advisory</text>
+  <!-- 2x2 grid -->
+  <line x1="48" y1="118" x2="296" y2="118" stroke="#D8D1C5" stroke-width="1.2"/>
+  <text x="48" y="152" font-family="Georgia, serif" font-size="20" fill="#C5A47E">01</text>
+  <text x="84" y="152" font-family="Georgia, serif" font-size="14" fill="#1C1B1A">No Sales Pressure</text>
+  <rect x="48" y="166" width="230" height="5" rx="2.5" fill="#DDD6CA"/>
+  <rect x="48" y="178" width="200" height="5" rx="2.5" fill="#DDD6CA"/>
+
+  <line x1="344" y1="118" x2="592" y2="118" stroke="#D8D1C5" stroke-width="1.2"/>
+  <text x="344" y="152" font-family="Georgia, serif" font-size="20" fill="#C5A47E">02</text>
+  <text x="380" y="152" font-family="Georgia, serif" font-size="14" fill="#1C1B1A">On-Ground Daily</text>
+  <rect x="344" y="166" width="230" height="5" rx="2.5" fill="#DDD6CA"/>
+  <rect x="344" y="178" width="200" height="5" rx="2.5" fill="#DDD6CA"/>
+
+  <line x1="48" y1="226" x2="296" y2="226" stroke="#D8D1C5" stroke-width="1.2"/>
+  <text x="48" y="260" font-family="Georgia, serif" font-size="20" fill="#C5A47E">03</text>
+  <text x="84" y="260" font-family="Georgia, serif" font-size="14" fill="#1C1B1A">Data Before Opinion</text>
+  <rect x="48" y="274" width="230" height="5" rx="2.5" fill="#DDD6CA"/>
+  <rect x="48" y="286" width="190" height="5" rx="2.5" fill="#DDD6CA"/>
+
+  <line x1="344" y1="226" x2="592" y2="226" stroke="#D8D1C5" stroke-width="1.2"/>
+  <text x="344" y="260" font-family="Georgia, serif" font-size="20" fill="#C5A47E">04</text>
+  <text x="380" y="260" font-family="Georgia, serif" font-size="14" fill="#1C1B1A">Long-Term Framing</text>
+  <rect x="344" y="274" width="230" height="5" rx="2.5" fill="#DDD6CA"/>
+  <rect x="344" y="286" width="190" height="5" rx="2.5" fill="#DDD6CA"/>
+</svg>

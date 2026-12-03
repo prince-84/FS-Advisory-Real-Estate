@@ -7,11 +7,18 @@
         $stats = $blocks['HomeStatsSection'] ?? $blocks['home-stats'] ?? [];
         $who = $blocks['WhoWeAreHomeSection'] ?? $blocks['home-whoweare'] ?? [];
         $opps = $blocks['FeaturedOpportunitiesSection'] ?? $blocks['home-opportunities'] ?? [];
+        $buyRent = $blocks['BuyRentShowcaseSection'] ?? $blocks['home-buy-rent'] ?? [];
+        $luxuryProps = $blocks['LuxuryPropertiesSection'] ?? $blocks['home-luxury-properties'] ?? [];
+        $promptBlock = $blocks['PromptConsultationSection'] ?? $blocks['home-prompt-consultation'] ?? [];
+        $visitOfficeBlock = $blocks['VisitOfficeSection'] ?? $blocks['home-visit-office'] ?? [];
+        $blogCardsBlock = $blocks['BlogCardsSection'] ?? $blocks['home-blog-cards'] ?? [];
         $insights = $blocks['InsightsSection'] ?? $blocks['home-insights'] ?? [];
         $offplan = $blocks['OffPlanPropertiesSection'] ?? $blocks['home-offplan'] ?? [];
         $reviewsList = (isset($reviews) && count($reviews)) ? $reviews : ($blocks['ReviewsHomeSection'] ?? $blocks['home-reviews'] ?? []);
         $buyerGuide = $blocks['BuyerGuideHomeSection'] ?? $blocks['home-buyerguide'] ?? [];
     @endphp
+
+    @include('partials.global_sections.render', ['selectedSections' => $page->global_sections ?? [], 'slot' => 'before:HeroSection'])
 
     <!-- 1. HERO SECTION -->
     <section id="home" class="relative w-full min-h-[90vh] flex items-center overflow-hidden bg-[#F9F7F2]">
@@ -44,7 +51,7 @@
                         $titleLines = preg_split('/(?<=[.!?])\s+|\r\n|\n/', $cleanHeroTitle);
                         $titleLines = array_values(array_filter(array_map('trim', $titleLines), 'strlen'));
                     @endphp
-                    <h1
+                    <h1 id="home-hero-heading"
                         class="font-cinzel text-3xl sm:text-4xl lg:text-[42px] font-normal text-[#1C1B1A] leading-[1.18] tracking-tight">
                         @if(count($titleLines) >= 3)
                             <span class="block font-normal">{{ $titleLines[0] }}</span>
@@ -54,9 +61,50 @@
                             <span class="block font-normal">{{ $titleLines[0] }}</span>
                             <span class="block text-[#B89562] font-normal my-1">{{ $titleLines[1] }}</span>
                         @else
-                            <span class="block font-normal">{{ $cleanHeroTitle }}</span>
+                            @php
+                                $heroWords = preg_split('/\s+/', $cleanHeroTitle, -1, PREG_SPLIT_NO_EMPTY);
+                            @endphp
+                            <span class="block font-normal" data-hero-auto-lines="true">@foreach($heroWords as $word)<span class="hero-word">{{ $word }}</span>@if(!$loop->last) @endif @endforeach</span>
                         @endif
                     </h1>
+
+                    @if(count($titleLines) === 1)
+                        <script>
+                            (function () {
+                                const container = document.querySelector('#home-hero-heading [data-hero-auto-lines]');
+                                if (!container) return;
+
+                                function colorSecondLineGold() {
+                                    const words = Array.from(container.querySelectorAll('.hero-word'));
+                                    if (!words.length) return;
+
+                                    // Reset colors first so line measurement is accurate
+                                    words.forEach((w) => { w.style.color = ''; });
+
+                                    let lineIndex = 0;
+                                    let currentTop = words[0].offsetTop;
+
+                                    words.forEach((word) => {
+                                        if (Math.abs(word.offsetTop - currentTop) > 6) {
+                                            lineIndex++;
+                                            currentTop = word.offsetTop;
+                                        }
+                                        if (lineIndex === 1) {
+                                            word.style.color = '#B89562';
+                                        }
+                                    });
+                                }
+
+                                colorSecondLineGold();
+                                if (document.fonts && document.fonts.ready) {
+                                    document.fonts.ready.then(colorSecondLineGold);
+                                }
+                                window.addEventListener('resize', () => {
+                                    window.requestAnimationFrame(colorSecondLineGold);
+                                });
+                            })();
+                        </script>
+                    @endif
                 </div>
 
                 <div class="w-full max-w-md h-[1px] bg-[#E2DBD0] my-6"></div>
@@ -85,6 +133,8 @@
             </div>
         </div>
     </section>
+
+    @include('partials.global_sections.render', ['selectedSections' => $page->global_sections ?? [], 'slot' => 'before:HomeStatsSection'])
 
     <!-- 2. STATS SECTION -->
     @php
@@ -119,6 +169,8 @@
         </div>
     </section>
     @endif
+
+    @include('partials.global_sections.render', ['selectedSections' => $page->global_sections ?? [], 'slot' => 'before:WhoWeAreHomeSection'])
 
     <!-- 3. WHO WE ARE SECTION -->
     <section class="w-full bg-white py-16 lg:py-24 overflow-hidden">
@@ -197,6 +249,8 @@
         </div>
     </section>
 
+    @include('partials.global_sections.render', ['selectedSections' => $page->global_sections ?? [], 'slot' => 'before:FeaturedOpportunitiesSection'])
+
     <!-- 4. FEATURED OPPORTUNITIES SECTION -->
     @php
         $defaultOppCards = [
@@ -268,76 +322,57 @@
             </div>
 
             <!-- Opportunities Grid Cards -->
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
-                @foreach($oppCards as $cIdx => $cItem)
-                    @php
-                        $cTitle = $cItem['title'] ?? $cItem['label'] ?? ('Opportunity ' . ($cIdx + 1));
-                        $cSubtitle = $cItem['subtitle'] ?? $cItem['developer'] ?? '';
-                        $cBadge = $cItem['badge'] ?? $cItem['category'] ?? 'FEATURED';
-                        $cScore = $cItem['score'] ?? (90 - ($cIdx * 2));
-                        $cText = $cItem['description'] ?? $cItem['value'] ?? $cItem['text'] ?? '';
-                        $cRawImage = ltrim($cItem['image'] ?? (['the vally.png', 'grndpolo.png', 'dubaihill.png'][$cIdx] ?? 'the vally.png'), '/');
-                    @endphp
-                    <div
-                        class="bg-white rounded-[6px] overflow-hidden border border-[#E8E3DA] shadow-sm hover:shadow-md transition-all duration-300 flex flex-col group">
-                        <!-- Card Image Container -->
-                        <div class="relative w-full h-[220px] sm:h-[240px] overflow-hidden">
-                            <img src="{{ asset($cRawImage) }}" alt="{{ $cTitle }}"
-                                class="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500">
-
-                            <!-- Top-Left FS SCORE Overlay Badge -->
-                            @if(!empty($cScore))
-                                <div
-                                    class="absolute top-4 left-4 bg-white px-3 py-1.5 rounded-[6px] border border-[#E8E3DA] shadow-sm text-center flex flex-col items-center justify-center min-w-[65px]">
-                                    <span class="font-poppins font-bold text-xs text-[#1C1B1A] leading-none mb-0.5">
-                                        {{ $cScore }}
-                                    </span>
-                                    <span
-                                        class="font-inter text-[8px] font-semibold text-[#88857F] tracking-wider uppercase leading-none">
-                                        FS SCORE
-                                    </span>
-                                </div>
-                            @endif
-                        </div>
-
-                        <!-- Card Content Area -->
-                        <div class="p-6 flex-1 flex flex-col justify-between space-y-4">
-                            <div class="space-y-3">
-                                <!-- Title & Badge Row -->
-                                <div class="flex items-start justify-between gap-3">
-                                    <div>
-                                        <h3 class="font-poppins font-bold text-base sm:text-lg text-[#1C1B1A] leading-tight">
-                                            {{ $cTitle }}
-                                        </h3>
-                                        @if(!empty($cSubtitle))
-                                            <p class="font-poppins text-xs text-[#88857F] font-light mt-0.5">
-                                                {{ $cSubtitle }}
-                                            </p>
-                                        @endif
-                                    </div>
-
-                                    @if(!empty($cBadge))
-                                        <span
-                                            class="bg-[#F7F4EE] text-[#BFA16A] text-[9px] font-semibold tracking-wider uppercase px-2.5 py-1 rounded-md border border-[#E8E3DA]/60 shrink-0">
-                                            {{ $cBadge }}
-                                        </span>
-                                    @endif
-                                </div>
-
-                                <!-- Description -->
-                                @if(!empty($cText))
-                                    <p class="font-poppins text-xs sm:text-sm font-light text-[#666461] leading-relaxed">
-                                        {{ $cText }}
-                                    </p>
-                                @endif
-                            </div>
-                        </div>
-                    </div>
-                @endforeach
-            </div>
+            @include('partials.opportunity_cards_grid', ['oppCards' => $oppCards])
 
         </div>
     </section>
+
+    <!-- 4.5 BUY & RENT INTERACTIVE HOVER SHOWCASE SECTION -->
+    @php
+        $buyRentBlockModel = $page?->blocks->firstWhere('section_key', 'BuyRentShowcaseSection') ?? $page?->blocks->firstWhere('id', 'home-buy-rent');
+        $showBuyRent = !$buyRentBlockModel || $buyRentBlockModel->is_visible !== false;
+    @endphp
+    @if($showBuyRent)
+        @include('partials.buy_rent_showcase_section', ['buyRentBlock' => $buyRent])
+    @endif
+
+    <!-- 4.55 LUXURY PROPERTIES FILTERABLE SECTION (BELOW BUY/RENT, ABOVE BLOG) -->
+    @php
+        $luxPropsModel = $page?->blocks->firstWhere('section_key', 'LuxuryPropertiesSection') ?? $page?->blocks->firstWhere('id', 'home-luxury-properties');
+        $showLuxProps = !$luxPropsModel || $luxPropsModel->is_visible !== false;
+    @endphp
+    @if($showLuxProps)
+        @include('partials.luxury_properties_section', ['luxuryBlock' => $luxuryProps])
+    @endif
+
+    <!-- 4.58 PROMPT CONSULTATION BANNER (BELOW LUXURY PROPERTIES, ABOVE BLOG) -->
+    @php
+        $promptModel = $page?->blocks->firstWhere('section_key', 'PromptConsultationSection') ?? $page?->blocks->firstWhere('id', 'home-prompt-consultation');
+        $showPrompt = !$promptModel || $promptModel->is_visible !== false;
+    @endphp
+    @if($showPrompt)
+        @include('partials.prompt_consultation_section', ['promptBlock' => $promptBlock])
+    @endif
+
+    <!-- 4.59 VISIT OUR OFFICE CAROUSEL SECTION (ABOVE BLOG) -->
+    @php
+        $visitOfficeModel = $page?->blocks->firstWhere('section_key', 'VisitOfficeSection') ?? $page?->blocks->firstWhere('id', 'home-visit-office');
+        $showVisitOffice = !$visitOfficeModel || $visitOfficeModel->is_visible !== false;
+    @endphp
+    @if($showVisitOffice)
+        @include('partials.visit_office_section', ['officeBlock' => $visitOfficeBlock])
+    @endif
+
+    <!-- 4.6 BLOG CARDS SECTION (CMS TAB) -->
+    @php
+        $blogCardsModel = $page?->blocks->firstWhere('section_key', 'BlogCardsSection') ?? $page?->blocks->firstWhere('id', 'home-blog-cards');
+        $showBlogCards = !$blogCardsModel || $blogCardsModel->is_visible !== false;
+    @endphp
+    @if($showBlogCards)
+        @include('partials.blog_cards_section', ['blogContent' => $blogCardsBlock])
+    @endif
+
+    @include('partials.global_sections.render', ['selectedSections' => $page->global_sections ?? [], 'slot' => 'before:OffPlanPropertiesSection'])
 
     <!-- 5. OFF-PLAN PROPERTIES IN DUBAI CONTENT SECTION -->
     <section id="off-plan-properties" class="w-full bg-white py-16 lg:py-24 overflow-hidden">
@@ -513,6 +548,8 @@
         </div>
     </section>
 
+    @include('partials.global_sections.render', ['selectedSections' => $page->global_sections ?? [], 'slot' => 'before:ReviewsHomeSection'])
+
     <!-- 6. VERIFIED REVIEWS SECTION (IMAGE 2 DESIGN) -->
     <section id="reviews" class="w-full bg-[#171615] py-16 lg:py-24 border-t border-[#2A2928] overflow-hidden">
         <div class="max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-14 xl:px-16">
@@ -664,10 +701,12 @@
         </script>
     </section>
 
+    @include('partials.global_sections.render', ['selectedSections' => $page->global_sections ?? [], 'slot' => 'before:FaqSection'])
+
     <!-- 7. UAE OFF-PLAN BUYER GUIDE / FAQ SECTION -->
     @include('partials.page_faqs')
 
     <!-- Dynamic Selected Global Sections (Preserving User-Defined Position Order) -->
-    @include('partials.global_sections.render', ['selectedSections' => $page->global_sections ?? []])
+    @include('partials.global_sections.render', ['selectedSections' => $page->global_sections ?? [], 'slot' => 'bottom'])
 
 @endsection

@@ -578,6 +578,14 @@ class AdminDashboardController extends Controller
                         }
                     }
 
+                    if (isset($data['filters']) && is_array($data['filters'])) {
+                        $content['filters'] = array_values(array_filter(array_map(function ($f) {
+                            return trim(strip_tags((string) $f));
+                        }, $data['filters']), function ($f) {
+                            return $f !== '';
+                        }));
+                    }
+
                     // Support FAQs repeater or statistics / counter items / feature cards
                     $isFaqBlockType = ($block->type === 'FaqSection' || $block->section_key === 'FaqSection' || in_array($block->section_key, ['home-buyerguide', 'BuyerGuideHomeSection']));
                     if ($isFaqBlockType) {
@@ -603,33 +611,55 @@ class AdminDashboardController extends Controller
                         $savedItems = [];
                         foreach ($data['items'] as $idx => $item) {
                             $existingItem = $content['items'][$idx] ?? [];
-                            $fig = array_key_exists('title', $item) ? trim(strip_tags((string) $item['title'])) : trim(strip_tags((string) ($item['figure'] ?? $item['label'] ?? ($existingItem['title'] ?? $existingItem['label'] ?? ''))));
-                            $txt = array_key_exists('description', $item) ? trim(strip_tags((string) $item['description'])) : trim(strip_tags((string) ($item['text'] ?? $item['value'] ?? ($existingItem['text'] ?? $existingItem['value'] ?? ''))));
+                            $fig = array_key_exists('title', $item) ? trim(strip_tags((string) $item['title'])) : trim(strip_tags((string) ($item['line1'] ?? $item['figure'] ?? $item['label'] ?? ($existingItem['title'] ?? $existingItem['label'] ?? ''))));
+                            $txt = array_key_exists('description', $item) ? trim(strip_tags((string) $item['description'])) : trim(strip_tags((string) ($item['line2'] ?? $item['text'] ?? $item['value'] ?? ($existingItem['text'] ?? $existingItem['value'] ?? ''))));
+                            $line1 = array_key_exists('line1', $item) ? trim(strip_tags((string) $item['line1'])) : $fig;
+                            $line2 = array_key_exists('line2', $item) ? trim(strip_tags((string) $item['line2'])) : $txt;
                             $subtitle = array_key_exists('subtitle', $item) ? trim(strip_tags((string) $item['subtitle'])) : trim(strip_tags((string) ($item['developer'] ?? ($existingItem['subtitle'] ?? $existingItem['developer'] ?? ''))));
                             $badge = array_key_exists('badge', $item) ? trim(strip_tags((string) $item['badge'])) : trim(strip_tags((string) ($item['category'] ?? ($existingItem['badge'] ?? $existingItem['category'] ?? ''))));
                             $score = array_key_exists('score', $item) ? trim(strip_tags((string) $item['score'])) : trim(strip_tags((string) ($existingItem['score'] ?? '')));
+                            $location = array_key_exists('location', $item) ? trim(strip_tags((string) $item['location'])) : trim(strip_tags((string) ($existingItem['location'] ?? '')));
+                            $beds = array_key_exists('beds', $item) ? trim(strip_tags((string) $item['beds'])) : trim(strip_tags((string) ($existingItem['beds'] ?? '')));
+                            $baths = array_key_exists('baths', $item) ? trim(strip_tags((string) $item['baths'])) : trim(strip_tags((string) ($existingItem['baths'] ?? '')));
+                            $area = array_key_exists('area', $item) ? trim(strip_tags((string) $item['area'])) : trim(strip_tags((string) ($existingItem['area'] ?? '')));
+                            $price = array_key_exists('price', $item) ? trim(strip_tags((string) $item['price'])) : trim(strip_tags((string) ($existingItem['price'] ?? '')));
                             
                             // Check for uploaded image file
                             $uploadedFile = $request->file("blocks.{$block->id}.items.{$idx}.image_file");
+                            $uploadedIconFile = $request->file("blocks.{$block->id}.items.{$idx}.icon_file");
+                            $uploadFolder = 'opportunities';
+                            if (strpos($block->id, 'market') !== false || strpos($block->section_key, 'Market') !== false) {
+                                $uploadFolder = 'markets';
+                            } elseif (strpos($block->id, 'advisory') !== false || strpos($block->section_key, 'Advisory') !== false || strpos($block->id, 'framework') !== false) {
+                                $uploadFolder = 'advisory';
+                            }
+
+                            $image = array_key_exists('image', $item) ? trim((string) $item['image']) : trim((string) ($existingItem['image'] ?? ''));
+                            $icon = array_key_exists('icon', $item) ? trim((string) $item['icon']) : trim((string) ($existingItem['icon'] ?? ''));
+
                             if ($uploadedFile && $uploadedFile->isValid()) {
-                                $folder = 'opportunities';
-                                if (strpos($block->id, 'market') !== false || strpos($block->section_key, 'Market') !== false) {
-                                    $folder = 'markets';
-                                } elseif (strpos($block->id, 'advisory') !== false || strpos($block->section_key, 'Advisory') !== false || strpos($block->id, 'framework') !== false) {
-                                    $folder = 'advisory';
-                                }
-                                $uploadDir = public_path('uploads/' . $folder);
+                                $uploadDir = public_path('uploads/' . $uploadFolder);
                                 if (!file_exists($uploadDir)) {
                                     mkdir($uploadDir, 0755, true);
                                 }
                                 $ext = $uploadedFile->getClientOriginalExtension() ?: 'jpg';
                                 $safeName = time() . '_' . $idx . '_' . \Illuminate\Support\Str::slug(pathinfo($uploadedFile->getClientOriginalName(), PATHINFO_FILENAME)) . '.' . $ext;
                                 $uploadedFile->move($uploadDir, $safeName);
-                                $image = '/uploads/' . $folder . '/' . $safeName;
-                                $icon = $image;
-                            } else {
-                                $image = array_key_exists('image', $item) ? trim((string) $item['image']) : trim((string) ($existingItem['image'] ?? ''));
-                                $icon = array_key_exists('icon', $item) ? trim((string) $item['icon']) : trim((string) ($existingItem['icon'] ?? ''));
+                                $image = '/uploads/' . $uploadFolder . '/' . $safeName;
+                                if ($icon === '' && !array_key_exists('icon', $item)) {
+                                    $icon = $image;
+                                }
+                            }
+
+                            if ($uploadedIconFile && $uploadedIconFile->isValid()) {
+                                $uploadDir = public_path('uploads/' . $uploadFolder);
+                                if (!file_exists($uploadDir)) {
+                                    mkdir($uploadDir, 0755, true);
+                                }
+                                $ext = $uploadedIconFile->getClientOriginalExtension() ?: 'png';
+                                $safeName = time() . '_icon_' . $idx . '_' . \Illuminate\Support\Str::slug(pathinfo($uploadedIconFile->getClientOriginalName(), PATHINFO_FILENAME)) . '.' . $ext;
+                                $uploadedIconFile->move($uploadDir, $safeName);
+                                $icon = '/uploads/' . $uploadFolder . '/' . $safeName;
                             }
 
                             $link = (in_array($block->section_key, ['FeaturedOpportunitiesSection']) || $block->id === 'home-opportunities' || stripos($block->content['sectionName'] ?? '', 'Featured Opportunities') !== false)
@@ -641,6 +671,8 @@ class AdminDashboardController extends Controller
                                     'title' => $fig,
                                     'figure' => $fig,
                                     'label' => $fig,
+                                    'line1' => $line1,
+                                    'line2' => $line2,
                                     'text' => $txt,
                                     'value' => $txt,
                                     'description' => $txt,
@@ -649,6 +681,11 @@ class AdminDashboardController extends Controller
                                     'badge' => $badge,
                                     'category' => $badge,
                                     'score' => $score,
+                                    'location' => $location,
+                                    'beds' => $beds,
+                                    'baths' => $baths,
+                                    'area' => $area,
+                                    'price' => $price,
                                     'image' => $image ?: $icon,
                                     'link' => $link,
                                     'icon' => $icon ?: $image,

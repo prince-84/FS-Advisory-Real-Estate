@@ -84,70 +84,7 @@
         </div>
 
         <!-- Opportunities Grid Cards -->
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
-            @foreach($oppCards as $cIdx => $cItem)
-                @php
-                    $cTitle = $cItem['title'] ?? $cItem['label'] ?? ('Opportunity ' . ($cIdx + 1));
-                    $cSubtitle = $cItem['subtitle'] ?? $cItem['developer'] ?? '';
-                    $cBadge = $cItem['badge'] ?? $cItem['category'] ?? 'FEATURED';
-                    $cScore = $cItem['score'] ?? (90 - ($cIdx * 2));
-                    $cText = $cItem['description'] ?? $cItem['value'] ?? $cItem['text'] ?? '';
-                    $cRawImage = ltrim($cItem['image'] ?? (['the vally.png', 'grndpolo.png', 'dubaihill.png'][$cIdx] ?? 'the vally.png'), '/');
-                @endphp
-                <div
-                    class="bg-white rounded-[6px] overflow-hidden border border-[#E8E3DA] shadow-sm hover:shadow-md transition-all duration-300 flex flex-col group">
-                    <!-- Card Image Container -->
-                    <div class="relative w-full h-[220px] sm:h-[240px] overflow-hidden">
-                        <img src="{{ asset($cRawImage) }}" alt="{{ $cTitle }}"
-                            class="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500">
-
-                        <!-- Top-Left FS SCORE Overlay Badge -->
-                        @if(!empty($cScore))
-                            <div class="absolute top-4 left-4 bg-white px-3 py-1.5 rounded-[6px] border border-[#E8E3DA] shadow-sm text-center flex flex-col items-center justify-center min-w-[65px]">
-                                <span class="font-poppins font-bold text-xs text-[#1C1B1A] leading-none mb-0.5">
-                                    {{ $cScore }}
-                                </span>
-                                <span class="font-inter text-[8px] font-semibold text-[#88857F] tracking-wider uppercase leading-none">
-                                    FS SCORE
-                                </span>
-                            </div>
-                        @endif
-                    </div>
-
-                    <!-- Card Content Area -->
-                    <div class="p-6 flex-1 flex flex-col justify-between space-y-4">
-                        <div class="space-y-3">
-                            <!-- Title & Badge Row -->
-                            <div class="flex items-start justify-between gap-3">
-                                <div>
-                                    <h3 class="font-poppins font-bold text-base sm:text-lg text-[#1C1B1A] leading-tight">
-                                        {{ $cTitle }}
-                                    </h3>
-                                    @if(!empty($cSubtitle))
-                                        <p class="font-poppins text-xs text-[#88857F] font-light mt-0.5">
-                                            {{ $cSubtitle }}
-                                        </p>
-                                    @endif
-                                </div>
-
-                                @if(!empty($cBadge))
-                                    <span class="bg-[#F7F4EE] text-[#BFA16A] text-[9px] font-semibold tracking-wider uppercase px-2.5 py-1 rounded-md border border-[#E8E3DA]/60 shrink-0">
-                                        {{ $cBadge }}
-                                    </span>
-                                @endif
-                            </div>
-
-                            <!-- Description -->
-                            @if(!empty($cText))
-                                <p class="font-poppins text-xs sm:text-sm font-light text-[#666461] leading-relaxed">
-                                    {{ $cText }}
-                                </p>
-                            @endif
-                        </div>
-                    </div>
-                </div>
-            @endforeach
-        </div>
+        @include('partials.opportunity_cards_grid', ['oppCards' => $oppCards])
 
     </div>
 </section>

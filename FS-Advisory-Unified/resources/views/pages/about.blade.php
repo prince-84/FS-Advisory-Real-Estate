@@ -235,13 +235,17 @@
         </div>
     </section>
 
+    @include('partials.global_sections.render', ['selectedSections' => $page->global_sections ?? [], 'slot' => 'before:FullContentSection'])
+
     <!-- In-Depth Full Content Section (CMS) -->
     @include('partials.full_content')
+
+    @include('partials.global_sections.render', ['selectedSections' => $page->global_sections ?? [], 'slot' => 'before:FaqSection'])
 
     <!-- Frequently Asked Questions (CMS) -->
     @include('partials.page_faqs')
 
     <!-- Dynamic Selected Global Sections (Preserving User-Defined Position Order) -->
-    @include('partials.global_sections.render', ['selectedSections' => $page->global_sections ?? []])
+    @include('partials.global_sections.render', ['selectedSections' => $page->global_sections ?? [], 'slot' => 'bottom'])
 
 @endsection

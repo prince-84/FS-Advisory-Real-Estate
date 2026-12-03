@@ -485,6 +485,23 @@
                     $isOppPlatformBlock = ($block->id === 'opp-platform' 
                         || in_array($block->section_key, ['OpportunitiesPlatformSection']) 
                         || ($page->slug === 'opportunities' && ($block->order === 3 || strpos($block->id, 'platform') !== false)));
+                    $isBuyRentBlock = ($block->id === 'home-buy-rent'
+                        || in_array($block->section_key, ['BuyRentShowcaseSection']));
+                    $isBlogCardsBlock = ($block->id === 'home-blog-cards'
+                        || in_array($block->section_key, ['BlogCardsSection']));
+                    $isLuxuryPropsBlock = ($block->id === 'home-luxury-properties'
+                        || in_array($block->section_key, ['LuxuryPropertiesSection']));
+                    $isServicesStepsBlock = ($block->id === 'services-steps'
+                        || in_array($block->section_key, ['ServicesStepsSection']));
+                    $isServicesDiffBlock = ($block->id === 'services-difference'
+                        || in_array($block->section_key, ['ServicesDifferenceSection']));
+                    $isVisitOfficeBlock = ($block->id === 'home-visit-office'
+                        || in_array($block->section_key, ['VisitOfficeSection']));
+                    $isPromptConsultationBlock = ($block->id === 'home-prompt-consultation'
+                        || in_array($block->section_key, ['PromptConsultationSection']));
+                    $isInsightsCardsBlock = ($block->id === 'ins-cards'
+                        || in_array($block->section_key, ['InsightsCardsSection'])
+                        || ($page->slug === 'insights' && ($block->order === 2 || strpos($block->id, 'cards') !== false)));
                     $heroExistingImage = $content['images'][0]['url'] ?? $content['image'] ?? '';
                     $heroPreviewId = 'preview-hero-' . $block->id;
                     $heroCleanImage = ltrim($heroExistingImage, '/');
@@ -623,6 +640,79 @@
                             ['title' => 'Better Decisions', 'label' => 'Better Decisions', 'subtitle' => 'Guidance That Helps You', 'line1' => 'Guidance That Helps You', 'text' => 'Invest With Confidence', 'value' => 'Invest With Confidence', 'line2' => 'Invest With Confidence', 'icon' => '/better_dec.png'],
                         ];
                     }
+
+                    $oppCategoryCards = $content['items'] ?? [];
+                    if (empty($oppCategoryCards) && $isOppCategoriesBlock) {
+                        $oppCategoryCards = [
+                            ['title' => 'Family Living', 'label' => 'Family Living', 'description' => 'Communities designed for families and long-term happiness.', 'value' => 'Communities designed for families and long-term happiness.', 'image' => '/fam_livin.png', 'icon' => '/Layer_1.png'],
+                            ['title' => 'Investment', 'label' => 'Investment', 'description' => 'High-potential opportunities focused on capital growth and rental returns.', 'value' => 'High-potential opportunities focused on capital growth and rental returns.', 'image' => '/investment.png', 'icon' => '/Layer_1 (1).png'],
+                            ['title' => 'Luxury', 'label' => 'Luxury', 'description' => 'Exceptional properties for those who seek the finest in lifestyle and design.', 'value' => 'Exceptional properties for those who seek the finest in lifestyle and design.', 'image' => '/luxury.png', 'icon' => '/Layer_1 (2).png'],
+                        ];
+                    }
+
+                    $insightCardsList = $content['items'] ?? [];
+                    if (empty($insightCardsList) && $isInsightsCardsBlock) {
+                        $insightCardsList = [
+                            ['category' => 'MARKET OUTLOOK', 'line1' => 'DUBAI REAL ESTATE', 'line2' => 'MARKET OUTLOOK 2024', 'image' => '/outlook.png', 'link' => '/insights/dubai-real-estate-market-outlook-2024'],
+                            ['category' => 'INVESTMENT GUIDE', 'line1' => 'VILLA VS APARTMENT:', 'line2' => 'WHICH IS RIGHT FOR YOU?', 'image' => '/invest.png', 'link' => '/insights/villa-vs-apartment-which-is-right-for-you'],
+                            ['category' => 'BUYER GUIDE', 'line1' => 'UNDERSTANDING PAYMENT', 'line2' => 'PLANS IN DUBAI', 'image' => '/buyer.png', 'link' => '/insights/understanding-payment-plans-in-dubai'],
+                            ['category' => 'COMMUNITY SPOTLIGHT', 'line1' => 'WHY FAMILY LIVING', 'line2' => 'COMMUNITIES ARE IN DEMAND', 'image' => '/spotlight.png', 'link' => '/insights/why-family-living-communities-are-in-demand'],
+                        ];
+                    }
+
+                    $buyRentItemsList = $content['items'] ?? [];
+                    if (empty($buyRentItemsList) && $isBuyRentBlock) {
+                        $buyRentItemsList = [
+                            ['title' => 'BUY', 'link' => '/opportunities?type=buy', 'image' => '/the vally.png'],
+                            ['title' => 'RENT', 'link' => '/opportunities?type=rent', 'image' => '/grndpolo.png'],
+                        ];
+                    }
+
+                    $blogCardsItemsList = $content['items'] ?? [];
+                    if (empty($blogCardsItemsList) && $isBlogCardsBlock) {
+                        $blogCardsItemsList = [
+                            ['title' => 'START OF SALES: HILLSEDGE', 'badge' => 'LAUNCHES', 'image' => '/the vally.png', 'link' => '/insights'],
+                            ['title' => 'PRELAUNCH: LIV MARITIME', 'badge' => 'WATERFRONT', 'image' => '/grndpolo.png', 'link' => '/insights'],
+                            ['title' => 'DUBAI REAL ESTATE PROPERTY MARKET IN 2024', 'badge' => 'MARKET REPORT', 'image' => '/dubaihill.png', 'link' => '/insights'],
+                        ];
+                    }
+
+                    $luxFiltersList = $content['filters'] ?? [];
+                    if (empty($luxFiltersList) && $isLuxuryPropsBlock) {
+                        $luxFiltersList = ['Penthouses', 'Apartments', 'Townhouses', 'Villas'];
+                    }
+                    $luxCardsList = $content['items'] ?? [];
+                    if (empty($luxCardsList) && $isLuxuryPropsBlock) {
+                        $luxCardsList = [
+                            ['title' => 'Artesia D', 'location' => 'Artesia', 'badge' => 'Apartments', 'subtitle' => 'Apartment', 'beds' => '2', 'baths' => '3', 'area' => '1368 sq.ft', 'price' => 'AED 1,510,000', 'image' => '/the vally.png', 'link' => '/opportunities'],
+                            ['title' => 'Apartment Building 3', 'location' => 'Bluewaters Residences', 'badge' => 'Apartments', 'subtitle' => 'Apartment', 'beds' => '1', 'baths' => '2', 'area' => '1133 sq.ft', 'price' => 'AED 6,500,000', 'image' => '/grndpolo.png', 'link' => '/opportunities'],
+                            ['title' => 'Regalia by Deyaar', 'location' => 'Business Bay', 'badge' => 'Apartments', 'subtitle' => 'Apartment', 'beds' => '1', 'baths' => '2', 'area' => '818 sq.ft', 'price' => 'AED 1,400,000', 'image' => '/dubaihill.png', 'link' => '/opportunities'],
+                        ];
+                    }
+
+                    $svcStepsList = $content['items'] ?? [];
+                    if (empty($svcStepsList) && $isServicesStepsBlock) {
+                        $svcStepsList = [
+                            ['subtitle' => 'Consultation', 'title' => 'Personal initial consultation', 'description' => 'We begin by understanding your investment goals, preferred communities, budget, and timeline.', 'image' => ''],
+                            ['subtitle' => 'Valuation', 'title' => 'Data-backed market valuation', 'description' => 'We benchmark comparable DLD transactions, rental yields, and developer track records.', 'image' => ''],
+                            ['subtitle' => 'Due Diligence', 'title' => 'Complete legal & escrow verification', 'description' => 'Before any commitment, we verify title deeds, Oqood registration, and escrow accounts.', 'image' => ''],
+                            ['subtitle' => 'Strategy', 'title' => 'Tailored acquisition & visa mapping', 'description' => 'We align property selection with Golden Visa, Investor Visa, and succession requirements.', 'image' => ''],
+                            ['subtitle' => 'Viewings', 'title' => 'Curated private inspections', 'description' => 'In person in Dubai or via live video walkthrough, we arrange focused viewings of vetted properties.', 'image' => ''],
+                            ['subtitle' => 'Reports', 'title' => 'Transparent progress & analytics', 'description' => 'Receive clear comparative reports on payment plans, projected ROI, and service charges.', 'image' => ''],
+                            ['subtitle' => 'Contracts', 'title' => 'Negotiation & SPA execution', 'description' => 'We negotiate favorable terms and coordinate MOUs, NOCs, POA, and Trustee Office transfers.', 'image' => ''],
+                            ['subtitle' => 'After Sales', 'title' => 'Handover, snagging & management', 'description' => 'Our partnership continues post-handover with snagging inspections, Ejari leasing, and management.', 'image' => ''],
+                        ];
+                    }
+
+                    $svcDiffList = $content['items'] ?? [];
+                    if (empty($svcDiffList) && $isServicesDiffBlock) {
+                        $svcDiffList = [
+                            ['title' => 'No Sales Pressure', 'description' => 'We are compensated when you transact, not when you agree with us. Our advice reflects what the data supports, including when that means not proceeding.'],
+                            ['title' => 'On-Ground Daily', 'description' => 'We tour communities, track DLD transactions, and review launches continuously. Recommendations come from direct market involvement, not portal browsing.'],
+                            ['title' => 'Data Before Opinion', 'description' => 'Price-per-sqft benchmarks, absorption rates, supply pipelines. Analysis precedes every recommendation. Vague optimism is not a service we offer.'],
+                            ['title' => 'Long-Term Framing', 'description' => 'We consider exit liquidity, infrastructure timelines, and demand cycles — not just today’s asking price. Our clients make decisions they are still comfortable with in five years.'],
+                        ];
+                    }
                 @endphp
 
                 <div id="tab-block-{{ $block->id }}" class="section-tab-panel {{ $idx === 0 ? '' : 'hidden' }} bg-white border border-[#E8E4DC] rounded-[10px] p-6 sm:p-8 shadow-[0_2px_8px_rgba(0,0,0,0.02)] space-y-6">
@@ -739,7 +829,7 @@
                                 </div>
                             </div>
                             @endif
-                            @if(!$isWhoWeWorkWithBlock && !$isAdvisoryFrameworkBlock && !$isOpportunitiesPillarsBlock && !$isContactInfoBlock && !$isContactFormBlock)
+                            @if(!$isWhoWeWorkWithBlock && !$isAdvisoryFrameworkBlock && !$isOpportunitiesPillarsBlock && !$isContactInfoBlock && !$isContactFormBlock && !$isVisitOfficeBlock)
                             <!-- Tagline / Subtitle -->
                             <div class="admin-form-row">
                                 <div class="admin-form-col-12">
@@ -944,7 +1034,7 @@
                                 </div>
                             @endif
 
-                            @if(!$isOpportunitiesBlock && !$isMarketsBlock && !$isFaqBlock && !$isDisciplinesBlock && !$isAdvisoryFrameworkBlock && !$isWhoWeWorkWithBlock && !$isOpportunitiesPillarsBlock && !$isContactInfoBlock && !$isContactFormBlock)
+                            @if(!$isOpportunitiesBlock && !$isMarketsBlock && !$isFaqBlock && !$isDisciplinesBlock && !$isAdvisoryFrameworkBlock && !$isWhoWeWorkWithBlock && !$isOpportunitiesPillarsBlock && !$isContactInfoBlock && !$isContactFormBlock && !$isServicesDiffBlock && !$isVisitOfficeBlock && !$isLuxuryPropsBlock && !$isPromptConsultationBlock)
                                 <!-- Description (Summernote WYSIWYG Editor) -->
                                 <div class="admin-form-row">
                                     <div class="admin-form-col-12">
@@ -1283,6 +1373,788 @@
                                         @empty
                                             <div class="who-pillars-empty col-span-full text-center py-8 text-[#8C877F] bg-white rounded-[8px] border border-dashed border-[#DCD6CC]">
                                                 <p class="text-xs font-medium">No feature pillars yet. Click "+ Add Pillar" to create one.</p>
+                                            </div>
+                                        @endforelse
+                                    </div>
+                                </div>
+                            @endif
+
+                            @if($isOppCategoriesBlock)
+                                <!-- DEDICATED OPPORTUNITIES CATEGORY CARDS SETUP -->
+                                <div class="bg-[#FAF8F5] border border-[#E8E4DC] rounded-[10px] p-5 sm:p-6 space-y-4 mb-5">
+                                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#EAE6DF] pb-3">
+                                        <div>
+                                            <h4 class="text-xs font-semibold uppercase tracking-wider text-[#1C1B1A]">Category Cards (Image, Icon, Title &amp; Description)</h4>
+                                            <p class="text-[11px] text-[#8C877F] mt-0.5">Edit the category cards (Family Living, Investment, Luxury, etc.) displayed on the Opportunities page.</p>
+                                        </div>
+                                        <div class="flex items-center gap-3">
+                                            <span id="opp-cat-count-{{ $block->id }}" class="text-[10px] uppercase font-semibold text-[#9E7B3B] bg-[#FAF5EC] px-2.5 py-1 rounded border border-[#EADBCA]">
+                                                {{ count($oppCategoryCards) }} {{ count($oppCategoryCards) === 1 ? 'Card' : 'Cards' }}
+                                            </span>
+                                            <button
+                                                type="button"
+                                                onclick="addOppCategoryCard('{{ $block->id }}')"
+                                                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[6px] bg-gradient-to-r from-[#C5A47E] to-[#B89562] hover:from-[#B89562] hover:to-[#A58352] text-white text-xs font-semibold uppercase tracking-wider transition shadow-2xs cursor-pointer"
+                                            >
+                                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+                                                <span>+ Add Card</span>
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    <div id="opp-cat-grid-{{ $block->id }}" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                        @forelse($oppCategoryCards as $cIdx => $cItem)
+                                            @php
+                                                $cTitle = $cItem['title'] ?? $cItem['label'] ?? '';
+                                                $cDesc = $cItem['description'] ?? $cItem['value'] ?? $cItem['text'] ?? '';
+                                                $cImg = $cItem['image'] ?? (['/fam_livin.png', '/investment.png', '/luxury.png'][$cIdx % 3] ?? '/fam_livin.png');
+                                                $cIcon = $cItem['icon'] ?? (['/Layer_1.png', '/Layer_1 (1).png', '/Layer_1 (2).png'][$cIdx % 3] ?? '/Layer_1.png');
+                                                $cCleanImg = ltrim($cImg, '/');
+                                                $cCleanIcon = ltrim($cIcon, '/');
+                                                $cImgPreviewId = 'preview-opp-cat-img-' . $block->id . '-' . $cIdx;
+                                                $cIconPreviewId = 'preview-opp-cat-icon-' . $block->id . '-' . $cIdx;
+                                            @endphp
+                                            <div class="opp-cat-card bg-white border border-[#E8E4DC] rounded-[8px] p-4 space-y-3.5 shadow-xs hover:border-[#BFA16A] transition relative flex flex-col justify-between" data-index="{{ $cIdx }}">
+                                                <div class="flex items-center justify-between border-b border-[#EAE6DF] pb-2">
+                                                    <div class="flex items-center gap-2">
+                                                        <span class="w-2 h-2 rounded-full bg-[#BFA16A]"></span>
+                                                        <span class="opp-cat-badge text-xs font-bold text-[#9E7B3B] uppercase tracking-wider">Card #{{ $cIdx + 1 }}</span>
+                                                    </div>
+                                                    <button
+                                                        type="button"
+                                                        onclick="removeOppCategoryCard(this, '{{ $block->id }}')"
+                                                        class="text-[11px] font-semibold text-rose-600 hover:text-rose-700 hover:bg-rose-50 px-2 py-1 rounded transition flex items-center gap-1 cursor-pointer"
+                                                        title="Delete this card"
+                                                    >
+                                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                                                        <span>Delete</span>
+                                                    </button>
+                                                </div>
+
+                                                <!-- Card Cover Image Preview & Upload -->
+                                                <div class="space-y-2 bg-[#FAF8F5] p-2.5 rounded-[6px] border border-[#EAE6DF]">
+                                                    <div class="w-full h-28 rounded-[6px] overflow-hidden border border-[#DCD6CC] bg-[#F0EDE8]">
+                                                        <img
+                                                            id="{{ $cImgPreviewId }}"
+                                                            src="{{ str_starts_with($cImg, 'http') ? $cImg : asset($cCleanImg) }}"
+                                                            alt="{{ $cTitle }}"
+                                                            class="w-full h-full object-cover object-center"
+                                                            onerror="this.src='{{ asset('fam_livin.png') }}'"
+                                                        >
+                                                    </div>
+                                                    <div>
+                                                        <input type="hidden" name="blocks[{{ $block->id }}][items][{{ $cIdx }}][image]" value="{{ $cImg }}">
+                                                        <label class="block text-[10px] font-semibold uppercase tracking-wider text-[#6F6B64] mb-1">Card Image</label>
+                                                        <input
+                                                            type="file"
+                                                            name="blocks[{{ $block->id }}][items][{{ $cIdx }}][image_file]"
+                                                            accept="image/*"
+                                                            class="w-full text-xs text-[#4B4845] file:mr-2 file:py-0.5 file:px-2 file:rounded-[4px] file:border-0 file:text-[10px] file:font-semibold file:bg-[#9E7B3B] file:text-white hover:file:bg-[#86662E] file:cursor-pointer cursor-pointer border border-[#DCD6CC] rounded-[6px] bg-white p-1"
+                                                            onchange="updateOppImagePreview(this, '{{ $cImgPreviewId }}')"
+                                                        >
+                                                    </div>
+                                                </div>
+
+                                                <!-- Center Icon Badge Preview & Upload -->
+                                                <div class="flex items-center gap-3 bg-[#FAF8F5] p-2.5 rounded-[6px] border border-[#EAE6DF]">
+                                                    <div class="w-11 h-11 rounded-[6px] bg-white flex items-center justify-center border border-[#DCD6CC] shrink-0 p-2 shadow-2xs">
+                                                        <img
+                                                            id="{{ $cIconPreviewId }}"
+                                                            src="{{ str_starts_with($cIcon, 'http') ? $cIcon : asset($cCleanIcon) }}"
+                                                            alt="{{ $cTitle }} icon"
+                                                            class="w-6 h-6 object-contain"
+                                                            onerror="this.src='{{ asset('Layer_1.png') }}'"
+                                                        >
+                                                    </div>
+                                                    <div class="flex-1 min-w-0">
+                                                        <input type="hidden" name="blocks[{{ $block->id }}][items][{{ $cIdx }}][icon]" value="{{ $cIcon }}">
+                                                        <label class="block text-[10px] font-semibold uppercase tracking-wider text-[#6F6B64] mb-1">Card Icon</label>
+                                                        <input
+                                                            type="file"
+                                                            name="blocks[{{ $block->id }}][items][{{ $cIdx }}][icon_file]"
+                                                            accept="image/*"
+                                                            class="w-full text-xs text-[#4B4845] file:mr-2 file:py-0.5 file:px-2 file:rounded-[4px] file:border-0 file:text-[10px] file:font-semibold file:bg-[#9E7B3B] file:text-white hover:file:bg-[#86662E] file:cursor-pointer cursor-pointer border border-[#DCD6CC] rounded-[6px] bg-white p-1"
+                                                            onchange="updateOppImagePreview(this, '{{ $cIconPreviewId }}')"
+                                                        >
+                                                    </div>
+                                                </div>
+
+                                                <div class="space-y-3 flex-1">
+                                                    <div>
+                                                        <label class="block text-[11px] font-semibold text-[#4B4845] uppercase tracking-wider mb-1">Card Title *</label>
+                                                        <input
+                                                            type="text"
+                                                            name="blocks[{{ $block->id }}][items][{{ $cIdx }}][title]"
+                                                            value="{{ $cTitle }}"
+                                                            placeholder="e.g. Family Living"
+                                                            required
+                                                            class="w-full px-3 py-2 rounded-[6px] bg-[#FAF8F5] border border-[#DCD6CC] text-sm font-semibold text-[#1C1B1A] focus:outline-none focus:border-[#BFA16A]"
+                                                        >
+                                                    </div>
+
+                                                    <div>
+                                                        <label class="block text-[11px] font-semibold text-[#4B4845] uppercase tracking-wider mb-1">Description *</label>
+                                                        <textarea
+                                                            name="blocks[{{ $block->id }}][items][{{ $cIdx }}][description]"
+                                                            rows="2"
+                                                            placeholder="e.g. Communities designed for families and long-term happiness."
+                                                            required
+                                                            class="w-full px-3 py-2 rounded-[6px] bg-[#FAF8F5] border border-[#DCD6CC] text-xs font-medium text-[#1C1B1A] focus:outline-none focus:border-[#BFA16A]"
+                                                        >{{ $cDesc }}</textarea>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        @empty
+                                            <div class="opp-cat-empty col-span-full text-center py-8 text-[#8C877F] bg-white rounded-[8px] border border-dashed border-[#DCD6CC]">
+                                                <p class="text-xs font-medium">No category cards yet. Click "+ Add Card" to create one.</p>
+                                            </div>
+                                        @endforelse
+                                    </div>
+                                </div>
+                            @endif
+
+                            @if($isVisitOfficeBlock)
+                                @php
+                                    $visitOfficeItems = !empty($content['items']) && is_array($content['items']) ? $content['items'] : [];
+                                @endphp
+                                <!-- DEDICATED VISIT OUR OFFICE SIMPLE IMAGE GALLERY EDITOR -->
+                                <div class="bg-[#FAF8F5] border border-[#E8E4DC] rounded-[10px] p-5 sm:p-6 space-y-4 mb-5">
+                                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#EAE6DF] pb-3">
+                                        <div>
+                                            <h4 class="text-xs font-semibold uppercase tracking-wider text-[#1C1B1A]">Office Gallery Images</h4>
+                                            <p class="text-[11px] text-[#8C877F] mt-0.5">Add or remove office photos for the coverflow carousel (first image starts in center).</p>
+                                        </div>
+                                        <div class="flex items-center gap-3">
+                                            <span id="visit-office-count-{{ $block->id }}" class="text-[10px] uppercase font-semibold text-[#9E7B3B] bg-[#FAF5EC] px-2.5 py-1 rounded border border-[#EADBCA]">
+                                                {{ count($visitOfficeItems) }} {{ count($visitOfficeItems) === 1 ? 'Image' : 'Images' }}
+                                            </span>
+                                            <button type="button" onclick="addVisitOfficeImage('{{ $block->id }}')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[6px] bg-gradient-to-r from-[#C5A47E] to-[#B89562] text-white text-xs font-semibold uppercase tracking-wider cursor-pointer">
+                                                <span>+ Add Image</span>
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div id="visit-office-grid-{{ $block->id }}" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                                        @forelse($visitOfficeItems as $voIdx => $voItem)
+                                            @php
+                                                $voImg = trim((string) (is_array($voItem) ? ($voItem['image'] ?? $voItem['url'] ?? '') : $voItem));
+                                                $voPreviewId = 'preview-visit-office-' . $block->id . '-' . $voIdx;
+                                            @endphp
+                                            <div class="visit-office-card bg-white border border-[#E8E4DC] rounded-[8px] p-3.5 space-y-2.5 shadow-xs" data-index="{{ $voIdx }}">
+                                                <div class="flex items-center justify-between border-b border-[#EAE6DF] pb-2">
+                                                    <span class="visit-office-badge text-xs font-bold text-[#9E7B3B] uppercase tracking-wider">Image #{{ $voIdx + 1 }}</span>
+                                                    <button type="button" onclick="removeVisitOfficeImage(this, '{{ $block->id }}')" class="text-[11px] font-semibold text-rose-600 hover:text-rose-700 hover:bg-rose-50 px-2 py-1 rounded transition cursor-pointer">Delete</button>
+                                                </div>
+                                                <div class="w-full h-32 rounded-[6px] overflow-hidden border border-[#DCD6CC] bg-[#FAF8F5] flex items-center justify-center">
+                                                    @if($voImg !== '')
+                                                        <img id="{{ $voPreviewId }}" src="{{ str_starts_with($voImg, 'http') ? $voImg : asset(ltrim($voImg, '/')) }}" alt="Office Photo" class="w-full h-full object-cover">
+                                                    @else
+                                                        <img id="{{ $voPreviewId }}" src="" alt="Preview" class="w-full h-full object-cover hidden">
+                                                        <span class="text-[10px] text-[#8C877F]">No Image</span>
+                                                    @endif
+                                                </div>
+                                                <input type="hidden" name="blocks[{{ $block->id }}][items][{{ $voIdx }}][image]" value="{{ $voImg }}">
+                                                <input type="file" name="blocks[{{ $block->id }}][items][{{ $voIdx }}][image_file]" accept="image/*" class="w-full text-xs text-[#4B4845] border border-[#DCD6CC] rounded-[6px] bg-white p-1" onchange="updateOppImagePreview(this, '{{ $voPreviewId }}')">
+                                            </div>
+                                        @empty
+                                            <div class="visit-office-empty col-span-full text-center py-8 text-[#8C877F] bg-white rounded-[8px] border border-dashed border-[#DCD6CC]">
+                                                <p class="text-xs font-medium">No office images yet. Click "+ Add Image" to upload.</p>
+                                            </div>
+                                        @endforelse
+                                    </div>
+                                </div>
+                            @endif
+
+                            @if($isServicesDiffBlock)
+                                <!-- DEDICATED THE DIFFERENCE ITEMS EDITOR (HEADING + CONTENT + ADD/DELETE) -->
+                                <div class="bg-[#FAF8F5] border border-[#E8E4DC] rounded-[10px] p-5 sm:p-6 space-y-4 mb-5">
+                                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#EAE6DF] pb-3">
+                                        <div>
+                                            <h4 class="text-xs font-semibold uppercase tracking-wider text-[#1C1B1A]">Difference Points (Heading &amp; Content)</h4>
+                                            <p class="text-[11px] text-[#8C877F] mt-0.5">Add, edit, or delete numbered difference points displayed below the Services cards.</p>
+                                        </div>
+                                        <div class="flex items-center gap-3">
+                                            <span id="svc-diff-count-{{ $block->id }}" class="text-[10px] uppercase font-semibold text-[#9E7B3B] bg-[#FAF5EC] px-2.5 py-1 rounded border border-[#EADBCA]">
+                                                {{ count($svcDiffList) }} {{ count($svcDiffList) === 1 ? 'Item' : 'Items' }}
+                                            </span>
+                                            <button type="button" onclick="addSvcDiffItem('{{ $block->id }}')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[6px] bg-gradient-to-r from-[#C5A47E] to-[#B89562] text-white text-xs font-semibold uppercase tracking-wider cursor-pointer">
+                                                <span>+ Add Item</span>
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div id="svc-diff-grid-{{ $block->id }}" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                        @forelse($svcDiffList as $dIdx => $dItem)
+                                            <div class="svc-diff-card bg-white border border-[#E8E4DC] rounded-[8px] p-4 space-y-3 shadow-xs" data-index="{{ $dIdx }}">
+                                                <div class="flex items-center justify-between border-b border-[#EAE6DF] pb-2">
+                                                    <span class="svc-diff-badge text-xs font-bold text-[#9E7B3B] uppercase tracking-wider">{{ sprintf('%02d', $dIdx + 1) }}</span>
+                                                    <button type="button" onclick="removeSvcDiffItem(this, '{{ $block->id }}')" class="text-[11px] font-semibold text-rose-600 hover:text-rose-700 hover:bg-rose-50 px-2 py-1 rounded transition cursor-pointer">Delete</button>
+                                                </div>
+                                                <div>
+                                                    <label class="block text-[10px] font-semibold text-[#4B4845] uppercase tracking-wider mb-1">Heading *</label>
+                                                    <input type="text" name="blocks[{{ $block->id }}][items][{{ $dIdx }}][title]" value="{{ $dItem['title'] ?? '' }}" placeholder="e.g. No Sales Pressure" required class="w-full px-3 py-1.5 rounded-[5px] bg-[#FAF8F5] border border-[#DCD6CC] text-xs font-semibold text-[#1C1B1A]">
+                                                </div>
+                                                <div>
+                                                    <label class="block text-[10px] font-semibold text-[#4B4845] uppercase tracking-wider mb-1">Content *</label>
+                                                    <textarea name="blocks[{{ $block->id }}][items][{{ $dIdx }}][description]" rows="3" required class="w-full px-3 py-1.5 rounded-[5px] bg-[#FAF8F5] border border-[#DCD6CC] text-xs text-[#1C1B1A]">{{ $dItem['description'] ?? $dItem['text'] ?? '' }}</textarea>
+                                                </div>
+                                            </div>
+                                        @empty
+                                            <div class="svc-diff-empty col-span-full text-center py-8 text-[#8C877F] bg-white rounded-[8px] border border-dashed border-[#DCD6CC]">
+                                                <p class="text-xs font-medium">No items yet. Click "+ Add Item" to create one.</p>
+                                            </div>
+                                        @endforelse
+                                    </div>
+                                </div>
+                            @endif
+
+                            @if($isServicesStepsBlock)
+                                <!-- DEDICATED SERVICES 8-STEP PROCESS EDITOR -->
+                                <div class="bg-[#FAF8F5] border border-[#E8E4DC] rounded-[10px] p-5 sm:p-6 space-y-4 mb-5">
+                                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#EAE6DF] pb-3">
+                                        <div>
+                                            <h4 class="text-xs font-semibold uppercase tracking-wider text-[#1C1B1A]">Process Steps (Tab Label, Detail Heading, Content &amp; Image)</h4>
+                                            <p class="text-[11px] text-[#8C877F] mt-0.5">Icons are hardcoded in the template; edit each step's text and upload its side-by-side image below.</p>
+                                        </div>
+                                        <span class="text-[10px] uppercase font-semibold text-[#9E7B3B] bg-[#FAF5EC] px-2.5 py-1 rounded border border-[#EADBCA]">
+                                            {{ count($svcStepsList) }} Steps
+                                        </span>
+                                    </div>
+                                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                        @foreach($svcStepsList as $stIdx => $stItem)
+                                            @php
+                                                $stLabel = $stItem['subtitle'] ?? ('Step ' . ($stIdx + 1));
+                                                $stTitle = $stItem['title'] ?? '';
+                                                $stDesc = $stItem['description'] ?? $stItem['text'] ?? '';
+                                                $stImg = trim((string) ($stItem['image'] ?? ''));
+                                                $stPreviewId = 'preview-svc-step-' . $block->id . '-' . $stIdx;
+                                                $stIconUrl = asset('images/services-steps/step-' . (($stIdx % 8) + 1) . '.png');
+                                            @endphp
+                                            <div class="bg-white border border-[#E8E4DC] rounded-[8px] p-4 space-y-3 shadow-xs">
+                                                <div class="flex items-center justify-between border-b border-[#EAE6DF] pb-2">
+                                                    <div class="flex items-center gap-2">
+                                                        <img src="{{ $stIconUrl }}" alt="{{ $stLabel }}" class="w-5 h-5 object-contain">
+                                                        <span class="text-xs font-bold text-[#9E7B3B] uppercase tracking-wider">Step #{{ $stIdx + 1 }} &mdash; {{ $stLabel }}</span>
+                                                    </div>
+                                                </div>
+                                                <div class="space-y-2 bg-[#FAF8F5] p-2.5 rounded-[6px] border border-[#EAE6DF]">
+                                                    <div class="relative w-full h-24 rounded-[6px] overflow-hidden border border-[#DCD6CC] bg-white flex items-center justify-center">
+                                                        @if($stImg !== '')
+                                                            <img id="{{ $stPreviewId }}" src="{{ str_starts_with($stImg, 'http') ? $stImg : asset(ltrim($stImg, '/')) }}" alt="{{ $stTitle }}" class="w-full h-full object-cover">
+                                                        @else
+                                                            <img id="{{ $stPreviewId }}" src="" alt="Preview" class="w-full h-full object-cover hidden">
+                                                            <div class="flex flex-col items-center gap-1 text-[#8C877F]">
+                                                                <img src="{{ $stIconUrl }}" alt="{{ $stLabel }}" class="w-7 h-7 object-contain opacity-80">
+                                                                <span class="text-[10px]">No Image</span>
+                                                            </div>
+                                                        @endif
+                                                        <span class="absolute top-1.5 left-1.5 w-7 h-7 rounded-md bg-white/95 border border-[#E8E4DC] shadow-xs flex items-center justify-center p-1" title="Step {{ $stIdx + 1 }} Icon">
+                                                            <img src="{{ $stIconUrl }}" alt="{{ $stLabel }}" class="w-full h-full object-contain">
+                                                        </span>
+                                                    </div>
+                                                    <input type="hidden" name="blocks[{{ $block->id }}][items][{{ $stIdx }}][image]" value="{{ $stImg }}">
+                                                    <input type="file" name="blocks[{{ $block->id }}][items][{{ $stIdx }}][image_file]" accept="image/*" class="w-full text-xs text-[#4B4845] border border-[#DCD6CC] rounded-[6px] bg-white p-1" onchange="updateOppImagePreview(this, '{{ $stPreviewId }}')">
+                                                </div>
+                                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                                                    <div>
+                                                        <label class="block text-[10px] font-semibold text-[#4B4845] uppercase tracking-wider mb-1">Icon Tab Label *</label>
+                                                        <input type="text" name="blocks[{{ $block->id }}][items][{{ $stIdx }}][subtitle]" value="{{ $stLabel }}" required class="w-full px-2.5 py-1.5 rounded-[5px] bg-[#FAF8F5] border border-[#DCD6CC] text-xs font-semibold text-[#1C1B1A]">
+                                                    </div>
+                                                    <div>
+                                                        <label class="block text-[10px] font-semibold text-[#4B4845] uppercase tracking-wider mb-1">Detail Heading *</label>
+                                                        <input type="text" name="blocks[{{ $block->id }}][items][{{ $stIdx }}][title]" value="{{ $stTitle }}" required class="w-full px-2.5 py-1.5 rounded-[5px] bg-[#FAF8F5] border border-[#DCD6CC] text-xs font-semibold text-[#1C1B1A]">
+                                                    </div>
+                                                </div>
+                                                <div>
+                                                    <label class="block text-[10px] font-semibold text-[#4B4845] uppercase tracking-wider mb-1">Detail Content *</label>
+                                                    <textarea name="blocks[{{ $block->id }}][items][{{ $stIdx }}][description]" rows="2" required class="w-full px-2.5 py-1.5 rounded-[5px] bg-[#FAF8F5] border border-[#DCD6CC] text-xs text-[#1C1B1A]">{{ $stDesc }}</textarea>
+                                                </div>
+                                            </div>
+                                        @endforeach
+                                    </div>
+                                </div>
+                            @endif
+
+                            @if($isLuxuryPropsBlock)
+                                <!-- DEDICATED LUXURY PROPERTIES SECTION (FILTERS + PROPERTY CARDS) -->
+                                <div class="space-y-5 mb-5">
+                                    <!-- Filter Tabs Manager -->
+                                    <div class="bg-[#FAF8F5] border border-[#E8E4DC] rounded-[10px] p-5 space-y-3">
+                                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#EAE6DF] pb-3">
+                                            <div>
+                                                <h4 class="text-xs font-semibold uppercase tracking-wider text-[#1C1B1A]">Filter Tabs (Add, Rename &amp; Delete)</h4>
+                                                <p class="text-[11px] text-[#8C877F] mt-0.5">Manage the category filter tabs shown below the Luxury Properties heading.</p>
+                                            </div>
+                                            <button type="button" onclick="addLuxFilter('{{ $block->id }}')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[6px] bg-gradient-to-r from-[#C5A47E] to-[#B89562] text-white text-xs font-semibold uppercase tracking-wider cursor-pointer">
+                                                <span>+ Add Filter</span>
+                                            </button>
+                                        </div>
+                                        <div id="lux-filters-list-{{ $block->id }}" class="flex flex-wrap gap-2.5">
+                                            @foreach($luxFiltersList as $fIdx => $fName)
+                                                <div class="lux-filter-chip flex items-center gap-1.5 bg-white border border-[#DCD6CC] rounded-[6px] px-2.5 py-1.5 shadow-2xs">
+                                                    <input type="text" name="blocks[{{ $block->id }}][filters][]" value="{{ $fName }}" oninput="syncLuxFilterDropdowns('{{ $block->id }}')" placeholder="Filter name" class="lux-filter-input text-xs font-medium text-[#1C1B1A] w-28 focus:outline-none">
+                                                    <button type="button" onclick="removeLuxFilter(this, '{{ $block->id }}')" class="text-rose-500 hover:text-rose-700 text-xs font-bold px-1 cursor-pointer" title="Delete filter">&times;</button>
+                                                </div>
+                                            @endforeach
+                                        </div>
+                                    </div>
+
+                                    <!-- Property Cards Manager -->
+                                    <div class="bg-[#FAF8F5] border border-[#E8E4DC] rounded-[10px] p-5 sm:p-6 space-y-4">
+                                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#EAE6DF] pb-3">
+                                            <div>
+                                                <h4 class="text-xs font-semibold uppercase tracking-wider text-[#1C1B1A]">Property Cards (Image, Specs, Price &amp; Redirect Link)</h4>
+                                                <p class="text-[11px] text-[#8C877F] mt-0.5">Assign each property card to a filter tab and customize its details.</p>
+                                            </div>
+                                            <div class="flex items-center gap-3">
+                                                <span id="lux-cards-count-{{ $block->id }}" class="text-[10px] uppercase font-semibold text-[#9E7B3B] bg-[#FAF5EC] px-2.5 py-1 rounded border border-[#EADBCA]">
+                                                    {{ count($luxCardsList) }} {{ count($luxCardsList) === 1 ? 'Card' : 'Cards' }}
+                                                </span>
+                                                <button type="button" onclick="addLuxPropertyCard('{{ $block->id }}')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[6px] bg-gradient-to-r from-[#C5A47E] to-[#B89562] text-white text-xs font-semibold uppercase tracking-wider cursor-pointer">
+                                                    <span>+ Add Property</span>
+                                                </button>
+                                            </div>
+                                        </div>
+
+                                        <div id="lux-cards-grid-{{ $block->id }}" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                            @forelse($luxCardsList as $lIdx => $lItem)
+                                                @php
+                                                    $lTitle = $lItem['title'] ?? $lItem['label'] ?? '';
+                                                    $lLoc = $lItem['location'] ?? '';
+                                                    $lFilter = $lItem['badge'] ?? $lItem['category'] ?? ($luxFiltersList[0] ?? 'Apartments');
+                                                    $lType = $lItem['subtitle'] ?? 'Apartment';
+                                                    $lBeds = $lItem['beds'] ?? '2';
+                                                    $lBaths = $lItem['baths'] ?? '2';
+                                                    $lArea = $lItem['area'] ?? '1200 sq.ft';
+                                                    $lPrice = $lItem['price'] ?? 'AED 1,500,000';
+                                                    $lLink = $lItem['link'] ?? '/opportunities';
+                                                    $lImg = $lItem['image'] ?? '/the vally.png';
+                                                    $lCleanImg = ltrim($lImg, '/');
+                                                    $lPreviewId = 'preview-lux-card-' . $block->id . '-' . $lIdx;
+                                                @endphp
+                                                <div class="lux-card-item bg-white border border-[#E8E4DC] rounded-[8px] p-4 space-y-3 shadow-xs hover:border-[#BFA16A] transition relative flex flex-col justify-between" data-index="{{ $lIdx }}">
+                                                    <div class="flex items-center justify-between border-b border-[#EAE6DF] pb-2">
+                                                        <span class="lux-card-badge text-xs font-bold text-[#9E7B3B] uppercase tracking-wider">Property #{{ $lIdx + 1 }}</span>
+                                                        <button type="button" onclick="removeLuxPropertyCard(this, '{{ $block->id }}')" class="text-[11px] font-semibold text-rose-600 hover:text-rose-700 hover:bg-rose-50 px-2 py-1 rounded transition cursor-pointer">Delete</button>
+                                                    </div>
+
+                                                    <div class="space-y-2 bg-[#FAF8F5] p-2.5 rounded-[6px] border border-[#EAE6DF]">
+                                                        <div class="w-full h-28 rounded-[6px] overflow-hidden border border-[#DCD6CC] bg-[#F0EDE8]">
+                                                            <img id="{{ $lPreviewId }}" src="{{ str_starts_with($lImg, 'http') ? $lImg : asset($lCleanImg) }}" alt="{{ $lTitle }}" class="w-full h-full object-cover object-center" onerror="this.src='{{ asset('the vally.png') }}'">
+                                                        </div>
+                                                        <div>
+                                                            <input type="hidden" name="blocks[{{ $block->id }}][items][{{ $lIdx }}][image]" value="{{ $lImg }}">
+                                                            <label class="block text-[10px] font-semibold uppercase tracking-wider text-[#6F6B64] mb-1">Property Image</label>
+                                                            <input type="file" name="blocks[{{ $block->id }}][items][{{ $lIdx }}][image_file]" accept="image/*" class="w-full text-xs text-[#4B4845] file:mr-2 file:py-0.5 file:px-2 file:rounded-[4px] file:border-0 file:text-[10px] file:font-semibold file:bg-[#9E7B3B] file:text-white bg-white p-1 rounded-[6px] border border-[#DCD6CC]" onchange="updateOppImagePreview(this, '{{ $lPreviewId }}')">
+                                                        </div>
+                                                    </div>
+
+                                                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                                                        <div>
+                                                            <label class="block text-[10px] font-semibold text-[#4B4845] uppercase tracking-wider mb-1">Property Title *</label>
+                                                            <input type="text" name="blocks[{{ $block->id }}][items][{{ $lIdx }}][title]" value="{{ $lTitle }}" placeholder="e.g. Artesia D" required class="w-full px-2.5 py-1.5 rounded-[5px] bg-[#FAF8F5] border border-[#DCD6CC] text-xs font-semibold text-[#1C1B1A]">
+                                                        </div>
+                                                        <div>
+                                                            <label class="block text-[10px] font-semibold text-[#4B4845] uppercase tracking-wider mb-1">Location *</label>
+                                                            <input type="text" name="blocks[{{ $block->id }}][items][{{ $lIdx }}][location]" value="{{ $lLoc }}" placeholder="e.g. Business Bay" required class="w-full px-2.5 py-1.5 rounded-[5px] bg-[#FAF8F5] border border-[#DCD6CC] text-xs text-[#1C1B1A]">
+                                                        </div>
+                                                        <div>
+                                                            <label class="block text-[10px] font-semibold text-[#4B4845] uppercase tracking-wider mb-1">Filter Tab *</label>
+                                                            <select name="blocks[{{ $block->id }}][items][{{ $lIdx }}][badge]" class="lux-card-filter-select w-full px-2.5 py-1.5 rounded-[5px] bg-[#FAF8F5] border border-[#DCD6CC] text-xs text-[#1C1B1A]">
+                                                                @foreach($luxFiltersList as $fOpt)
+                                                                    <option value="{{ $fOpt }}" {{ strcasecmp(trim($lFilter), trim($fOpt)) === 0 ? 'selected' : '' }}>{{ $fOpt }}</option>
+                                                                @endforeach
+                                                            </select>
+                                                        </div>
+                                                        <div>
+                                                            <label class="block text-[10px] font-semibold text-[#4B4845] uppercase tracking-wider mb-1">Type Label</label>
+                                                            <input type="text" name="blocks[{{ $block->id }}][items][{{ $lIdx }}][subtitle]" value="{{ $lType }}" placeholder="e.g. Apartment" class="w-full px-2.5 py-1.5 rounded-[5px] bg-[#FAF8F5] border border-[#DCD6CC] text-xs text-[#1C1B1A]">
+                                                        </div>
+                                                    </div>
+
+                                                    <div class="grid grid-cols-3 gap-2">
+                                                        <div>
+                                                            <label class="block text-[10px] font-semibold text-[#4B4845] uppercase tracking-wider mb-1">Beds</label>
+                                                            <input type="text" name="blocks[{{ $block->id }}][items][{{ $lIdx }}][beds]" value="{{ $lBeds }}" placeholder="2" class="w-full px-2 py-1.5 rounded-[5px] bg-[#FAF8F5] border border-[#DCD6CC] text-xs text-[#1C1B1A]">
+                                                        </div>
+                                                        <div>
+                                                            <label class="block text-[10px] font-semibold text-[#4B4845] uppercase tracking-wider mb-1">Baths</label>
+                                                            <input type="text" name="blocks[{{ $block->id }}][items][{{ $lIdx }}][baths]" value="{{ $lBaths }}" placeholder="3" class="w-full px-2 py-1.5 rounded-[5px] bg-[#FAF8F5] border border-[#DCD6CC] text-xs text-[#1C1B1A]">
+                                                        </div>
+                                                        <div>
+                                                            <label class="block text-[10px] font-semibold text-[#4B4845] uppercase tracking-wider mb-1">Area</label>
+                                                            <input type="text" name="blocks[{{ $block->id }}][items][{{ $lIdx }}][area]" value="{{ $lArea }}" placeholder="1368 sq.ft" class="w-full px-2.5 py-1.5 rounded-[5px] bg-[#FAF8F5] border border-[#DCD6CC] text-xs text-[#1C1B1A]">
+                                                        </div>
+                                                    </div>
+
+                                                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                                                        <div>
+                                                            <label class="block text-[10px] font-semibold text-[#4B4845] uppercase tracking-wider mb-1">Price *</label>
+                                                            <input type="text" name="blocks[{{ $block->id }}][items][{{ $lIdx }}][price]" value="{{ $lPrice }}" placeholder="AED 1,510,000" required class="w-full px-2.5 py-1.5 rounded-[5px] bg-[#FAF8F5] border border-[#DCD6CC] text-xs font-semibold text-[#1C1B1A]">
+                                                        </div>
+                                                        <div>
+                                                            <label class="block text-[10px] font-semibold text-[#4B4845] uppercase tracking-wider mb-1">Redirect Link URL *</label>
+                                                            <input type="text" name="blocks[{{ $block->id }}][items][{{ $lIdx }}][link]" value="{{ $lLink }}" placeholder="/opportunities" required class="w-full px-2.5 py-1.5 rounded-[5px] bg-[#FAF8F5] border border-[#DCD6CC] text-xs font-mono text-[#1C1B1A]">
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            @empty
+                                                <div class="lux-cards-empty col-span-full text-center py-8 text-[#8C877F] bg-white rounded-[8px] border border-dashed border-[#DCD6CC]">
+                                                    <p class="text-xs font-medium">No property cards yet. Click "+ Add Property" to create one.</p>
+                                                </div>
+                                            @endforelse
+                                        </div>
+                                    </div>
+                                </div>
+                            @endif
+
+                            @if($isBlogCardsBlock)
+                                <!-- DEDICATED HOME BLOG CARDS SETUP -->
+                                <div class="bg-[#FAF8F5] border border-[#E8E4DC] rounded-[10px] p-5 sm:p-6 space-y-4 mb-5">
+                                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#EAE6DF] pb-3">
+                                        <div>
+                                            <h4 class="text-xs font-semibold uppercase tracking-wider text-[#1C1B1A]">Blog Cards (Heading, Tagline, Image &amp; Redirect Link)</h4>
+                                            <p class="text-[11px] text-[#8C877F] mt-0.5">Card #1 displays as the large featured left card; Cards #2 &amp; #3 stack on the right.</p>
+                                        </div>
+                                        <div class="flex items-center gap-3">
+                                            <span id="home-blog-count-{{ $block->id }}" class="text-[10px] uppercase font-semibold text-[#9E7B3B] bg-[#FAF5EC] px-2.5 py-1 rounded border border-[#EADBCA]">
+                                                {{ count($blogCardsItemsList) }} {{ count($blogCardsItemsList) === 1 ? 'Card' : 'Cards' }}
+                                            </span>
+                                            <button
+                                                type="button"
+                                                onclick="addHomeBlogCard('{{ $block->id }}')"
+                                                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[6px] bg-gradient-to-r from-[#C5A47E] to-[#B89562] hover:from-[#B89562] hover:to-[#A58352] text-white text-xs font-semibold uppercase tracking-wider transition shadow-2xs cursor-pointer"
+                                            >
+                                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+                                                <span>+ Add Blog Card</span>
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    <div id="home-blog-grid-{{ $block->id }}" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                        @forelse($blogCardsItemsList as $bIdx => $bItem)
+                                            @php
+                                                $bTitle = $bItem['title'] ?? $bItem['label'] ?? '';
+                                                $bBadge = $bItem['badge'] ?? $bItem['subtitle'] ?? 'BLOG';
+                                                $bLink = $bItem['link'] ?? '/insights';
+                                                $bImg = $bItem['image'] ?? (['/the vally.png', '/grndpolo.png', '/dubaihill.png'][$bIdx % 3] ?? '/the vally.png');
+                                                $bCleanImg = ltrim($bImg, '/');
+                                                $bPreviewId = 'preview-home-blog-img-' . $block->id . '-' . $bIdx;
+                                            @endphp
+                                            <div class="home-blog-card bg-white border border-[#E8E4DC] rounded-[8px] p-4 space-y-3 shadow-xs hover:border-[#BFA16A] transition relative flex flex-col justify-between" data-index="{{ $bIdx }}">
+                                                <div class="flex items-center justify-between border-b border-[#EAE6DF] pb-2">
+                                                    <div class="flex items-center gap-2">
+                                                        <span class="w-2 h-2 rounded-full bg-[#BFA16A]"></span>
+                                                        <span class="home-blog-badge text-xs font-bold text-[#9E7B3B] uppercase tracking-wider">Card #{{ $bIdx + 1 }}</span>
+                                                    </div>
+                                                    <button
+                                                        type="button"
+                                                        onclick="removeHomeBlogCard(this, '{{ $block->id }}')"
+                                                        class="text-[11px] font-semibold text-rose-600 hover:text-rose-700 hover:bg-rose-50 px-2 py-1 rounded transition flex items-center gap-1 cursor-pointer"
+                                                        title="Delete this blog card"
+                                                    >
+                                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                                                        <span>Delete</span>
+                                                    </button>
+                                                </div>
+
+                                                <div class="space-y-2 bg-[#FAF8F5] p-2.5 rounded-[6px] border border-[#EAE6DF]">
+                                                    <div class="w-full h-28 rounded-[6px] overflow-hidden border border-[#DCD6CC] bg-[#F0EDE8]">
+                                                        <img
+                                                            id="{{ $bPreviewId }}"
+                                                            src="{{ str_starts_with($bImg, 'http') ? $bImg : asset($bCleanImg) }}"
+                                                            alt="{{ $bTitle }}"
+                                                            class="w-full h-full object-cover object-center"
+                                                            onerror="this.src='{{ asset('the vally.png') }}'"
+                                                        >
+                                                    </div>
+                                                    <div>
+                                                        <input type="hidden" name="blocks[{{ $block->id }}][items][{{ $bIdx }}][image]" value="{{ $bImg }}">
+                                                        <label class="block text-[10px] font-semibold uppercase tracking-wider text-[#6F6B64] mb-1">Card Image</label>
+                                                        <input
+                                                            type="file"
+                                                            name="blocks[{{ $block->id }}][items][{{ $bIdx }}][image_file]"
+                                                            accept="image/*"
+                                                            class="w-full text-xs text-[#4B4845] file:mr-2 file:py-0.5 file:px-2 file:rounded-[4px] file:border-0 file:text-[10px] file:font-semibold file:bg-[#9E7B3B] file:text-white hover:file:bg-[#86662E] file:cursor-pointer cursor-pointer border border-[#DCD6CC] rounded-[6px] bg-white p-1"
+                                                            onchange="updateOppImagePreview(this, '{{ $bPreviewId }}')"
+                                                        >
+                                                    </div>
+                                                </div>
+
+                                                <div class="space-y-2.5 flex-1">
+                                                    <div>
+                                                        <label class="block text-[10px] font-semibold text-[#4B4845] uppercase tracking-wider mb-1">Tagline / Category *</label>
+                                                        <input
+                                                            type="text"
+                                                            name="blocks[{{ $block->id }}][items][{{ $bIdx }}][badge]"
+                                                            value="{{ $bBadge }}"
+                                                            placeholder="e.g. LAUNCHES"
+                                                            required
+                                                            class="w-full px-3 py-1.5 rounded-[6px] bg-[#FAF8F5] border border-[#DCD6CC] text-xs font-mono text-[#1C1B1A] focus:outline-none focus:border-[#BFA16A]"
+                                                        >
+                                                    </div>
+                                                    <div>
+                                                        <label class="block text-[10px] font-semibold text-[#4B4845] uppercase tracking-wider mb-1">Card Heading *</label>
+                                                        <input
+                                                            type="text"
+                                                            name="blocks[{{ $block->id }}][items][{{ $bIdx }}][title]"
+                                                            value="{{ $bTitle }}"
+                                                            placeholder="e.g. START OF SALES: HILLSEDGE"
+                                                            required
+                                                            class="w-full px-3 py-1.5 rounded-[6px] bg-[#FAF8F5] border border-[#DCD6CC] text-xs font-semibold text-[#1C1B1A] focus:outline-none focus:border-[#BFA16A]"
+                                                        >
+                                                    </div>
+                                                    <div>
+                                                        <label class="block text-[10px] font-semibold text-[#4B4845] uppercase tracking-wider mb-1">Redirect Link URL *</label>
+                                                        <input
+                                                            type="text"
+                                                            name="blocks[{{ $block->id }}][items][{{ $bIdx }}][link]"
+                                                            value="{{ $bLink }}"
+                                                            placeholder="e.g. /insights/..."
+                                                            required
+                                                            class="w-full px-3 py-1.5 rounded-[6px] bg-[#FAF8F5] border border-[#DCD6CC] text-xs font-mono text-[#1C1B1A] focus:outline-none focus:border-[#BFA16A]"
+                                                        >
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        @empty
+                                            <div class="home-blog-empty col-span-full text-center py-8 text-[#8C877F] bg-white rounded-[8px] border border-dashed border-[#DCD6CC]">
+                                                <p class="text-xs font-medium">No blog cards yet. Click "+ Add Blog Card" to create one.</p>
+                                            </div>
+                                        @endforelse
+                                    </div>
+                                </div>
+                            @endif
+
+                            @if($isBuyRentBlock)
+                                <!-- DEDICATED BUY & RENT INTERACTIVE HOVER SHOWCASE SETUP -->
+                                <div class="bg-[#FAF8F5] border border-[#E8E4DC] rounded-[10px] p-5 sm:p-6 space-y-4 mb-5">
+                                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#EAE6DF] pb-3">
+                                        <div>
+                                            <h4 class="text-xs font-semibold uppercase tracking-wider text-[#1C1B1A]">Interactive Hover Options (BUY / RENT Buttons, Links &amp; Images)</h4>
+                                            <p class="text-[11px] text-[#8C877F] mt-0.5">Each option acts as a clickable button on the left and switches the right-side showcase image on hover.</p>
+                                        </div>
+                                        <div class="flex items-center gap-3">
+                                            <span id="buy-rent-count-{{ $block->id }}" class="text-[10px] uppercase font-semibold text-[#9E7B3B] bg-[#FAF5EC] px-2.5 py-1 rounded border border-[#EADBCA]">
+                                                {{ count($buyRentItemsList) }} {{ count($buyRentItemsList) === 1 ? 'Option' : 'Options' }}
+                                            </span>
+                                            <button
+                                                type="button"
+                                                onclick="addBuyRentOption('{{ $block->id }}')"
+                                                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[6px] bg-gradient-to-r from-[#C5A47E] to-[#B89562] hover:from-[#B89562] hover:to-[#A58352] text-white text-xs font-semibold uppercase tracking-wider transition shadow-2xs cursor-pointer"
+                                            >
+                                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+                                                <span>+ Add Option</span>
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    <div id="buy-rent-grid-{{ $block->id }}" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                        @forelse($buyRentItemsList as $brIdx => $brItem)
+                                            @php
+                                                $brTitle = $brItem['title'] ?? $brItem['label'] ?? ($brIdx === 0 ? 'BUY' : 'RENT');
+                                                $brLink = $brItem['link'] ?? '/opportunities';
+                                                $brImg = $brItem['image'] ?? ($brIdx === 0 ? '/the vally.png' : '/grndpolo.png');
+                                                $brCleanImg = ltrim($brImg, '/');
+                                                $brPreviewId = 'preview-buy-rent-img-' . $block->id . '-' . $brIdx;
+                                            @endphp
+                                            <div class="buy-rent-card bg-white border border-[#E8E4DC] rounded-[8px] p-4 space-y-3 shadow-xs hover:border-[#BFA16A] transition relative flex flex-col justify-between" data-index="{{ $brIdx }}">
+                                                <div class="flex items-center justify-between border-b border-[#EAE6DF] pb-2">
+                                                    <div class="flex items-center gap-2">
+                                                        <span class="w-2 h-2 rounded-full bg-[#BFA16A]"></span>
+                                                        <span class="buy-rent-badge text-xs font-bold text-[#9E7B3B] uppercase tracking-wider">Option #{{ $brIdx + 1 }}</span>
+                                                    </div>
+                                                    <button
+                                                        type="button"
+                                                        onclick="removeBuyRentOption(this, '{{ $block->id }}')"
+                                                        class="text-[11px] font-semibold text-rose-600 hover:text-rose-700 hover:bg-rose-50 px-2 py-1 rounded transition flex items-center gap-1 cursor-pointer"
+                                                        title="Delete this option"
+                                                    >
+                                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                                                        <span>Delete</span>
+                                                    </button>
+                                                </div>
+
+                                                <div class="space-y-2 bg-[#FAF8F5] p-2.5 rounded-[6px] border border-[#EAE6DF]">
+                                                    <div class="w-full h-32 rounded-[6px] overflow-hidden border border-[#DCD6CC] bg-[#F0EDE8]">
+                                                        <img
+                                                            id="{{ $brPreviewId }}"
+                                                            src="{{ str_starts_with($brImg, 'http') ? $brImg : asset($brCleanImg) }}"
+                                                            alt="{{ $brTitle }}"
+                                                            class="w-full h-full object-cover object-center"
+                                                            onerror="this.src='{{ asset('the vally.png') }}'"
+                                                        >
+                                                    </div>
+                                                    <div>
+                                                        <input type="hidden" name="blocks[{{ $block->id }}][items][{{ $brIdx }}][image]" value="{{ $brImg }}">
+                                                        <label class="block text-[10px] font-semibold uppercase tracking-wider text-[#6F6B64] mb-1">Hover Showcase Image</label>
+                                                        <input
+                                                            type="file"
+                                                            name="blocks[{{ $block->id }}][items][{{ $brIdx }}][image_file]"
+                                                            accept="image/*"
+                                                            class="w-full text-xs text-[#4B4845] file:mr-2 file:py-0.5 file:px-2 file:rounded-[4px] file:border-0 file:text-[10px] file:font-semibold file:bg-[#9E7B3B] file:text-white hover:file:bg-[#86662E] file:cursor-pointer cursor-pointer border border-[#DCD6CC] rounded-[6px] bg-white p-1"
+                                                            onchange="updateOppImagePreview(this, '{{ $brPreviewId }}')"
+                                                        >
+                                                    </div>
+                                                </div>
+
+                                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                                    <div>
+                                                        <label class="block text-[11px] font-semibold text-[#4B4845] uppercase tracking-wider mb-1">Heading / Button Text *</label>
+                                                        <input
+                                                            type="text"
+                                                            name="blocks[{{ $block->id }}][items][{{ $brIdx }}][title]"
+                                                            value="{{ $brTitle }}"
+                                                            placeholder="e.g. BUY or RENT"
+                                                            required
+                                                            class="w-full px-3 py-2 rounded-[6px] bg-[#FAF8F5] border border-[#DCD6CC] text-sm font-semibold text-[#1C1B1A] focus:outline-none focus:border-[#BFA16A]"
+                                                        >
+                                                    </div>
+                                                    <div>
+                                                        <label class="block text-[11px] font-semibold text-[#4B4845] uppercase tracking-wider mb-1">Redirect Link URL *</label>
+                                                        <input
+                                                            type="text"
+                                                            name="blocks[{{ $block->id }}][items][{{ $brIdx }}][link]"
+                                                            value="{{ $brLink }}"
+                                                            placeholder="e.g. /opportunities?type=buy"
+                                                            required
+                                                            class="w-full px-3 py-2 rounded-[6px] bg-[#FAF8F5] border border-[#DCD6CC] text-xs font-mono text-[#1C1B1A] focus:outline-none focus:border-[#BFA16A]"
+                                                        >
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        @empty
+                                            <div class="buy-rent-empty col-span-full text-center py-8 text-[#8C877F] bg-white rounded-[8px] border border-dashed border-[#DCD6CC]">
+                                                <p class="text-xs font-medium">No options yet. Click "+ Add Option" to create BUY / RENT buttons.</p>
+                                            </div>
+                                        @endforelse
+                                    </div>
+                                </div>
+                            @endif
+
+                            @if($isInsightsCardsBlock)
+                                <!-- DEDICATED INSIGHTS CARDS GRID SETUP -->
+                                <div class="bg-[#FAF8F5] border border-[#E8E4DC] rounded-[10px] p-5 sm:p-6 space-y-4 mb-5">
+                                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#EAE6DF] pb-3">
+                                        <div>
+                                            <h4 class="text-xs font-semibold uppercase tracking-wider text-[#1C1B1A]">Insights Article Cards (Image, Category, Headline &amp; Link)</h4>
+                                            <p class="text-[11px] text-[#8C877F] mt-0.5">Edit the article cards displayed in the Insights Grid on the Insights page.</p>
+                                        </div>
+                                        <div class="flex items-center gap-3">
+                                            <span id="ins-cards-count-{{ $block->id }}" class="text-[10px] uppercase font-semibold text-[#9E7B3B] bg-[#FAF5EC] px-2.5 py-1 rounded border border-[#EADBCA]">
+                                                {{ count($insightCardsList) }} {{ count($insightCardsList) === 1 ? 'Card' : 'Cards' }}
+                                            </span>
+                                            <button
+                                                type="button"
+                                                onclick="addInsightPageCard('{{ $block->id }}')"
+                                                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[6px] bg-gradient-to-r from-[#C5A47E] to-[#B89562] hover:from-[#B89562] hover:to-[#A58352] text-white text-xs font-semibold uppercase tracking-wider transition shadow-2xs cursor-pointer"
+                                            >
+                                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+                                                <span>+ Add Card</span>
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    <div id="ins-cards-grid-{{ $block->id }}" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                        @forelse($insightCardsList as $iIdx => $iItem)
+                                            @php
+                                                $iCat = $iItem['category'] ?? $iItem['badge'] ?? $iItem['label'] ?? 'MARKET INSIGHT';
+                                                $iLine1 = $iItem['line1'] ?? $iItem['title'] ?? '';
+                                                $iLine2 = $iItem['line2'] ?? $iItem['text'] ?? '';
+                                                $iImg = $iItem['image'] ?? (['/outlook.png', '/invest.png', '/buyer.png', '/spotlight.png'][$iIdx % 4] ?? '/outlook.png');
+                                                $iLink = $iItem['link'] ?? '/insights';
+                                                $iCleanImg = ltrim($iImg, '/');
+                                                $iImgPreviewId = 'preview-ins-card-img-' . $block->id . '-' . $iIdx;
+                                            @endphp
+                                            <div class="ins-card-item bg-white border border-[#E8E4DC] rounded-[8px] p-4 space-y-3 shadow-xs hover:border-[#BFA16A] transition relative flex flex-col justify-between" data-index="{{ $iIdx }}">
+                                                <div class="flex items-center justify-between border-b border-[#EAE6DF] pb-2">
+                                                    <div class="flex items-center gap-2">
+                                                        <span class="w-2 h-2 rounded-full bg-[#BFA16A]"></span>
+                                                        <span class="ins-card-badge text-xs font-bold text-[#9E7B3B] uppercase tracking-wider">Card #{{ $iIdx + 1 }}</span>
+                                                    </div>
+                                                    <button
+                                                        type="button"
+                                                        onclick="removeInsightPageCard(this, '{{ $block->id }}')"
+                                                        class="text-[11px] font-semibold text-rose-600 hover:text-rose-700 hover:bg-rose-50 px-2 py-1 rounded transition flex items-center gap-1 cursor-pointer"
+                                                        title="Delete this card"
+                                                    >
+                                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                                                        <span>Delete</span>
+                                                    </button>
+                                                </div>
+
+                                                <div class="space-y-2 bg-[#FAF8F5] p-2.5 rounded-[6px] border border-[#EAE6DF]">
+                                                    <div class="w-full h-28 rounded-[6px] overflow-hidden border border-[#DCD6CC] bg-[#F0EDE8]">
+                                                        <img
+                                                            id="{{ $iImgPreviewId }}"
+                                                            src="{{ str_starts_with($iImg, 'http') ? $iImg : asset($iCleanImg) }}"
+                                                            alt="{{ $iLine1 }}"
+                                                            class="w-full h-full object-cover object-center"
+                                                            onerror="this.src='{{ asset('outlook.png') }}'"
+                                                        >
+                                                    </div>
+                                                    <div>
+                                                        <input type="hidden" name="blocks[{{ $block->id }}][items][{{ $iIdx }}][image]" value="{{ $iImg }}">
+                                                        <label class="block text-[10px] font-semibold uppercase tracking-wider text-[#6F6B64] mb-1">Card Image</label>
+                                                        <input
+                                                            type="file"
+                                                            name="blocks[{{ $block->id }}][items][{{ $iIdx }}][image_file]"
+                                                            accept="image/*"
+                                                            class="w-full text-xs text-[#4B4845] file:mr-2 file:py-0.5 file:px-2 file:rounded-[4px] file:border-0 file:text-[10px] file:font-semibold file:bg-[#9E7B3B] file:text-white hover:file:bg-[#86662E] file:cursor-pointer cursor-pointer border border-[#DCD6CC] rounded-[6px] bg-white p-1"
+                                                            onchange="updateOppImagePreview(this, '{{ $iImgPreviewId }}')"
+                                                        >
+                                                    </div>
+                                                </div>
+
+                                                <div class="space-y-2.5 flex-1">
+                                                    <div>
+                                                        <label class="block text-[10px] font-semibold text-[#4B4845] uppercase tracking-wider mb-1">Category Badge *</label>
+                                                        <input
+                                                            type="text"
+                                                            name="blocks[{{ $block->id }}][items][{{ $iIdx }}][badge]"
+                                                            value="{{ $iCat }}"
+                                                            placeholder="e.g. MARKET OUTLOOK"
+                                                            required
+                                                            class="w-full px-3 py-1.5 rounded-[6px] bg-[#FAF8F5] border border-[#DCD6CC] text-xs font-mono text-[#1C1B1A] focus:outline-none focus:border-[#BFA16A]"
+                                                        >
+                                                    </div>
+                                                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                                                        <div>
+                                                            <label class="block text-[10px] font-semibold text-[#4B4845] uppercase tracking-wider mb-1">Headline Line 1 *</label>
+                                                            <input
+                                                                type="text"
+                                                                name="blocks[{{ $block->id }}][items][{{ $iIdx }}][line1]"
+                                                                value="{{ $iLine1 }}"
+                                                                placeholder="e.g. DUBAI REAL ESTATE"
+                                                                required
+                                                                class="w-full px-3 py-1.5 rounded-[6px] bg-[#FAF8F5] border border-[#DCD6CC] text-xs font-semibold text-[#1C1B1A] focus:outline-none focus:border-[#BFA16A]"
+                                                            >
+                                                        </div>
+                                                        <div>
+                                                            <label class="block text-[10px] font-semibold text-[#4B4845] uppercase tracking-wider mb-1">Headline Line 2 *</label>
+                                                            <input
+                                                                type="text"
+                                                                name="blocks[{{ $block->id }}][items][{{ $iIdx }}][line2]"
+                                                                value="{{ $iLine2 }}"
+                                                                placeholder="e.g. MARKET OUTLOOK 2024"
+                                                                required
+                                                                class="w-full px-3 py-1.5 rounded-[6px] bg-[#FAF8F5] border border-[#DCD6CC] text-xs font-semibold text-[#1C1B1A] focus:outline-none focus:border-[#BFA16A]"
+                                                            >
+                                                        </div>
+                                                    </div>
+                                                    <div>
+                                                        <label class="block text-[10px] font-semibold text-[#4B4845] uppercase tracking-wider mb-1">Article Link URL</label>
+                                                        <input
+                                                            type="text"
+                                                            name="blocks[{{ $block->id }}][items][{{ $iIdx }}][link]"
+                                                            value="{{ $iLink }}"
+                                                            placeholder="/insights/dubai-real-estate-market-outlook-2024"
+                                                            class="w-full px-3 py-1.5 rounded-[6px] bg-[#FAF8F5] border border-[#DCD6CC] text-xs font-mono text-[#1C1B1A] focus:outline-none focus:border-[#BFA16A]"
+                                                        >
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        @empty
+                                            <div class="ins-cards-empty col-span-full text-center py-8 text-[#8C877F] bg-white rounded-[8px] border border-dashed border-[#DCD6CC]">
+                                                <p class="text-xs font-medium">No insight cards yet. Click "+ Add Card" to create one.</p>
                                             </div>
                                         @endforelse
                                     </div>
@@ -2424,6 +3296,598 @@
         if (!grid || !badge) return;
         const count = grid.querySelectorAll('.who-pillar-card').length;
         badge.textContent = count + (count === 1 ? ' Pillar' : ' Pillars');
+    }
+
+    // Services Difference Section CRUD
+    function addSvcDiffItem(blockId) {
+        const grid = document.getElementById('svc-diff-grid-' + blockId);
+        if (!grid) return;
+        const empty = grid.querySelector('.svc-diff-empty');
+        if (empty) empty.remove();
+        const idx = grid.querySelectorAll('.svc-diff-card').length;
+        const num = String(idx + 1).padStart(2, '0');
+        const card = document.createElement('div');
+        card.className = 'svc-diff-card bg-white border border-[#E8E4DC] rounded-[8px] p-4 space-y-3 shadow-xs';
+        card.setAttribute('data-index', idx);
+        card.innerHTML = `
+            <div class="flex items-center justify-between border-b border-[#EAE6DF] pb-2">
+                <span class="svc-diff-badge text-xs font-bold text-[#9E7B3B] uppercase tracking-wider">${num}</span>
+                <button type="button" onclick="removeSvcDiffItem(this, '${blockId}')" class="text-[11px] font-semibold text-rose-600 hover:text-rose-700 hover:bg-rose-50 px-2 py-1 rounded transition cursor-pointer">Delete</button>
+            </div>
+            <div>
+                <label class="block text-[10px] font-semibold text-[#4B4845] uppercase tracking-wider mb-1">Heading *</label>
+                <input type="text" name="blocks[${blockId}][items][${idx}][title]" value="" placeholder="e.g. No Sales Pressure" required class="w-full px-3 py-1.5 rounded-[5px] bg-[#FAF8F5] border border-[#DCD6CC] text-xs font-semibold text-[#1C1B1A]">
+            </div>
+            <div>
+                <label class="block text-[10px] font-semibold text-[#4B4845] uppercase tracking-wider mb-1">Content *</label>
+                <textarea name="blocks[${blockId}][items][${idx}][description]" rows="3" required class="w-full px-3 py-1.5 rounded-[5px] bg-[#FAF8F5] border border-[#DCD6CC] text-xs text-[#1C1B1A]"></textarea>
+            </div>
+        `;
+        grid.appendChild(card);
+        updateSvcDiffCount(blockId);
+    }
+
+    function removeSvcDiffItem(btn, blockId) {
+        const card = btn.closest('.svc-diff-card');
+        if (card) card.remove();
+        const grid = document.getElementById('svc-diff-grid-' + blockId);
+        if (!grid) return;
+        const cards = grid.querySelectorAll('.svc-diff-card');
+        if (cards.length === 0) {
+            grid.innerHTML = `<div class="svc-diff-empty col-span-full text-center py-8 text-[#8C877F] bg-white rounded-[8px] border border-dashed border-[#DCD6CC]"><p class="text-xs font-medium">No items yet. Click "+ Add Item" to create one.</p></div>`;
+        } else {
+            cards.forEach((c, i) => {
+                c.setAttribute('data-index', i);
+                const badge = c.querySelector('.svc-diff-badge');
+                if (badge) badge.textContent = String(i + 1).padStart(2, '0');
+                c.querySelectorAll('input, textarea').forEach(el => {
+                    if (el.name) el.name = el.name.replace(/\[items\]\[\d+\]/, `[items][${i}]`);
+                });
+            });
+        }
+        updateSvcDiffCount(blockId);
+    }
+
+    function updateSvcDiffCount(blockId) {
+        const grid = document.getElementById('svc-diff-grid-' + blockId);
+        const countEl = document.getElementById('svc-diff-count-' + blockId);
+        if (!grid || !countEl) return;
+        const count = grid.querySelectorAll('.svc-diff-card').length;
+        countEl.textContent = count + (count === 1 ? ' Item' : ' Items');
+    }
+
+    // Visit Our Office Gallery CRUD
+    function addVisitOfficeImage(blockId) {
+        const grid = document.getElementById('visit-office-grid-' + blockId);
+        if (!grid) return;
+        const empty = grid.querySelector('.visit-office-empty');
+        if (empty) empty.remove();
+        const idx = grid.querySelectorAll('.visit-office-card').length;
+        const previewId = 'preview-visit-office-' + blockId + '-' + idx + '-' + Date.now();
+        const card = document.createElement('div');
+        card.className = 'visit-office-card bg-white border border-[#E8E4DC] rounded-[8px] p-3.5 space-y-2.5 shadow-xs';
+        card.setAttribute('data-index', idx);
+        card.innerHTML = `
+            <div class="flex items-center justify-between border-b border-[#EAE6DF] pb-2">
+                <span class="visit-office-badge text-xs font-bold text-[#9E7B3B] uppercase tracking-wider">Image #${idx + 1}</span>
+                <button type="button" onclick="removeVisitOfficeImage(this, '${blockId}')" class="text-[11px] font-semibold text-rose-600 hover:text-rose-700 hover:bg-rose-50 px-2 py-1 rounded transition cursor-pointer">Delete</button>
+            </div>
+            <div class="w-full h-32 rounded-[6px] overflow-hidden border border-[#DCD6CC] bg-[#FAF8F5] flex items-center justify-center">
+                <img id="${previewId}" src="" alt="Preview" class="w-full h-full object-cover hidden">
+                <span class="text-[10px] text-[#8C877F]">No Image</span>
+            </div>
+            <input type="hidden" name="blocks[${blockId}][items][${idx}][image]" value="">
+            <input type="file" name="blocks[${blockId}][items][${idx}][image_file]" accept="image/*" class="w-full text-xs text-[#4B4845] border border-[#DCD6CC] rounded-[6px] bg-white p-1" onchange="updateOppImagePreview(this, '${previewId}')">
+        `;
+        grid.appendChild(card);
+        updateVisitOfficeCount(blockId);
+    }
+
+    function removeVisitOfficeImage(btn, blockId) {
+        const card = btn.closest('.visit-office-card');
+        if (card) card.remove();
+        const grid = document.getElementById('visit-office-grid-' + blockId);
+        if (!grid) return;
+        const cards = grid.querySelectorAll('.visit-office-card');
+        if (cards.length === 0) {
+            grid.innerHTML = `<div class="visit-office-empty col-span-full text-center py-8 text-[#8C877F] bg-white rounded-[8px] border border-dashed border-[#DCD6CC]"><p class="text-xs font-medium">No office images yet. Click "+ Add Image" to upload.</p></div>`;
+        } else {
+            cards.forEach((c, i) => {
+                c.setAttribute('data-index', i);
+                const badge = c.querySelector('.visit-office-badge');
+                if (badge) badge.textContent = 'Image #' + (i + 1);
+                c.querySelectorAll('input').forEach(el => {
+                    if (el.name) el.name = el.name.replace(/\[items\]\[\d+\]/, `[items][${i}]`);
+                });
+            });
+        }
+        updateVisitOfficeCount(blockId);
+    }
+
+    function updateVisitOfficeCount(blockId) {
+        const grid = document.getElementById('visit-office-grid-' + blockId);
+        const countEl = document.getElementById('visit-office-count-' + blockId);
+        if (!grid || !countEl) return;
+        const count = grid.querySelectorAll('.visit-office-card').length;
+        countEl.textContent = count + (count === 1 ? ' Image' : ' Images');
+    }
+
+    // Luxury Properties Filter Tabs & Property Cards CRUD
+    function addLuxFilter(blockId) {
+        const list = document.getElementById('lux-filters-list-' + blockId);
+        if (!list) return;
+        const chip = document.createElement('div');
+        chip.className = 'lux-filter-chip flex items-center gap-1.5 bg-white border border-[#DCD6CC] rounded-[6px] px-2.5 py-1.5 shadow-2xs';
+        chip.innerHTML = `
+            <input type="text" name="blocks[${blockId}][filters][]" value="" oninput="syncLuxFilterDropdowns('${blockId}')" placeholder="New Filter" class="lux-filter-input text-xs font-medium text-[#1C1B1A] w-28 focus:outline-none">
+            <button type="button" onclick="removeLuxFilter(this, '${blockId}')" class="text-rose-500 hover:text-rose-700 text-xs font-bold px-1 cursor-pointer" title="Delete filter">&times;</button>
+        `;
+        list.appendChild(chip);
+        chip.querySelector('input').focus();
+    }
+
+    function removeLuxFilter(btn, blockId) {
+        const chip = btn.closest('.lux-filter-chip');
+        if (chip) chip.remove();
+        syncLuxFilterDropdowns(blockId);
+    }
+
+    function syncLuxFilterDropdowns(blockId) {
+        const list = document.getElementById('lux-filters-list-' + blockId);
+        const grid = document.getElementById('lux-cards-grid-' + blockId);
+        if (!list || !grid) return;
+        const filters = Array.from(list.querySelectorAll('.lux-filter-input')).map(i => i.value.trim()).filter(Boolean);
+        grid.querySelectorAll('.lux-card-filter-select').forEach(sel => {
+            const current = sel.value;
+            sel.innerHTML = '';
+            filters.forEach(f => {
+                const opt = document.createElement('option');
+                opt.value = f;
+                opt.textContent = f;
+                if (f.toLowerCase() === current.toLowerCase()) opt.selected = true;
+                sel.appendChild(opt);
+            });
+        });
+    }
+
+    function addLuxPropertyCard(blockId) {
+        const grid = document.getElementById('lux-cards-grid-' + blockId);
+        const list = document.getElementById('lux-filters-list-' + blockId);
+        if (!grid) return;
+        const empty = grid.querySelector('.lux-cards-empty');
+        if (empty) empty.remove();
+
+        const idx = grid.querySelectorAll('.lux-card-item').length;
+        const fallbackImgs = ['/the vally.png', '/grndpolo.png', '/dubaihill.png'];
+        const img = fallbackImgs[idx % fallbackImgs.length];
+        const previewId = 'preview-lux-card-' + blockId + '-' + idx;
+        const filters = list ? Array.from(list.querySelectorAll('.lux-filter-input')).map(i => i.value.trim()).filter(Boolean) : ['Apartments'];
+        const optsHtml = (filters.length ? filters : ['Apartments']).map(f => `<option value="${f}">${f}</option>`).join('');
+
+        const card = document.createElement('div');
+        card.className = 'lux-card-item bg-white border border-[#E8E4DC] rounded-[8px] p-4 space-y-3 shadow-xs hover:border-[#BFA16A] transition relative flex flex-col justify-between';
+        card.setAttribute('data-index', idx);
+        card.innerHTML = `
+            <div class="flex items-center justify-between border-b border-[#EAE6DF] pb-2">
+                <span class="lux-card-badge text-xs font-bold text-[#9E7B3B] uppercase tracking-wider">Property #${idx + 1}</span>
+                <button type="button" onclick="removeLuxPropertyCard(this, '${blockId}')" class="text-[11px] font-semibold text-rose-600 hover:text-rose-700 hover:bg-rose-50 px-2 py-1 rounded transition cursor-pointer">Delete</button>
+            </div>
+            <div class="space-y-2 bg-[#FAF8F5] p-2.5 rounded-[6px] border border-[#EAE6DF]">
+                <div class="w-full h-28 rounded-[6px] overflow-hidden border border-[#DCD6CC] bg-[#F0EDE8]">
+                    <img id="${previewId}" src="${img}" alt="Property" class="w-full h-full object-cover object-center">
+                </div>
+                <div>
+                    <input type="hidden" name="blocks[${blockId}][items][${idx}][image]" value="${img}">
+                    <label class="block text-[10px] font-semibold uppercase tracking-wider text-[#6F6B64] mb-1">Property Image</label>
+                    <input type="file" name="blocks[${blockId}][items][${idx}][image_file]" accept="image/*" class="w-full text-xs text-[#4B4845] file:mr-2 file:py-0.5 file:px-2 file:rounded-[4px] file:border-0 file:text-[10px] file:font-semibold file:bg-[#9E7B3B] file:text-white bg-white p-1 rounded-[6px] border border-[#DCD6CC]" onchange="updateOppImagePreview(this, '${previewId}')">
+                </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div><label class="block text-[10px] font-semibold text-[#4B4845] uppercase tracking-wider mb-1">Property Title *</label><input type="text" name="blocks[${blockId}][items][${idx}][title]" value="" placeholder="e.g. Artesia D" required class="w-full px-2.5 py-1.5 rounded-[5px] bg-[#FAF8F5] border border-[#DCD6CC] text-xs font-semibold text-[#1C1B1A]"></div>
+                <div><label class="block text-[10px] font-semibold text-[#4B4845] uppercase tracking-wider mb-1">Location *</label><input type="text" name="blocks[${blockId}][items][${idx}][location]" value="" placeholder="e.g. Business Bay" required class="w-full px-2.5 py-1.5 rounded-[5px] bg-[#FAF8F5] border border-[#DCD6CC] text-xs text-[#1C1B1A]"></div>
+                <div><label class="block text-[10px] font-semibold text-[#4B4845] uppercase tracking-wider mb-1">Filter Tab *</label><select name="blocks[${blockId}][items][${idx}][badge]" class="lux-card-filter-select w-full px-2.5 py-1.5 rounded-[5px] bg-[#FAF8F5] border border-[#DCD6CC] text-xs text-[#1C1B1A]">${optsHtml}</select></div>
+                <div><label class="block text-[10px] font-semibold text-[#4B4845] uppercase tracking-wider mb-1">Type Label</label><input type="text" name="blocks[${blockId}][items][${idx}][subtitle]" value="Apartment" class="w-full px-2.5 py-1.5 rounded-[5px] bg-[#FAF8F5] border border-[#DCD6CC] text-xs text-[#1C1B1A]"></div>
+            </div>
+            <div class="grid grid-cols-3 gap-2">
+                <div><label class="block text-[10px] font-semibold text-[#4B4845] uppercase tracking-wider mb-1">Beds</label><input type="text" name="blocks[${blockId}][items][${idx}][beds]" value="2" class="w-full px-2 py-1.5 rounded-[5px] bg-[#FAF8F5] border border-[#DCD6CC] text-xs text-[#1C1B1A]"></div>
+                <div><label class="block text-[10px] font-semibold text-[#4B4845] uppercase tracking-wider mb-1">Baths</label><input type="text" name="blocks[${blockId}][items][${idx}][baths]" value="2" class="w-full px-2 py-1.5 rounded-[5px] bg-[#FAF8F5] border border-[#DCD6CC] text-xs text-[#1C1B1A]"></div>
+                <div><label class="block text-[10px] font-semibold text-[#4B4845] uppercase tracking-wider mb-1">Area</label><input type="text" name="blocks[${blockId}][items][${idx}][area]" value="1200 sq.ft" class="w-full px-2.5 py-1.5 rounded-[5px] bg-[#FAF8F5] border border-[#DCD6CC] text-xs text-[#1C1B1A]"></div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div><label class="block text-[10px] font-semibold text-[#4B4845] uppercase tracking-wider mb-1">Price *</label><input type="text" name="blocks[${blockId}][items][${idx}][price]" value="AED 1,500,000" required class="w-full px-2.5 py-1.5 rounded-[5px] bg-[#FAF8F5] border border-[#DCD6CC] text-xs font-semibold text-[#1C1B1A]"></div>
+                <div><label class="block text-[10px] font-semibold text-[#4B4845] uppercase tracking-wider mb-1">Redirect Link URL *</label><input type="text" name="blocks[${blockId}][items][${idx}][link]" value="/opportunities" required class="w-full px-2.5 py-1.5 rounded-[5px] bg-[#FAF8F5] border border-[#DCD6CC] text-xs font-mono text-[#1C1B1A]"></div>
+            </div>
+        `;
+        grid.appendChild(card);
+        updateLuxCardCount(blockId);
+    }
+
+    function removeLuxPropertyCard(btn, blockId) {
+        const card = btn.closest('.lux-card-item');
+        if (card) card.remove();
+        const grid = document.getElementById('lux-cards-grid-' + blockId);
+        if (!grid) return;
+        const cards = grid.querySelectorAll('.lux-card-item');
+        if (cards.length === 0) {
+            grid.innerHTML = `<div class="lux-cards-empty col-span-full text-center py-8 text-[#8C877F] bg-white rounded-[8px] border border-dashed border-[#DCD6CC]"><p class="text-xs font-medium">No property cards yet. Click "+ Add Property" to create one.</p></div>`;
+        } else {
+            cards.forEach((c, i) => {
+                c.setAttribute('data-index', i);
+                const badge = c.querySelector('.lux-card-badge');
+                if (badge) badge.textContent = 'Property #' + (i + 1);
+                c.querySelectorAll('input, select').forEach(el => {
+                    if (el.name) el.name = el.name.replace(/\[items\]\[\d+\]/, `[items][${i}]`);
+                });
+            });
+        }
+        updateLuxCardCount(blockId);
+    }
+
+    function updateLuxCardCount(blockId) {
+        const grid = document.getElementById('lux-cards-grid-' + blockId);
+        const countEl = document.getElementById('lux-cards-count-' + blockId);
+        if (!grid || !countEl) return;
+        const count = grid.querySelectorAll('.lux-card-item').length;
+        countEl.textContent = count + (count === 1 ? ' Card' : ' Cards');
+    }
+
+    // Home Page Blog Cards CRUD
+    function addHomeBlogCard(blockId) {
+        const grid = document.getElementById('home-blog-grid-' + blockId);
+        if (!grid) return;
+        const emptyState = grid.querySelector('.home-blog-empty');
+        if (emptyState) emptyState.remove();
+
+        const existingCards = grid.querySelectorAll('.home-blog-card');
+        const newIndex = existingCards.length;
+        const itemNumber = newIndex + 1;
+        const fallbackImgs = ['/the vally.png', '/grndpolo.png', '/dubaihill.png'];
+        const img = fallbackImgs[newIndex % fallbackImgs.length];
+        const previewId = 'preview-home-blog-img-' + blockId + '-' + newIndex;
+
+        const card = document.createElement('div');
+        card.className = 'home-blog-card bg-white border border-[#E8E4DC] rounded-[8px] p-4 space-y-3 shadow-xs hover:border-[#BFA16A] transition relative flex flex-col justify-between';
+        card.setAttribute('data-index', newIndex);
+        card.innerHTML = `
+            <div class="flex items-center justify-between border-b border-[#EAE6DF] pb-2">
+                <div class="flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-[#BFA16A]"></span>
+                    <span class="home-blog-badge text-xs font-bold text-[#9E7B3B] uppercase tracking-wider">Card #${itemNumber}</span>
+                </div>
+                <button type="button" onclick="removeHomeBlogCard(this, '${blockId}')" class="text-[11px] font-semibold text-rose-600 hover:text-rose-700 hover:bg-rose-50 px-2 py-1 rounded transition flex items-center gap-1 cursor-pointer" title="Delete this blog card">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                    <span>Delete</span>
+                </button>
+            </div>
+            <div class="space-y-2 bg-[#FAF8F5] p-2.5 rounded-[6px] border border-[#EAE6DF]">
+                <div class="w-full h-28 rounded-[6px] overflow-hidden border border-[#DCD6CC] bg-[#F0EDE8]">
+                    <img id="${previewId}" src="${img}" alt="Blog Card Image" class="w-full h-full object-cover object-center">
+                </div>
+                <div>
+                    <input type="hidden" name="blocks[${blockId}][items][${newIndex}][image]" value="${img}">
+                    <label class="block text-[10px] font-semibold uppercase tracking-wider text-[#6F6B64] mb-1">Card Image</label>
+                    <input type="file" name="blocks[${blockId}][items][${newIndex}][image_file]" accept="image/*" class="w-full text-xs text-[#4B4845] file:mr-2 file:py-0.5 file:px-2 file:rounded-[4px] file:border-0 file:text-[10px] file:font-semibold file:bg-[#9E7B3B] file:text-white hover:file:bg-[#86662E] file:cursor-pointer cursor-pointer border border-[#DCD6CC] rounded-[6px] bg-white p-1" onchange="updateOppImagePreview(this, '${previewId}')">
+                </div>
+            </div>
+            <div class="space-y-2.5 flex-1">
+                <div>
+                    <label class="block text-[10px] font-semibold text-[#4B4845] uppercase tracking-wider mb-1">Tagline / Category *</label>
+                    <input type="text" name="blocks[${blockId}][items][${newIndex}][badge]" value="MARKET INSIGHT" placeholder="e.g. LAUNCHES" required class="w-full px-3 py-1.5 rounded-[6px] bg-[#FAF8F5] border border-[#DCD6CC] text-xs font-mono text-[#1C1B1A] focus:outline-none focus:border-[#BFA16A]">
+                </div>
+                <div>
+                    <label class="block text-[10px] font-semibold text-[#4B4845] uppercase tracking-wider mb-1">Card Heading *</label>
+                    <input type="text" name="blocks[${blockId}][items][${newIndex}][title]" value="" placeholder="e.g. START OF SALES: HILLSEDGE" required class="w-full px-3 py-1.5 rounded-[6px] bg-[#FAF8F5] border border-[#DCD6CC] text-xs font-semibold text-[#1C1B1A] focus:outline-none focus:border-[#BFA16A]">
+                </div>
+                <div>
+                    <label class="block text-[10px] font-semibold text-[#4B4845] uppercase tracking-wider mb-1">Redirect Link URL *</label>
+                    <input type="text" name="blocks[${blockId}][items][${newIndex}][link]" value="/insights" placeholder="e.g. /insights/..." required class="w-full px-3 py-1.5 rounded-[6px] bg-[#FAF8F5] border border-[#DCD6CC] text-xs font-mono text-[#1C1B1A] focus:outline-none focus:border-[#BFA16A]">
+                </div>
+            </div>
+        `;
+        grid.appendChild(card);
+        updateHomeBlogCount(blockId);
+    }
+
+    function removeHomeBlogCard(btn, blockId) {
+        const card = btn.closest('.home-blog-card');
+        if (!card) return;
+        card.remove();
+        const grid = document.getElementById('home-blog-grid-' + blockId);
+        if (!grid) return;
+        const cards = grid.querySelectorAll('.home-blog-card');
+        if (cards.length === 0) {
+            grid.innerHTML = `<div class="home-blog-empty col-span-full text-center py-8 text-[#8C877F] bg-white rounded-[8px] border border-dashed border-[#DCD6CC]"><p class="text-xs font-medium">No blog cards yet. Click "+ Add Blog Card" to create one.</p></div>`;
+        } else {
+            cards.forEach((c, idx) => {
+                c.setAttribute('data-index', idx);
+                const badge = c.querySelector('.home-blog-badge');
+                if (badge) badge.textContent = 'Card #' + (idx + 1);
+                c.querySelectorAll('input').forEach(el => {
+                    if (el.name) el.name = el.name.replace(/\[items\]\[\d+\]/, `[items][${idx}]`);
+                });
+            });
+        }
+        updateHomeBlogCount(blockId);
+    }
+
+    function updateHomeBlogCount(blockId) {
+        const grid = document.getElementById('home-blog-grid-' + blockId);
+        const countEl = document.getElementById('home-blog-count-' + blockId);
+        if (!grid || !countEl) return;
+        const count = grid.querySelectorAll('.home-blog-card').length;
+        countEl.textContent = count + (count === 1 ? ' Card' : ' Cards');
+    }
+
+    // Home Page Buy & Rent Interactive Showcase CRUD
+    function addBuyRentOption(blockId) {
+        const grid = document.getElementById('buy-rent-grid-' + blockId);
+        if (!grid) return;
+        const emptyState = grid.querySelector('.buy-rent-empty');
+        if (emptyState) emptyState.remove();
+
+        const existingCards = grid.querySelectorAll('.buy-rent-card');
+        const newIndex = existingCards.length;
+        const itemNumber = newIndex + 1;
+        const fallbackImgs = ['/the vally.png', '/grndpolo.png', '/dubaihill.png'];
+        const img = fallbackImgs[newIndex % fallbackImgs.length];
+        const previewId = 'preview-buy-rent-img-' + blockId + '-' + newIndex;
+
+        const card = document.createElement('div');
+        card.className = 'buy-rent-card bg-white border border-[#E8E4DC] rounded-[8px] p-4 space-y-3 shadow-xs hover:border-[#BFA16A] transition relative flex flex-col justify-between';
+        card.setAttribute('data-index', newIndex);
+        card.innerHTML = `
+            <div class="flex items-center justify-between border-b border-[#EAE6DF] pb-2">
+                <div class="flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-[#BFA16A]"></span>
+                    <span class="buy-rent-badge text-xs font-bold text-[#9E7B3B] uppercase tracking-wider">Option #${itemNumber}</span>
+                </div>
+                <button type="button" onclick="removeBuyRentOption(this, '${blockId}')" class="text-[11px] font-semibold text-rose-600 hover:text-rose-700 hover:bg-rose-50 px-2 py-1 rounded transition flex items-center gap-1 cursor-pointer" title="Delete this option">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                    <span>Delete</span>
+                </button>
+            </div>
+            <div class="space-y-2 bg-[#FAF8F5] p-2.5 rounded-[6px] border border-[#EAE6DF]">
+                <div class="w-full h-32 rounded-[6px] overflow-hidden border border-[#DCD6CC] bg-[#F0EDE8]">
+                    <img id="${previewId}" src="${img}" alt="Option Image" class="w-full h-full object-cover object-center">
+                </div>
+                <div>
+                    <input type="hidden" name="blocks[${blockId}][items][${newIndex}][image]" value="${img}">
+                    <label class="block text-[10px] font-semibold uppercase tracking-wider text-[#6F6B64] mb-1">Hover Showcase Image</label>
+                    <input type="file" name="blocks[${blockId}][items][${newIndex}][image_file]" accept="image/*" class="w-full text-xs text-[#4B4845] file:mr-2 file:py-0.5 file:px-2 file:rounded-[4px] file:border-0 file:text-[10px] file:font-semibold file:bg-[#9E7B3B] file:text-white hover:file:bg-[#86662E] file:cursor-pointer cursor-pointer border border-[#DCD6CC] rounded-[6px] bg-white p-1" onchange="updateOppImagePreview(this, '${previewId}')">
+                </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                    <label class="block text-[11px] font-semibold text-[#4B4845] uppercase tracking-wider mb-1">Heading / Button Text *</label>
+                    <input type="text" name="blocks[${blockId}][items][${newIndex}][title]" value="" placeholder="e.g. BUY or RENT" required class="w-full px-3 py-2 rounded-[6px] bg-[#FAF8F5] border border-[#DCD6CC] text-sm font-semibold text-[#1C1B1A] focus:outline-none focus:border-[#BFA16A]">
+                </div>
+                <div>
+                    <label class="block text-[11px] font-semibold text-[#4B4845] uppercase tracking-wider mb-1">Redirect Link URL *</label>
+                    <input type="text" name="blocks[${blockId}][items][${newIndex}][link]" value="/opportunities" placeholder="e.g. /opportunities?type=buy" required class="w-full px-3 py-2 rounded-[6px] bg-[#FAF8F5] border border-[#DCD6CC] text-xs font-mono text-[#1C1B1A] focus:outline-none focus:border-[#BFA16A]">
+                </div>
+            </div>
+        `;
+        grid.appendChild(card);
+        updateBuyRentCount(blockId);
+    }
+
+    function removeBuyRentOption(btn, blockId) {
+        const card = btn.closest('.buy-rent-card');
+        if (!card) return;
+        card.remove();
+        const grid = document.getElementById('buy-rent-grid-' + blockId);
+        if (!grid) return;
+        const cards = grid.querySelectorAll('.buy-rent-card');
+        if (cards.length === 0) {
+            grid.innerHTML = `<div class="buy-rent-empty col-span-full text-center py-8 text-[#8C877F] bg-white rounded-[8px] border border-dashed border-[#DCD6CC]"><p class="text-xs font-medium">No options yet. Click "+ Add Option" to create BUY / RENT buttons.</p></div>`;
+        } else {
+            cards.forEach((c, idx) => {
+                c.setAttribute('data-index', idx);
+                const badge = c.querySelector('.buy-rent-badge');
+                if (badge) badge.textContent = 'Option #' + (idx + 1);
+                c.querySelectorAll('input').forEach(el => {
+                    if (el.name) el.name = el.name.replace(/\[items\]\[\d+\]/, `[items][${idx}]`);
+                });
+            });
+        }
+        updateBuyRentCount(blockId);
+    }
+
+    function updateBuyRentCount(blockId) {
+        const grid = document.getElementById('buy-rent-grid-' + blockId);
+        const countEl = document.getElementById('buy-rent-count-' + blockId);
+        if (!grid || !countEl) return;
+        const count = grid.querySelectorAll('.buy-rent-card').length;
+        countEl.textContent = count + (count === 1 ? ' Option' : ' Options');
+    }
+
+    // Insights Page Cards Grid CRUD (Section 2)
+    function addInsightPageCard(blockId) {
+        const grid = document.getElementById('ins-cards-grid-' + blockId);
+        if (!grid) return;
+        const emptyState = grid.querySelector('.ins-cards-empty');
+        if (emptyState) emptyState.remove();
+
+        const existingCards = grid.querySelectorAll('.ins-card-item');
+        const newIndex = existingCards.length;
+        const itemNumber = newIndex + 1;
+        const fallbackImgs = ['/outlook.png', '/invest.png', '/buyer.png', '/spotlight.png'];
+        const img = fallbackImgs[newIndex % fallbackImgs.length];
+        const imgPreviewId = 'preview-ins-card-img-' + blockId + '-' + newIndex;
+
+        const card = document.createElement('div');
+        card.className = 'ins-card-item bg-white border border-[#E8E4DC] rounded-[8px] p-4 space-y-3 shadow-xs hover:border-[#BFA16A] transition relative flex flex-col justify-between';
+        card.setAttribute('data-index', newIndex);
+        card.innerHTML = `
+            <div class="flex items-center justify-between border-b border-[#EAE6DF] pb-2">
+                <div class="flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-[#BFA16A]"></span>
+                    <span class="ins-card-badge text-xs font-bold text-[#9E7B3B] uppercase tracking-wider">Card #${itemNumber}</span>
+                </div>
+                <button type="button" onclick="removeInsightPageCard(this, '${blockId}')" class="text-[11px] font-semibold text-rose-600 hover:text-rose-700 hover:bg-rose-50 px-2 py-1 rounded transition flex items-center gap-1 cursor-pointer" title="Delete this card">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                    <span>Delete</span>
+                </button>
+            </div>
+            <div class="space-y-2 bg-[#FAF8F5] p-2.5 rounded-[6px] border border-[#EAE6DF]">
+                <div class="w-full h-28 rounded-[6px] overflow-hidden border border-[#DCD6CC] bg-[#F0EDE8]">
+                    <img id="${imgPreviewId}" src="${img}" alt="Card Image" class="w-full h-full object-cover object-center">
+                </div>
+                <div>
+                    <input type="hidden" name="blocks[${blockId}][items][${newIndex}][image]" value="${img}">
+                    <label class="block text-[10px] font-semibold uppercase tracking-wider text-[#6F6B64] mb-1">Card Image</label>
+                    <input type="file" name="blocks[${blockId}][items][${newIndex}][image_file]" accept="image/*" class="w-full text-xs text-[#4B4845] file:mr-2 file:py-0.5 file:px-2 file:rounded-[4px] file:border-0 file:text-[10px] file:font-semibold file:bg-[#9E7B3B] file:text-white hover:file:bg-[#86662E] file:cursor-pointer cursor-pointer border border-[#DCD6CC] rounded-[6px] bg-white p-1" onchange="updateOppImagePreview(this, '${imgPreviewId}')">
+                </div>
+            </div>
+            <div class="space-y-2.5 flex-1">
+                <div>
+                    <label class="block text-[10px] font-semibold text-[#4B4845] uppercase tracking-wider mb-1">Category Badge *</label>
+                    <input type="text" name="blocks[${blockId}][items][${newIndex}][badge]" value="MARKET INSIGHT" placeholder="e.g. MARKET OUTLOOK" required class="w-full px-3 py-1.5 rounded-[6px] bg-[#FAF8F5] border border-[#DCD6CC] text-xs font-mono text-[#1C1B1A] focus:outline-none focus:border-[#BFA16A]">
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <div>
+                        <label class="block text-[10px] font-semibold text-[#4B4845] uppercase tracking-wider mb-1">Headline Line 1 *</label>
+                        <input type="text" name="blocks[${blockId}][items][${newIndex}][line1]" value="" placeholder="e.g. DUBAI REAL ESTATE" required class="w-full px-3 py-1.5 rounded-[6px] bg-[#FAF8F5] border border-[#DCD6CC] text-xs font-semibold text-[#1C1B1A] focus:outline-none focus:border-[#BFA16A]">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-semibold text-[#4B4845] uppercase tracking-wider mb-1">Headline Line 2 *</label>
+                        <input type="text" name="blocks[${blockId}][items][${newIndex}][line2]" value="" placeholder="e.g. MARKET OUTLOOK 2024" required class="w-full px-3 py-1.5 rounded-[6px] bg-[#FAF8F5] border border-[#DCD6CC] text-xs font-semibold text-[#1C1B1A] focus:outline-none focus:border-[#BFA16A]">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-[10px] font-semibold text-[#4B4845] uppercase tracking-wider mb-1">Article Link URL</label>
+                    <input type="text" name="blocks[${blockId}][items][${newIndex}][link]" value="/insights" placeholder="/insights/..." class="w-full px-3 py-1.5 rounded-[6px] bg-[#FAF8F5] border border-[#DCD6CC] text-xs font-mono text-[#1C1B1A] focus:outline-none focus:border-[#BFA16A]">
+                </div>
+            </div>
+        `;
+        grid.appendChild(card);
+        updateInsightPageCardCount(blockId);
+    }
+
+    function removeInsightPageCard(btn, blockId) {
+        const card = btn.closest('.ins-card-item');
+        if (!card) return;
+        card.remove();
+        const grid = document.getElementById('ins-cards-grid-' + blockId);
+        if (!grid) return;
+        const cards = grid.querySelectorAll('.ins-card-item');
+        if (cards.length === 0) {
+            grid.innerHTML = `<div class="ins-cards-empty col-span-full text-center py-8 text-[#8C877F] bg-white rounded-[8px] border border-dashed border-[#DCD6CC]"><p class="text-xs font-medium">No insight cards yet. Click "+ Add Card" to create one.</p></div>`;
+        } else {
+            cards.forEach((c, idx) => {
+                c.setAttribute('data-index', idx);
+                const badge = c.querySelector('.ins-card-badge');
+                if (badge) badge.textContent = 'Card #' + (idx + 1);
+                c.querySelectorAll('input').forEach(el => {
+                    if (el.name) el.name = el.name.replace(/\[items\]\[\d+\]/, `[items][${idx}]`);
+                });
+            });
+        }
+        updateInsightPageCardCount(blockId);
+    }
+
+    function updateInsightPageCardCount(blockId) {
+        const grid = document.getElementById('ins-cards-grid-' + blockId);
+        const countEl = document.getElementById('ins-cards-count-' + blockId);
+        if (!grid || !countEl) return;
+        const count = grid.querySelectorAll('.ins-card-item').length;
+        countEl.textContent = count + (count === 1 ? ' Card' : ' Cards');
+    }
+
+    // Opportunities Dynamic Category Cards CRUD (Section 2)
+    function addOppCategoryCard(blockId) {
+        const grid = document.getElementById('opp-cat-grid-' + blockId);
+        if (!grid) return;
+        const emptyState = grid.querySelector('.opp-cat-empty');
+        if (emptyState) emptyState.remove();
+
+        const existingCards = grid.querySelectorAll('.opp-cat-card');
+        const newIndex = existingCards.length;
+        const itemNumber = newIndex + 1;
+        const fallbackImgs = ['/fam_livin.png', '/investment.png', '/luxury.png'];
+        const fallbackIcons = ['/Layer_1.png', '/Layer_1 (1).png', '/Layer_1 (2).png'];
+        const img = fallbackImgs[newIndex % fallbackImgs.length];
+        const icon = fallbackIcons[newIndex % fallbackIcons.length];
+        const imgPreviewId = 'preview-opp-cat-img-' + blockId + '-' + newIndex;
+        const iconPreviewId = 'preview-opp-cat-icon-' + blockId + '-' + newIndex;
+
+        const card = document.createElement('div');
+        card.className = 'opp-cat-card bg-white border border-[#E8E4DC] rounded-[8px] p-4 space-y-3.5 shadow-xs hover:border-[#BFA16A] transition relative flex flex-col justify-between';
+        card.setAttribute('data-index', newIndex);
+        card.innerHTML = `
+            <div class="flex items-center justify-between border-b border-[#EAE6DF] pb-2">
+                <div class="flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-[#BFA16A]"></span>
+                    <span class="opp-cat-badge text-xs font-bold text-[#9E7B3B] uppercase tracking-wider">Card #${itemNumber}</span>
+                </div>
+                <button type="button" onclick="removeOppCategoryCard(this, '${blockId}')" class="text-[11px] font-semibold text-rose-600 hover:text-rose-700 hover:bg-rose-50 px-2 py-1 rounded transition flex items-center gap-1 cursor-pointer" title="Delete this card">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                    <span>Delete</span>
+                </button>
+            </div>
+            <div class="space-y-2 bg-[#FAF8F5] p-2.5 rounded-[6px] border border-[#EAE6DF]">
+                <div class="w-full h-28 rounded-[6px] overflow-hidden border border-[#DCD6CC] bg-[#F0EDE8]">
+                    <img id="${imgPreviewId}" src="${img}" alt="Card Image" class="w-full h-full object-cover object-center">
+                </div>
+                <div>
+                    <input type="hidden" name="blocks[${blockId}][items][${newIndex}][image]" value="${img}">
+                    <label class="block text-[10px] font-semibold uppercase tracking-wider text-[#6F6B64] mb-1">Card Image</label>
+                    <input type="file" name="blocks[${blockId}][items][${newIndex}][image_file]" accept="image/*" class="w-full text-xs text-[#4B4845] file:mr-2 file:py-0.5 file:px-2 file:rounded-[4px] file:border-0 file:text-[10px] file:font-semibold file:bg-[#9E7B3B] file:text-white hover:file:bg-[#86662E] file:cursor-pointer cursor-pointer border border-[#DCD6CC] rounded-[6px] bg-white p-1" onchange="updateOppImagePreview(this, '${imgPreviewId}')">
+                </div>
+            </div>
+            <div class="flex items-center gap-3 bg-[#FAF8F5] p-2.5 rounded-[6px] border border-[#EAE6DF]">
+                <div class="w-11 h-11 rounded-[6px] bg-white flex items-center justify-center border border-[#DCD6CC] shrink-0 p-2 shadow-2xs">
+                    <img id="${iconPreviewId}" src="${icon}" alt="Card Icon" class="w-6 h-6 object-contain">
+                </div>
+                <div class="flex-1 min-w-0">
+                    <input type="hidden" name="blocks[${blockId}][items][${newIndex}][icon]" value="${icon}">
+                    <label class="block text-[10px] font-semibold uppercase tracking-wider text-[#6F6B64] mb-1">Card Icon</label>
+                    <input type="file" name="blocks[${blockId}][items][${newIndex}][icon_file]" accept="image/*" class="w-full text-xs text-[#4B4845] file:mr-2 file:py-0.5 file:px-2 file:rounded-[4px] file:border-0 file:text-[10px] file:font-semibold file:bg-[#9E7B3B] file:text-white hover:file:bg-[#86662E] file:cursor-pointer cursor-pointer border border-[#DCD6CC] rounded-[6px] bg-white p-1" onchange="updateOppImagePreview(this, '${iconPreviewId}')">
+                </div>
+            </div>
+            <div class="space-y-3 flex-1">
+                <div>
+                    <label class="block text-[11px] font-semibold text-[#4B4845] uppercase tracking-wider mb-1">Card Title *</label>
+                    <input type="text" name="blocks[${blockId}][items][${newIndex}][title]" value="" placeholder="e.g. Family Living" required class="w-full px-3 py-2 rounded-[6px] bg-[#FAF8F5] border border-[#DCD6CC] text-sm font-semibold text-[#1C1B1A] focus:outline-none focus:border-[#BFA16A]">
+                </div>
+                <div>
+                    <label class="block text-[11px] font-semibold text-[#4B4845] uppercase tracking-wider mb-1">Description *</label>
+                    <textarea name="blocks[${blockId}][items][${newIndex}][description]" rows="2" placeholder="e.g. Communities designed for families and long-term happiness." required class="w-full px-3 py-2 rounded-[6px] bg-[#FAF8F5] border border-[#DCD6CC] text-xs font-medium text-[#1C1B1A] focus:outline-none focus:border-[#BFA16A]"></textarea>
+                </div>
+            </div>
+        `;
+        grid.appendChild(card);
+        updateOppCategoryCount(blockId);
+    }
+
+    function removeOppCategoryCard(btn, blockId) {
+        const card = btn.closest('.opp-cat-card');
+        if (!card) return;
+        card.remove();
+        const grid = document.getElementById('opp-cat-grid-' + blockId);
+        if (!grid) return;
+        const cards = grid.querySelectorAll('.opp-cat-card');
+        if (cards.length === 0) {
+            grid.innerHTML = `<div class="opp-cat-empty col-span-full text-center py-8 text-[#8C877F] bg-white rounded-[8px] border border-dashed border-[#DCD6CC]"><p class="text-xs font-medium">No category cards yet. Click "+ Add Card" to create one.</p></div>`;
+        } else {
+            cards.forEach((c, idx) => {
+                c.setAttribute('data-index', idx);
+                const badge = c.querySelector('.opp-cat-badge');
+                if (badge) badge.textContent = 'Card #' + (idx + 1);
+                c.querySelectorAll('input, textarea').forEach(el => {
+                    if (el.name) el.name = el.name.replace(/\[items\]\[\d+\]/, `[items][${idx}]`);
+                });
+            });
+        }
+        updateOppCategoryCount(blockId);
+    }
+
+    function updateOppCategoryCount(blockId) {
+        const grid = document.getElementById('opp-cat-grid-' + blockId);
+        const countEl = document.getElementById('opp-cat-count-' + blockId);
+        if (!grid || !countEl) return;
+        const count = grid.querySelectorAll('.opp-cat-card').length;
+        countEl.textContent = count + (count === 1 ? ' Card' : ' Cards');
     }
 
     // Opportunities Dynamic Key Feature Pillars CRUD

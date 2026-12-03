@@ -98,6 +98,9 @@ php artisan serve
   - Unordered lists (`<ul>`) render standard disc bullets with `2rem` padding and clean indentation.
   - Ordered lists (`<ol>`) render decimal numbering with proper indentation.
   - Multi-level nested lists automatically cycle through disc, circle, and square bullets.
+- **Summernote Table Formatting**:
+  - Added unified table styling in `resources/css/app.css` across `.rich-text-content`, `.insight-rich-content`, and `.service-rich-content` so tables created via Summernote render with borders, cell padding, styled header rows, and subtle alternating row shading instead of Tailwind Preflight's unstyled defaults.
+  - Added automatic `.rich-table-wrap` horizontal scroll wrapping in `resources/js/app.js` for responsive mobile viewing.
 
 ---
 
@@ -142,6 +145,9 @@ php artisan serve
   - Administrators can modify section identity (title, category, active status), copy & descriptions with full Summernote WYSIWYG support, CTA buttons (primary & secondary labels and URLs), dynamic repeater rows (counters, metrics, cards, pillars, framework steps), and screenshot thumbnail images with live preview.
   - Submissions are handled via asynchronous AJAX (`POST /admin/global-sections/{id}` with `X-Requested-With: XMLHttpRequest`), returning a JSON response that immediately synchronizes titles, cards, and ordering in the parent selector UI, accompanied by a floating luxury toast notification.
   - Changes are applied globally across all pages utilizing the section without page reload or form conflicts.
+- **Global Section Page Placement & Positioning**:
+  - Each global section added to a page stores both its `key` and target `position` slot (e.g., `before:OffPlanPropertiesSection`, `before:FullContentSection`, `before:FaqSection`, `bottom`) while remaining backward-compatible with legacy string-only arrays.
+  - In the CMS (`admin/global_sections/selector_tab.blade.php`), **Up** and **Down** buttons are enabled across all page slots (even when only 1 global section is added) alongside a direct **Placement** dropdown, allowing administrators to position global sections anywhere on the page rather than only at the bottom.
 - **Section-Aware Intelligent Tabs (Only Relevant Tabs Displayed)**:
   - Unnecessary tabs are automatically hidden based on the section's actual requirements:
     - **Statistics Counter (`home-stats`, `about-stats`)**: Displays only the **Statistics Counters** repeater rows (Figure & Label) directly beneath the Section Identity card. Unnecessary tabs (Content & Copy, Action Buttons, and Template settings) are completely eliminated.
@@ -274,11 +280,22 @@ php artisan serve
      - Cleaned residual items from `opp-hero` and purged residual subtitle/body from Advisory Section 3 (`advisory-clients`).
      - Populated complete default JSON data across all 17 library global sections (`content` column).
 
+---
 
+## ✨ Recent Updates: Home, Services, Service Detail & Global Sections
 
-
-
-
-
-
+- **Header Navigation (`resources/views/components/header.blade.php`)**:
+  - Added **BUY & SELL** external link (`https://propertirs.fsadvisory.ae`) in both desktop and mobile navigation menus, opening in a new tab (`target="_blank" rel="noopener noreferrer"`).
+- **Home Page (`resources/views/pages/home.blade.php`)**:
+  - **Luxury Properties (`LuxuryPropertiesSection` / `home-luxury-properties`)**: Filterable properties showcase with dynamic CMS filter tabs and property cards CRUD (`resources/views/partials/luxury_properties_section.blade.php`). Description WYSIWYG is excluded from the CMS tab.
+  - **Prompt Consultation Banner (`PromptConsultationSection` / `home-prompt-consultation`)**: Golden gradient consultation banner (`from-[#B89562] via-[#C5A47E] to-[#9E8250]`) with Dubai skyline line-art (`resources/views/partials/prompt_consultation_section.blade.php`), managed via Heading + Tagline/Subtitle in CMS (Description WYSIWYG excluded).
+  - **Visit Our Office (`VisitOfficeSection` / `home-visit-office`)**: White-background (`bg-white`) coverflow gallery carousel placed directly above the Blog section (`resources/views/partials/visit_office_section.blade.php`) with 1 main center image, left/right peek frames, scroll arrows, and dot indicators. Managed in CMS via Heading + simple Office Gallery Images CRUD (`+ Add Image` / `Delete`).
+- **Services Main Page (`resources/views/pages/services.blade.php`)**:
+  - **8-Step Advisory Process (`ServicesStepsSection` / `services-steps`)**: Interactive horizontal 8-tab process showcase (`resources/views/partials/services_steps_section.blade.php`) below the Hero using custom gold PNG icons in `public/images/services-steps/step-1.png`–`step-8.png` (also displayed on each step card and image preview in CMS).
+  - **The Difference (`ServicesDifferenceSection` / `services-difference`)**: Editorial 2-column numbered (`01`–`04`) section (`resources/views/partials/services_difference_section.blade.php`) below the 6 service cards, with Heading + Tagline + simple Add/Delete Heading & Content items in CMS (Description WYSIWYG excluded).
+  - **Full Content Position**: `partials.full_content` (`FullContentSection`) renders directly below `#services-difference` and above the tailored consultation banner.
+- **Service Detail Pages (`resources/views/pages/service-detail.blade.php`)**:
+  - Each service card opens its dedicated CMS-managed detail page (`/services/{slug}`) with Hero Showcase, 4-Step Process (white cards with gold hover), What We Cover (4 scope cards), Why Property Owners Trust Us (split stats + second-line gold heading + image), 3 Trust Pillars Strip, Gold Consultation Banner, WYSIWYG Long Content, and FAQs.
+- **Global Sections Library (`global_sections` & `resources/views/partials/global_sections/`)**:
+  - Added reusable Global Sections with preview thumbnails under `public/uploads/global-sections/` for `buy-rent-showcase`, `luxury-properties`, `prompt-consultation`, `blog-news`, `visit-office`, `services-steps`, `services-difference`, `service-detail-process`, `service-detail-coverage`, `service-detail-trust`, `service-detail-pillars`, and `service-detail-banner`.
 

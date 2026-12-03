@@ -1,8 +1,28 @@
 @php
-    $selectedKeys = $selectedSections ?? [];
-    if (!is_array($selectedKeys)) {
-        $selectedKeys = json_decode($selectedKeys, true) ?? [];
+    $rawSelected = $selectedSections ?? [];
+    if (!is_array($rawSelected)) {
+        $rawSelected = json_decode($rawSelected, true) ?? [];
     }
+
+    $targetSlot = $slot ?? 'bottom';
+    $selectedKeys = [];
+
+    foreach ($rawSelected as $item) {
+        if (is_string($item) && trim($item) !== '') {
+            $itemKey = trim($item);
+            $itemPos = 'bottom';
+        } elseif (is_array($item) && !empty($item['key'])) {
+            $itemKey = trim((string) $item['key']);
+            $itemPos = !empty($item['position']) ? trim((string) $item['position']) : 'bottom';
+        } else {
+            continue;
+        }
+
+        if ($itemPos === $targetSlot) {
+            $selectedKeys[] = $itemKey;
+        }
+    }
+
     // Fetch global sections keyed by section_key
     $availableSections = !empty($selectedKeys)
         ? \App\Models\GlobalSection::whereIn('section_key', $selectedKeys)->get()->keyBy('section_key')
@@ -59,6 +79,14 @@
                         $customBlade = 'partials.global_sections.opportunities-features';
                     } elseif (str_contains($searchTarget, 'offplan') || str_contains($searchTarget, 'off-plan')) {
                         $customBlade = 'partials.global_sections.home-offplan';
+                    } elseif (str_contains($searchTarget, 'buy-rent') || str_contains($searchTarget, 'buy & rent')) {
+                        $customBlade = 'partials.global_sections.buy-rent-showcase';
+                    } elseif (str_contains($searchTarget, 'luxury-propert') || str_contains($searchTarget, 'luxury propert')) {
+                        $customBlade = 'partials.global_sections.luxury-properties';
+                    } elseif (str_contains($searchTarget, 'prompt-consultation') || str_contains($searchTarget, 'prompt consultation')) {
+                        $customBlade = 'partials.global_sections.prompt-consultation';
+                    } elseif (str_contains($searchTarget, 'blog') || str_contains($searchTarget, 'news')) {
+                        $customBlade = 'partials.global_sections.blog-news';
                     } elseif (str_contains($searchTarget, 'article') || str_contains($searchTarget, 'report') || str_contains($searchTarget, 'outlook') || str_contains($searchTarget, 'research') || str_contains($searchTarget, 'insight')) {
                         $customBlade = 'partials.global_sections.insights-cards';
                     } elseif (str_contains($searchTarget, 'featured') || str_contains($searchTarget, 'curated') || str_contains($searchTarget, 'opportunit') || str_contains($searchTarget, 'property') || str_contains($searchTarget, 'project')) {

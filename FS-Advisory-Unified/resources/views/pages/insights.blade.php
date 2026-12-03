@@ -69,10 +69,10 @@
             }
         } elseif (!empty($cards['items']) && is_array($cards['items'])) {
             foreach ($cards['items'] as $idx => $it) {
-                $cat = !empty($it['category']) ? $it['category'] : (!empty($it['label']) ? $it['label'] : ($defaultArticles[$idx]['category'] ?? 'MARKET INSIGHT'));
+                $cat = !empty($it['category']) ? $it['category'] : (!empty($it['badge']) ? $it['badge'] : (!empty($it['label']) ? $it['label'] : ($defaultArticles[$idx]['category'] ?? 'MARKET INSIGHT')));
                 $val = !empty($it['value']) ? $it['value'] : '';
-                $l1 = $it['line1'] ?? '';
-                $l2 = $it['line2'] ?? '';
+                $l1 = !empty($it['line1']) ? $it['line1'] : ($it['title'] ?? '');
+                $l2 = !empty($it['line2']) ? $it['line2'] : ($it['text'] ?? '');
                 if (!$l1 && !$l2 && $val) {
                     $parts = explode(':', $val);
                     if (count($parts) > 1) {
@@ -90,7 +90,7 @@
                     'category' => strtoupper($cat),
                     'line1' => strtoupper($l1 ?: ($defaultArticles[$idx]['line1'] ?? '')),
                     'line2' => strtoupper($l2 ?: ($defaultArticles[$idx]['line2'] ?? '')),
-                    'link' => !empty($it['link']) ? $it['link'] : route('insights'),
+                    'link' => !empty($it['link']) ? $it['link'] : ($defaultArticles[$idx]['link'] ?? route('insights')),
                 ];
             }
         } else {
@@ -166,7 +166,7 @@
                         class="w-full max-w-[360px] bg-white rounded-[6px] overflow-hidden border border-[#E8E3DA] shadow-sm hover:shadow-md transition-all duration-300 flex flex-col group cursor-pointer">
                         <!-- Image Container - Aspect fit -->
                         <div class="relative w-full h-[225px] overflow-hidden bg-[#F9F7F2]">
-                            <img src="{{ asset($item['image']) }}" alt="{{ $item['line1'] }} {{ $item['line2'] }}"
+                            <img src="{{ str_starts_with($item['image'], 'http') ? $item['image'] : asset($item['image']) }}" alt="{{ $item['line1'] }} {{ $item['line2'] }}"
                                 class="w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-[1.03]">
                         </div>
 
@@ -191,13 +191,17 @@
         </div>
     </section>
 
+    @include('partials.global_sections.render', ['selectedSections' => $page->global_sections ?? [], 'slot' => 'before:FullContentSection'])
+
     <!-- In-Depth Full Content Section (CMS) -->
     @include('partials.full_content')
+
+    @include('partials.global_sections.render', ['selectedSections' => $page->global_sections ?? [], 'slot' => 'before:FaqSection'])
 
     <!-- Frequently Asked Questions (CMS) -->
     @include('partials.page_faqs')
 
     <!-- Dynamic Selected Global Sections (Preserving User-Defined Position Order) -->
-    @include('partials.global_sections.render', ['selectedSections' => $page->global_sections ?? []])
+    @include('partials.global_sections.render', ['selectedSections' => $page->global_sections ?? [], 'slot' => 'bottom'])
 
 @endsection

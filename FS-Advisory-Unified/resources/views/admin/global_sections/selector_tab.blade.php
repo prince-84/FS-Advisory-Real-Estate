@@ -1,11 +1,96 @@
 @php
     $allGlobalSections = \App\Models\GlobalSection::where('is_active', true)->orderBy('order', 'asc')->get();
-    $pageSelectedSections = $pageSelectedSections ?? ($page->global_sections ?? []);
-    if (!is_array($pageSelectedSections)) {
-        $pageSelectedSections = json_decode($pageSelectedSections, true) ?? [];
+    $rawSelectedSections = $pageSelectedSections ?? ($page->global_sections ?? []);
+    if (!is_array($rawSelectedSections)) {
+        $rawSelectedSections = json_decode($rawSelectedSections, true) ?? [];
     }
-    // Clean and filter empty keys
-    $pageSelectedSections = array_values(array_filter($pageSelectedSections));
+
+    $normalizedSelectedSections = [];
+    foreach ($rawSelectedSections as $item) {
+        if (is_string($item) && trim($item) !== '') {
+            $normalizedSelectedSections[] = [
+                'key' => trim($item),
+                'position' => 'bottom',
+            ];
+        } elseif (is_array($item) && !empty($item['key'])) {
+            $normalizedSelectedSections[] = [
+                'key' => trim((string) $item['key']),
+                'position' => !empty($item['position']) ? trim((string) $item['position']) : 'bottom',
+            ];
+        }
+    }
+
+    $friendlyNames = [
+        'HeroSection' => 'Hero',
+        'AboutHeroSection' => 'Hero',
+        'AdvisoryHeroSection' => 'Hero',
+        'OpportunitiesHeroSection' => 'Hero',
+        'ServicesHeroSection' => 'Hero',
+        'InsightsHeroSection' => 'Hero',
+        'ContactHeroSection' => 'Hero',
+        'LegalHeaderSection' => 'Page Header',
+        'serv-hero' => 'Service Hero',
+        'insight-hero' => 'Insight Hero',
+        'HomeStatsSection' => 'Home Key Statistics Bar',
+        'StatsSection' => 'Key Statistics Bar',
+        'WhoWeAreHomeSection' => 'Who We Are',
+        'FeaturedOpportunitiesSection' => 'Featured Opportunities',
+        'BuyRentShowcaseSection' => 'Buy & Rent Showcase',
+        'LuxuryPropertiesSection' => 'Luxury Properties',
+        'PromptConsultationSection' => 'Prompt Consultation Banner',
+        'VisitOfficeSection' => 'Visit Our Office',
+        'BlogCardsSection' => 'Blog Cards',
+        'OffPlanPropertiesSection' => 'Off-Plan Properties in Dubai (Long-Form)',
+        'AboutValuesSection' => 'Our Values',
+        'AboutMarketsSection' => 'Global Markets',
+        'AdvisoryFrameworkSection' => 'Advisory Framework',
+        'WhoWeWorkWithSection' => 'Who We Work With',
+        'OpportunitiesSection' => 'Portfolio Categories',
+        'OpportunitiesPlatformSection' => 'Digital Platform Showcase',
+        'OpportunitiesPillarsSection' => 'Platform Pillars',
+        'ServicesDisciplinesSection' => 'Six Disciplines Grid',
+        'ServicesDifferenceSection' => 'The Difference (Why FS Advisory)',
+        'ServicesStepsSection' => '8 Steps Process Section',
+        'InsightsCardsSection' => 'Market Reports & Perspectives',
+        'ContactDetailsSection' => 'Contact Details',
+        'BookingFormSection' => 'Booking Form',
+        'LegalContentSection' => 'Legal Content',
+        'serv-content' => 'Service Content',
+        'insight-content' => 'Insight Content',
+        'FullContentSection' => 'Full Content (Long-Form)',
+        'FaqSection' => 'FAQs',
+    ];
+
+    $placementSlots = [];
+    if (isset($page) && $page && $page->relationLoaded('blocks') ? $page->blocks->count() : (isset($page) && $page && method_exists($page, 'blocks') && $page->blocks()->count() > 0)) {
+        $pageBlocks = $page->blocks()->orderBy('order', 'asc')->get();
+        foreach ($pageBlocks as $blk) {
+            $sKey = $blk->section_key ?: $blk->id;
+            $labelName = $friendlyNames[$sKey] ?? ($blk->content['sectionName'] ?? $sKey);
+            $placementSlots[] = [
+                'value' => 'before:' . $sKey,
+                'label' => 'Above: ' . $labelName,
+            ];
+            if (($page->slug ?? '') === 'home' && $sKey === 'OffPlanPropertiesSection') {
+                $placementSlots[] = [
+                    'value' => 'before:ReviewsHomeSection',
+                    'label' => 'Above: Verified Reviews (After Off-Plan)',
+                ];
+            }
+        }
+    } else {
+        $placementSlots = [
+            ['value' => 'before:HeroSection', 'label' => 'Top of Page (Above Hero)'],
+            ['value' => 'before:FullContentSection', 'label' => 'Above: Full Content'],
+            ['value' => 'before:FaqSection', 'label' => 'Above: FAQs'],
+        ];
+    }
+    $placementSlots[] = [
+        'value' => 'bottom',
+        'label' => 'Bottom of Page (After All Sections)',
+    ];
+
+    $pageSelectedSections = $normalizedSelectedSections;
 @endphp
 
 <div class="space-y-6">
@@ -150,8 +235,8 @@
 </div>
 
 <!-- Global Section In-Place Edit Modal Overlay -->
-<div id="globalSectionModalOverlay" onclick="if(event.target === this) closeGlobalSectionModal()" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6 hidden transition-all duration-300">
-    <div id="globalSectionModalContent" class="relative w-full max-w-4xl max-h-[92vh] flex flex-col min-h-0">
+<div id="globalSectionModalOverlay" onclick="if(event.target === this) closeGlobalSectionModal()" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5 hidden transition-all duration-300">
+    <div id="globalSectionModalContent" class="relative w-full max-w-2xl max-h-[82vh] flex flex-col min-h-0" style="width: 100%; max-width: 680px; max-height: 82vh;">
         <!-- Spinner placeholder while loading -->
         <div class="bg-white rounded-[12px] shadow-2xl border border-[#DCD6CC] py-24 text-center">
             <svg class="w-8 h-8 mx-auto animate-spin text-[#BFA16A]" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
@@ -169,9 +254,11 @@
 </div>
 
 <script>
-    // State: Ordered array of selected section keys
-    let selectedSectionKeys = @json(array_values($pageSelectedSections));
-    
+    // State: Ordered array of { key, position } objects
+    let selectedItems = @json($normalizedSelectedSections);
+    const placementSlots = @json($placementSlots);
+    const validSlotValues = new Set(placementSlots.map(s => s.value));
+
     // Static map of all sections info for instant DOM rendering
     const allSectionsInfo = {
         @foreach($allGlobalSections as $sec)
@@ -183,8 +270,29 @@
         @endforeach
     };
 
-    // Filter out any keys that no longer exist in database
-    selectedSectionKeys = selectedSectionKeys.filter(key => allSectionsInfo[key]);
+    function getSlotIndex(pos) {
+        const idx = placementSlots.findIndex(s => s.value === pos);
+        return idx !== -1 ? idx : placementSlots.length - 1;
+    }
+
+    function sortSelectedItems() {
+        selectedItems = selectedItems
+            .map((item, idx) => ({ ...item, _origIdx: idx }))
+            .sort((a, b) => {
+                const diff = getSlotIndex(a.position) - getSlotIndex(b.position);
+                return diff !== 0 ? diff : (a._origIdx - b._origIdx);
+            })
+            .map(({ _origIdx, ...rest }) => rest);
+    }
+
+    // Filter out any keys that no longer exist in database and normalize positions
+    selectedItems = selectedItems
+        .filter(item => item && allSectionsInfo[item.key])
+        .map(item => ({
+            key: item.key,
+            position: validSlotValues.has(item.position) ? item.position : 'bottom'
+        }));
+    sortSelectedItems();
 
     // Initialize UI on load
     document.addEventListener('DOMContentLoaded', function() {
@@ -193,6 +301,7 @@
 
     // Re-render both panels
     function renderGlobalSectionsUI() {
+        sortSelectedItems();
         renderOrderedList();
         renderLibraryCards();
         updateCountBadge();
@@ -209,28 +318,30 @@
         container.innerHTML = '';
         hiddenContainer.innerHTML = '';
 
-        if (selectedSectionKeys.length === 0) {
+        if (selectedItems.length === 0) {
             if (emptyState) emptyState.classList.remove('hidden');
             return;
         }
 
         if (emptyState) emptyState.classList.add('hidden');
 
-        selectedSectionKeys.forEach((key, index) => {
+        selectedItems.forEach((item, index) => {
+            const key = item.key;
             const sec = allSectionsInfo[key];
             if (!sec) return;
 
             const position = index + 1;
-            const isFirst = (index === 0);
-            const isLast = (index === selectedSectionKeys.length - 1);
+            const slotIdx = getSlotIndex(item.position);
+            const isFirst = (index === 0 && slotIdx === 0);
+            const isLast = (index === selectedItems.length - 1 && slotIdx === placementSlots.length - 1);
 
             // Item Row Card
             const itemEl = document.createElement('div');
-            itemEl.className = 'flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 sm:p-3.5 bg-white border border-[#E8E4DC] rounded-[8px] shadow-2xs hover:border-[#DCD6CC] transition-all';
+            itemEl.className = 'flex flex-col lg:flex-row lg:items-center justify-between gap-3 p-3 sm:p-3.5 bg-white border border-[#E8E4DC] rounded-[8px] shadow-2xs hover:border-[#DCD6CC] transition-all';
             
-            // Left: Position Badge + Thumbnail + Title
+            // Left: Position Badge + Thumbnail + Title + Placement Selector
             const leftCol = document.createElement('div');
-            leftCol.className = 'flex items-center gap-3.5 min-w-0';
+            leftCol.className = 'flex items-center gap-3.5 min-w-0 flex-1';
 
             const positionBadge = document.createElement('div');
             positionBadge.className = 'w-7 h-7 rounded-[6px] bg-[#FAF5EC] border border-[#EADBCA] text-[#9E7B3B] font-mono font-bold text-xs flex items-center justify-center flex-shrink-0';
@@ -250,26 +361,48 @@
             }
 
             const titleBox = document.createElement('div');
-            titleBox.className = 'min-w-0';
+            titleBox.className = 'min-w-0 flex-1 space-y-1';
             titleBox.innerHTML = `
-                <div class="flex items-center gap-2">
+                <div class="flex items-center gap-2 flex-wrap">
                     <span class="text-xs font-semibold text-[#1C1B1A] truncate">${escapeHtml(sec.name)}</span>
                     <span class="text-[10px] text-[#9E7B3B] bg-[#FAF5EC] px-1.5 py-0.2 rounded font-mono font-medium border border-[#EADBCA]">Position ${position}</span>
                 </div>
             `;
 
+            // Placement Dropdown
+            const placementWrap = document.createElement('div');
+            placementWrap.className = 'flex items-center gap-1.5';
+            const placementLabel = document.createElement('span');
+            placementLabel.className = 'text-[10px] font-semibold uppercase tracking-wider text-[#8C877F] shrink-0';
+            placementLabel.textContent = 'Placement:';
+
+            const placementSelect = document.createElement('select');
+            placementSelect.className = 'text-[11px] font-medium text-[#1C1B1A] bg-[#FAF8F5] border border-[#DCD6CC] rounded-[5px] px-2 py-1 focus:outline-none focus:border-[#BFA16A] max-w-full sm:max-w-[280px] cursor-pointer';
+            placementSlots.forEach(slot => {
+                const opt = document.createElement('option');
+                opt.value = slot.value;
+                opt.textContent = slot.label;
+                if (slot.value === item.position) opt.selected = true;
+                placementSelect.appendChild(opt);
+            });
+            placementSelect.onchange = (e) => updateSectionPosition(index, e.target.value);
+
+            placementWrap.appendChild(placementLabel);
+            placementWrap.appendChild(placementSelect);
+            titleBox.appendChild(placementWrap);
+
             leftCol.appendChild(positionBadge);
             leftCol.appendChild(thumbBox);
             leftCol.appendChild(titleBox);
 
-            // Right: Position Controls (Move Up, Move Down, Remove)
+            // Right: Position Controls (Move Up, Move Down, Edit, Remove)
             const rightCol = document.createElement('div');
-            rightCol.className = 'flex items-center gap-1.5 self-end sm:self-center flex-shrink-0';
+            rightCol.className = 'flex items-center gap-1.5 self-end lg:self-center flex-shrink-0';
 
             // Move Up Button
             const upBtn = document.createElement('button');
             upBtn.type = 'button';
-            upBtn.title = isFirst ? 'Already at first position' : 'Move Up (Appear earlier on page)';
+            upBtn.title = isFirst ? 'Already at top of page' : 'Move Up (Appear earlier on page)';
             upBtn.disabled = isFirst;
             upBtn.className = `p-1.5 rounded-[5px] border text-xs flex items-center gap-1 transition ${isFirst ? 'opacity-30 cursor-not-allowed border-[#E8E4DC] text-gray-400 bg-gray-50' : 'cursor-pointer border-[#DCD6CC] text-[#4B4845] hover:bg-[#FAF8F5] hover:text-[#9E7B3B] hover:border-[#BFA16A] bg-white'}`;
             upBtn.innerHTML = `
@@ -281,7 +414,7 @@
             // Move Down Button
             const downBtn = document.createElement('button');
             downBtn.type = 'button';
-            downBtn.title = isLast ? 'Already at last position' : 'Move Down (Appear later on page)';
+            downBtn.title = isLast ? 'Already at bottom of page' : 'Move Down (Appear later on page)';
             downBtn.disabled = isLast;
             downBtn.className = `p-1.5 rounded-[5px] border text-xs flex items-center gap-1 transition ${isLast ? 'opacity-30 cursor-not-allowed border-[#E8E4DC] text-gray-400 bg-gray-50' : 'cursor-pointer border-[#DCD6CC] text-[#4B4845] hover:bg-[#FAF8F5] hover:text-[#9E7B3B] hover:border-[#BFA16A] bg-white'}`;
             downBtn.innerHTML = `
@@ -322,12 +455,18 @@
 
             container.appendChild(itemEl);
 
-            // Add ordered hidden input for form submission
-            const hiddenInput = document.createElement('input');
-            hiddenInput.type = 'hidden';
-            hiddenInput.name = 'global_sections[]';
-            hiddenInput.value = key;
-            hiddenContainer.appendChild(hiddenInput);
+            // Add ordered hidden inputs for form submission
+            const keyInput = document.createElement('input');
+            keyInput.type = 'hidden';
+            keyInput.name = `global_sections[${index}][key]`;
+            keyInput.value = key;
+            hiddenContainer.appendChild(keyInput);
+
+            const posInput = document.createElement('input');
+            posInput.type = 'hidden';
+            posInput.name = `global_sections[${index}][position]`;
+            posInput.value = item.position;
+            hiddenContainer.appendChild(posInput);
         });
     }
 
@@ -341,7 +480,7 @@
 
             if (!card || !btn) return;
 
-            const index = selectedSectionKeys.indexOf(key);
+            const index = selectedItems.findIndex(item => item.key === key);
             const isSelected = (index !== -1);
 
             if (isSelected) {
@@ -377,37 +516,54 @@
         });
     }
 
-    // Toggle Section (Add to bottom or remove)
+    // Toggle Section (Add or remove)
     function toggleGlobalSection(key) {
-        const index = selectedSectionKeys.indexOf(key);
+        const index = selectedItems.findIndex(item => item.key === key);
         if (index === -1) {
-            // Add to end of list
-            selectedSectionKeys.push(key);
+            selectedItems.push({ key: key, position: 'bottom' });
         } else {
-            // Remove
-            selectedSectionKeys.splice(index, 1);
+            selectedItems.splice(index, 1);
         }
         renderGlobalSectionsUI();
     }
 
     // Remove Section
     function removeSection(key) {
-        const index = selectedSectionKeys.indexOf(key);
+        const index = selectedItems.findIndex(item => item.key === key);
         if (index !== -1) {
-            selectedSectionKeys.splice(index, 1);
+            selectedItems.splice(index, 1);
             renderGlobalSectionsUI();
         }
     }
 
-    // Move Section Up or Down
-    function moveSection(index, direction) {
-        const targetIndex = index + direction;
-        if (targetIndex < 0 || targetIndex >= selectedSectionKeys.length) return;
+    // Update section placement slot directly from dropdown
+    function updateSectionPosition(index, newPosition) {
+        if (!selectedItems[index]) return;
+        selectedItems[index].position = newPosition;
+        renderGlobalSectionsUI();
+    }
 
-        // Swap items
-        const temp = selectedSectionKeys[index];
-        selectedSectionKeys[index] = selectedSectionKeys[targetIndex];
-        selectedSectionKeys[targetIndex] = temp;
+    // Move Section Up or Down (within slot or across page slots)
+    function moveSection(index, direction) {
+        if (!selectedItems[index]) return;
+        const currentSlotIdx = getSlotIndex(selectedItems[index].position);
+        const neighborIdx = index + direction;
+
+        if (
+            neighborIdx >= 0 &&
+            neighborIdx < selectedItems.length &&
+            getSlotIndex(selectedItems[neighborIdx].position) === currentSlotIdx
+        ) {
+            // Swap with adjacent global section in the same slot
+            const temp = selectedItems[index];
+            selectedItems[index] = selectedItems[neighborIdx];
+            selectedItems[neighborIdx] = temp;
+        } else {
+            // Move to previous or next placement slot on the page
+            const targetSlotIdx = currentSlotIdx + direction;
+            if (targetSlotIdx < 0 || targetSlotIdx >= placementSlots.length) return;
+            selectedItems[index].position = placementSlots[targetSlotIdx].value;
+        }
 
         renderGlobalSectionsUI();
     }
@@ -416,12 +572,12 @@
     function updateCountBadge() {
         const countText = document.getElementById('selectedCountText');
         if (countText) {
-            countText.textContent = selectedSectionKeys.length;
+            countText.textContent = selectedItems.length;
         }
         // If tab badge in parent pages form exists:
         const pageTabBadge = document.getElementById('pageTabGsCountBadge');
         if (pageTabBadge) {
-            pageTabBadge.textContent = selectedSectionKeys.length;
+            pageTabBadge.textContent = selectedItems.length;
         }
     }
 
@@ -462,7 +618,7 @@
                 $('#modalSummernoteBody').summernote({
                     placeholder: 'Write section content...',
                     tabsize: 2,
-                    height: 180,
+                    height: 120,
                     toolbar: [
                         ['style', ['style']],
                         ['font', ['bold', 'italic', 'underline', 'clear']],
@@ -582,9 +738,34 @@
 
         const currentRows = container.querySelectorAll('.modal-repeater-row');
         const idx = currentRows.length;
+        const hasItemImages = container.dataset.hasItemImages === '1';
+        const isInsights = container.dataset.isInsights === '1';
+
+        const categoryHtml = isInsights ? `
+            <div>
+                <label class="block text-[10px] font-semibold text-[#4B4845] uppercase tracking-wider mb-1">Category Badge</label>
+                <input type="text" name="items[${idx}][subtitle]" value="MARKET INSIGHT" placeholder="e.g. INVESTMENT GUIDE" class="w-full px-2.5 py-1.5 rounded-[5px] bg-white border border-[#DCD6CC] text-xs font-mono text-[#1C1B1A] focus:outline-none focus:border-[#BFA16A]">
+            </div>
+        ` : '';
+
+        const imageHtml = hasItemImages ? `
+            <div class="pt-1 border-t border-[#EAE6DF]/70">
+                <label class="block text-[10px] font-semibold text-[#4B4845] uppercase tracking-wider mb-1.5">Card Image (Upload or Filename / URL)</label>
+                <div class="flex flex-col sm:flex-row items-start sm:items-center gap-2.5">
+                    <div class="w-14 h-10 rounded-[5px] overflow-hidden border border-[#DCD6CC] bg-white shrink-0 flex items-center justify-center">
+                        <img src="" alt="Preview" class="modal-item-img-preview w-full h-full object-cover hidden">
+                        <span class="modal-item-img-empty text-[9px] text-[#8C877F]">No Img</span>
+                    </div>
+                    <div class="flex-1 grid grid-cols-1 sm:grid-cols-2 gap-2 w-full">
+                        <input type="file" name="items[${idx}][image_file]" accept="image/*" onchange="previewModalItemImage(this)" class="w-full text-[11px] text-[#4B4845] file:mr-2 file:py-1 file:px-2 file:rounded file:border file:border-[#DCD6CC] file:text-[10px] file:bg-[#FAF8F5] bg-white p-1 rounded-[5px] border border-[#DCD6CC]">
+                        <input type="text" name="items[${idx}][image]" value="" placeholder="e.g. outlook.png or /uploads/..." class="w-full px-2.5 py-1.5 rounded-[5px] bg-white border border-[#DCD6CC] text-xs font-mono text-[#1C1B1A] focus:outline-none focus:border-[#BFA16A]">
+                    </div>
+                </div>
+            </div>
+        ` : '';
 
         const row = document.createElement('div');
-        row.className = 'modal-repeater-row border border-[#E8E4DC] rounded-[8px] bg-[#FAF8F5] p-3.5 space-y-2.5 relative';
+        row.className = 'modal-repeater-row border border-[#E8E4DC] rounded-[8px] bg-[#FAF8F5] p-3 space-y-2.5 relative';
         row.dataset.index = idx;
         row.innerHTML = `
             <div class="flex items-center justify-between border-b border-[#EAE6DF] pb-1.5">
@@ -596,16 +777,56 @@
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                    <label class="block text-[10px] font-semibold text-[#4B4845] uppercase tracking-wider mb-1">Title / Figure</label>
-                    <input type="text" name="items[${idx}][title]" value="" placeholder="e.g. 500+ or Title" class="w-full px-2.5 py-1.5 rounded-[5px] bg-white border border-[#DCD6CC] text-xs font-semibold text-[#1C1B1A] focus:outline-none focus:border-[#BFA16A]">
+                    <label class="block text-[10px] font-semibold text-[#4B4845] uppercase tracking-wider mb-1">${isInsights ? 'Article Headline (Line 1)' : 'Title / Figure'}</label>
+                    <input type="text" name="items[${idx}][title]" value="" placeholder="${isInsights ? 'e.g. VILLA VS APARTMENT:' : 'e.g. 500+ or Title'}" class="w-full px-2.5 py-1.5 rounded-[5px] bg-white border border-[#DCD6CC] text-xs font-semibold text-[#1C1B1A] focus:outline-none focus:border-[#BFA16A]">
                 </div>
                 <div>
-                    <label class="block text-[10px] font-semibold text-[#4B4845] uppercase tracking-wider mb-1">Description / Text</label>
-                    <input type="text" name="items[${idx}][text]" value="" placeholder="e.g. Description or label" class="w-full px-2.5 py-1.5 rounded-[5px] bg-white border border-[#DCD6CC] text-xs text-[#1C1B1A] focus:outline-none focus:border-[#BFA16A]">
+                    <label class="block text-[10px] font-semibold text-[#4B4845] uppercase tracking-wider mb-1">${isInsights ? 'Article Subtitle (Line 2)' : 'Description / Text'}</label>
+                    <input type="text" name="items[${idx}][text]" value="" placeholder="${isInsights ? 'e.g. WHICH IS RIGHT FOR YOU?' : 'e.g. Description or label'}" class="w-full px-2.5 py-1.5 rounded-[5px] bg-white border border-[#DCD6CC] text-xs text-[#1C1B1A] focus:outline-none focus:border-[#BFA16A]">
                 </div>
             </div>
+            ${categoryHtml}
+            ${imageHtml}
         `;
         container.appendChild(row);
+    }
+
+    function previewModalShowcaseImage(input) {
+        const file = input.files && input.files[0];
+        if (!file) return;
+        const preview = document.getElementById('modalShowcaseImgPreview');
+        const empty = document.getElementById('modalShowcaseImgEmpty');
+        const reader = new FileReader();
+        reader.onload = function (e) {
+            if (preview) {
+                preview.src = e.target.result;
+                preview.classList.remove('hidden');
+            }
+            if (empty) {
+                empty.classList.add('hidden');
+            }
+        };
+        reader.readAsDataURL(file);
+    }
+
+    function previewModalItemImage(input) {
+        const file = input.files && input.files[0];
+        if (!file) return;
+        const row = input.closest('.modal-repeater-row');
+        if (!row) return;
+        const preview = row.querySelector('.modal-item-img-preview');
+        const empty = row.querySelector('.modal-item-img-empty');
+        const reader = new FileReader();
+        reader.onload = function (e) {
+            if (preview) {
+                preview.src = e.target.result;
+                preview.classList.remove('hidden');
+            }
+            if (empty) {
+                empty.classList.add('hidden');
+            }
+        };
+        reader.readAsDataURL(file);
     }
 
     function modalRemoveRepeaterRow(btn) {

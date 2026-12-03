@@ -283,6 +283,15 @@ class AdminGlobalSectionController extends Controller
             $content['image'] = trim((string) $request->input('image'));
         }
 
+        // Dynamic Filters (for Luxury Properties)
+        if ($request->has('filters') && is_array($request->input('filters'))) {
+            $content['filters'] = array_values(array_filter(array_map(function ($f) {
+                return trim(strip_tags((string) $f));
+            }, $request->input('filters')), function ($f) {
+                return $f !== '';
+            }));
+        }
+
         // Dynamic Items / Cards / Repeater
         if ($request->has('items') && is_array($request->input('items'))) {
             $savedItems = [];
@@ -292,9 +301,15 @@ class AdminGlobalSectionController extends Controller
                 $existingIt = $existingItems[$idx] ?? [];
                 $title = trim((string) ($it['title'] ?? $it['figure'] ?? $it['label'] ?? ''));
                 $subtitle = trim((string) ($it['subtitle'] ?? $it['badge'] ?? ''));
+                $badge = trim((string) ($it['badge'] ?? $subtitle));
                 $text = trim((string) ($it['text'] ?? $it['description'] ?? $it['value'] ?? $it['answer'] ?? ''));
                 $link = trim((string) ($it['link'] ?? $it['url'] ?? ''));
                 $score = trim((string) ($it['score'] ?? ''));
+                $location = trim((string) ($it['location'] ?? ''));
+                $beds = trim((string) ($it['beds'] ?? ''));
+                $baths = trim((string) ($it['baths'] ?? ''));
+                $area = trim((string) ($it['area'] ?? ''));
+                $price = trim((string) ($it['price'] ?? ''));
 
                 $itemImg = trim((string) ($it['image'] ?? $it['icon'] ?? ($existingIt['image'] ?? $existingIt['icon'] ?? '')));
                 if ($request->hasFile("items.{$idx}.image_file")) {
@@ -318,12 +333,17 @@ class AdminGlobalSectionController extends Controller
                         'figure' => $title,
                         'label' => $title,
                         'subtitle' => $subtitle,
-                        'badge' => $subtitle,
+                        'badge' => $badge,
                         'text' => $text,
                         'description' => $text,
                         'value' => $text,
                         'answer' => $text,
                         'score' => $score,
+                        'location' => $location,
+                        'beds' => $beds,
+                        'baths' => $baths,
+                        'area' => $area,
+                        'price' => $price,
                         'image' => $itemImg,
                         'icon' => $itemImg,
                         'link' => $link,
@@ -383,6 +403,14 @@ class AdminGlobalSectionController extends Controller
             return 'partials.global_sections.opportunities-features';
         } elseif (str_contains($search, 'offplan') || str_contains($search, 'off-plan')) {
             return 'partials.global_sections.home-offplan';
+        } elseif (str_contains($search, 'buy-rent') || str_contains($search, 'buy & rent')) {
+            return 'partials.global_sections.buy-rent-showcase';
+        } elseif (str_contains($search, 'luxury-propert') || str_contains($search, 'luxury propert')) {
+            return 'partials.global_sections.luxury-properties';
+        } elseif (str_contains($search, 'prompt-consultation') || str_contains($search, 'prompt consultation')) {
+            return 'partials.global_sections.prompt-consultation';
+        } elseif (str_contains($search, 'blog') || str_contains($search, 'news')) {
+            return 'partials.global_sections.blog-news';
         } elseif (str_contains($search, 'article') || str_contains($search, 'report') || str_contains($search, 'outlook') || str_contains($search, 'research') || str_contains($search, 'insight')) {
             return 'partials.global_sections.insights-cards';
         } elseif (str_contains($search, 'featured') || str_contains($search, 'curated') || str_contains($search, 'opportunit') || str_contains($search, 'property') || str_contains($search, 'project')) {

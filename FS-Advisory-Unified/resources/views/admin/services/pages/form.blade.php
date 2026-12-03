@@ -255,11 +255,11 @@
                     <p class="text-[11px] text-[#8C877F] mt-0.5">Click section to configure</p>
                 </div>
                 <span class="text-[11px] font-semibold text-[#9E7B3B] bg-[#FAF5EC] px-2 py-0.5 rounded border border-[#EADBCA]">
-                    5 Sections
+                    10 Sections
                 </span>
             </div>
 
-            <!-- Tab Buttons List -->
+            <!-- Tab Buttons List (Exact 1:1 Live Page Order) -->
             <div class="p-2 space-y-1">
 
                 <!-- Tab 1: Service Identity & URL -->
@@ -300,7 +300,83 @@
                     <span class="w-2 h-2 rounded-full bg-[#BFA16A] flex-shrink-0" title="Hero Banner"></span>
                 </button>
 
-                <!-- Tab 3: Content Editor -->
+                <!-- Tab 3: Our Process (4 Steps) -->
+                <button
+                    type="button"
+                    onclick="switchServiceTab('tab-svc-process')"
+                    id="btn-tab-svc-process"
+                    class="svc-tab-btn w-full text-left p-3 rounded-[8px] transition-all flex items-center justify-between text-[#4B4845] border-l-4 border-transparent hover:bg-[#FAF8F5] cursor-pointer"
+                >
+                    <div class="flex items-center gap-3 min-w-0">
+                        <span class="tab-badge w-7 h-7 rounded-[6px] bg-[#FAF8F5] border border-[#E8E4DC] text-[#8C877F] flex items-center justify-center text-[11px] font-mono font-bold flex-shrink-0">
+                            #3
+                        </span>
+                        <div class="truncate">
+                            <span class="text-xs font-medium block text-[#1C1B1A] truncate">Our Process</span>
+                            <span class="text-[10px] text-[#8C877F] font-mono block truncate">4 Numbered Step Cards</span>
+                        </div>
+                    </div>
+                    <span class="w-2 h-2 rounded-full bg-[#BFA16A] flex-shrink-0"></span>
+                </button>
+
+                <!-- Tab 4: What We Cover (4 Cards) -->
+                <button
+                    type="button"
+                    onclick="switchServiceTab('tab-svc-coverage')"
+                    id="btn-tab-svc-coverage"
+                    class="svc-tab-btn w-full text-left p-3 rounded-[8px] transition-all flex items-center justify-between text-[#4B4845] border-l-4 border-transparent hover:bg-[#FAF8F5] cursor-pointer"
+                >
+                    <div class="flex items-center gap-3 min-w-0">
+                        <span class="tab-badge w-7 h-7 rounded-[6px] bg-[#FAF8F5] border border-[#E8E4DC] text-[#8C877F] flex items-center justify-center text-[11px] font-mono font-bold flex-shrink-0">
+                            #4
+                        </span>
+                        <div class="truncate">
+                            <span class="text-xs font-medium block text-[#1C1B1A] truncate">What We Cover</span>
+                            <span class="text-[10px] text-[#8C877F] font-mono block truncate">4 Service Scope Cards</span>
+                        </div>
+                    </div>
+                    <span class="w-2 h-2 rounded-full bg-[#BFA16A] flex-shrink-0"></span>
+                </button>
+
+                <!-- Tab 5: Why Property Owners Trust Us -->
+                <button
+                    type="button"
+                    onclick="switchServiceTab('tab-svc-trust')"
+                    id="btn-tab-svc-trust"
+                    class="svc-tab-btn w-full text-left p-3 rounded-[8px] transition-all flex items-center justify-between text-[#4B4845] border-l-4 border-transparent hover:bg-[#FAF8F5] cursor-pointer"
+                >
+                    <div class="flex items-center gap-3 min-w-0">
+                        <span class="tab-badge w-7 h-7 rounded-[6px] bg-[#FAF8F5] border border-[#E8E4DC] text-[#8C877F] flex items-center justify-center text-[11px] font-mono font-bold flex-shrink-0">
+                            #5
+                        </span>
+                        <div class="truncate">
+                            <span class="text-xs font-medium block text-[#1C1B1A] truncate">Why Owners Trust Us</span>
+                            <span class="text-[10px] text-[#8C877F] font-mono block truncate">Copy, Stats &amp; Image</span>
+                        </div>
+                    </div>
+                    <span class="w-2 h-2 rounded-full bg-[#BFA16A] flex-shrink-0"></span>
+                </button>
+
+                <!-- Tab 6: Trust Pillars & Gold CTA Banner -->
+                <button
+                    type="button"
+                    onclick="switchServiceTab('tab-svc-pillars')"
+                    id="btn-tab-svc-pillars"
+                    class="svc-tab-btn w-full text-left p-3 rounded-[8px] transition-all flex items-center justify-between text-[#4B4845] border-l-4 border-transparent hover:bg-[#FAF8F5] cursor-pointer"
+                >
+                    <div class="flex items-center gap-3 min-w-0">
+                        <span class="tab-badge w-7 h-7 rounded-[6px] bg-[#FAF8F5] border border-[#E8E4DC] text-[#8C877F] flex items-center justify-center text-[11px] font-mono font-bold flex-shrink-0">
+                            #6
+                        </span>
+                        <div class="truncate">
+                            <span class="text-xs font-medium block text-[#1C1B1A] truncate">Trust Pillars &amp; Banner</span>
+                            <span class="text-[10px] text-[#8C877F] font-mono block truncate">3 Pillars &amp; Gold CTA</span>
+                        </div>
+                    </div>
+                    <span class="w-2 h-2 rounded-full bg-[#BFA16A] flex-shrink-0"></span>
+                </button>
+
+                <!-- Tab 7: Long-Form Content Editor -->
                 <button
                     type="button"
                     onclick="switchServiceTab('tab-svc-content')"
@@ -309,17 +385,17 @@
                 >
                     <div class="flex items-center gap-3 min-w-0">
                         <span class="tab-badge w-7 h-7 rounded-[6px] bg-[#FAF8F5] border border-[#E8E4DC] text-[#8C877F] flex items-center justify-center text-[11px] font-mono font-bold flex-shrink-0">
-                            #3
+                            #7
                         </span>
                         <div class="truncate">
-                            <span class="text-xs font-medium block text-[#1C1B1A] truncate">Content Editor</span>
+                            <span class="text-xs font-medium block text-[#1C1B1A] truncate">Long-Form Content</span>
                             <span class="text-[10px] text-[#8C877F] font-mono block truncate">WYSIWYG Scope &amp; Body</span>
                         </div>
                     </div>
                     <span class="w-2 h-2 rounded-full bg-[#BFA16A] flex-shrink-0" title="Rich Content"></span>
                 </button>
 
-                <!-- Tab 4: Frequently Asked Questions (FAQs) -->
+                <!-- Tab 8: Frequently Asked Questions (FAQs) -->
                 <button
                     type="button"
                     onclick="switchServiceTab('tab-svc-faqs')"
@@ -328,7 +404,7 @@
                 >
                     <div class="flex items-center gap-3 min-w-0">
                         <span class="tab-badge w-7 h-7 rounded-[6px] bg-[#FAF8F5] border border-[#E8E4DC] text-[#8C877F] flex items-center justify-center text-[11px] font-mono font-bold flex-shrink-0">
-                            #4
+                            #8
                         </span>
                         <div class="truncate">
                             <span class="text-xs font-medium block text-[#1C1B1A] truncate">FAQs Accordion</span>
@@ -338,26 +414,7 @@
                     <span class="w-2 h-2 rounded-full bg-emerald-500 flex-shrink-0" title="FAQ Accordion"></span>
                 </button>
 
-                <!-- Tab 5: SEO & Metadata -->
-                <button
-                    type="button"
-                    onclick="switchServiceTab('tab-svc-seo')"
-                    id="btn-tab-svc-seo"
-                    class="svc-tab-btn w-full text-left p-3 rounded-[8px] transition-all flex items-center justify-between text-[#4B4845] border-l-4 border-transparent hover:bg-[#FAF8F5] cursor-pointer"
-                >
-                    <div class="flex items-center gap-3 min-w-0">
-                        <span class="tab-badge w-7 h-7 rounded-[6px] bg-[#FAF8F5] border border-[#E8E4DC] text-[#8C877F] flex items-center justify-center text-[11px] font-mono font-bold flex-shrink-0">
-                            #5
-                        </span>
-                        <div class="truncate">
-                            <span class="text-xs font-medium block text-[#1C1B1A] truncate">SEO &amp; Metadata</span>
-                            <span class="text-[10px] text-[#8C877F] font-mono block truncate">Meta Tags &amp; Search</span>
-                        </div>
-                    </div>
-                    <span class="w-2 h-2 rounded-full bg-[#8C877F] flex-shrink-0" title="SEO Details"></span>
-                </button>
-
-                <!-- Tab 6: Global Sections -->
+                <!-- Tab 9: Global Sections -->
                 <button
                     type="button"
                     onclick="switchServiceTab('tab-svc-global-sections')"
@@ -366,14 +423,33 @@
                 >
                     <div class="flex items-center gap-3 min-w-0">
                         <span class="tab-badge w-7 h-7 rounded-[6px] bg-[#FAF8F5] border border-[#E8E4DC] text-[#8C877F] flex items-center justify-center text-[11px] font-mono font-bold flex-shrink-0">
-                            #6
+                            #GS
                         </span>
                         <div class="truncate">
                             <span class="text-xs font-medium block text-[#1C1B1A] truncate">Global Sections</span>
-                            <span class="text-[10px] text-[#8C877F] font-mono block truncate">Fixed Screenshots</span>
+                            <span class="text-[10px] text-[#8C877F] font-mono block truncate">Select &amp; Position Order</span>
                         </div>
                     </div>
                     <span class="w-2 h-2 rounded-full bg-[#BFA16A] flex-shrink-0" title="Reusable Library"></span>
+                </button>
+
+                <!-- Tab 10: SEO & Metadata -->
+                <button
+                    type="button"
+                    onclick="switchServiceTab('tab-svc-seo')"
+                    id="btn-tab-svc-seo"
+                    class="svc-tab-btn w-full text-left p-3 rounded-[8px] transition-all flex items-center justify-between text-[#4B4845] border-l-4 border-transparent hover:bg-[#FAF8F5] cursor-pointer"
+                >
+                    <div class="flex items-center gap-3 min-w-0">
+                        <span class="tab-badge w-7 h-7 rounded-[6px] bg-[#FAF8F5] border border-[#E8E4DC] text-[#8C877F] flex items-center justify-center text-[11px] font-mono font-bold flex-shrink-0">
+                            #9
+                        </span>
+                        <div class="truncate">
+                            <span class="text-xs font-medium block text-[#1C1B1A] truncate">SEO &amp; Metadata</span>
+                            <span class="text-[10px] text-[#8C877F] font-mono block truncate">Meta Tags &amp; Search</span>
+                        </div>
+                    </div>
+                    <span class="w-2 h-2 rounded-full bg-[#8C877F] flex-shrink-0" title="SEO Details"></span>
                 </button>
 
             </div>
@@ -772,6 +848,160 @@
                         <span>Next: FAQs Accordion</span>
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
                     </button>
+                </div>
+            </div>
+
+            <!-- ===================================================== -->
+            <!-- PANEL 3B: SERVICE DETAIL SECTIONS                     -->
+            <!-- ===================================================== -->
+            @php
+                $svcSections = is_array($contentBlock['sections'] ?? null) ? $contentBlock['sections'] : [];
+                $procSec = $svcSections['process'] ?? [];
+                $procItems = !empty($procSec['items']) ? $procSec['items'] : [
+                    ['step' => '01', 'title' => 'Consultation', 'text' => 'We understand your budget, purpose and preferred locations.'],
+                    ['step' => '02', 'title' => 'Strategy & Search', 'text' => 'We shortlist verified options that match your criteria.'],
+                    ['step' => '03', 'title' => 'Due Diligence', 'text' => 'We check title, developer track record and true market value.'],
+                    ['step' => '04', 'title' => 'Execution & Handover', 'text' => 'We coordinate documentation, terms and ongoing support.'],
+                ];
+                $covSec = $svcSections['coverage'] ?? [];
+                $covItems = !empty($covSec['items']) ? $covSec['items'] : [
+                    ['title' => 'Strategic Advisory', 'text' => 'Finding and securing the right solution at the right terms.'],
+                    ['title' => 'Documentation & Filing', 'text' => 'Preparing and verifying every legal and regulatory paper.'],
+                    ['title' => 'Coordination & Liaison', 'text' => 'Direct representation with authorities, developers and banks.'],
+                    ['title' => 'Due Diligence', 'text' => 'Verifying title, ownership and compliance before you commit.'],
+                ];
+                $trSec = $svcSections['trust'] ?? [];
+                $trStats = !empty($trSec['stats']) ? $trSec['stats'] : [
+                    ['figure' => '250+', 'label' => 'Properties Advised'],
+                    ['figure' => '98%', 'label' => 'Client Satisfaction'],
+                    ['figure' => '12+', 'label' => 'Combined Experience'],
+                ];
+                $trImg = trim((string) ($trSec['image'] ?? ''));
+                $pilSec = $svcSections['pillars'] ?? [];
+                $pilItems = !empty($pilSec['items']) ? $pilSec['items'] : [
+                    ['title' => 'No Sales Pressure', 'text' => 'We advise, we don’t push'],
+                    ['title' => 'Verified Options Only', 'text' => 'Every detail is checked'],
+                    ['title' => 'Ongoing Support', 'text' => 'We stay with you post-completion'],
+                ];
+                $banSec = $svcSections['banner'] ?? [];
+            @endphp
+            <!-- PANEL 3: OUR PROCESS (4 STEP CARDS) -->
+            <div id="tab-svc-process" class="svc-tab-panel hidden bg-white border border-[#E8E4DC] rounded-[10px] p-6 sm:p-8 shadow-[0_2px_8px_rgba(0,0,0,0.02)] space-y-6">
+                <div class="border-b border-[#E8E4DC] pb-4">
+                    <h3 class="font-playfair text-xl font-normal text-[#1C1B1A]">#3. Our Process (4 Step Cards)</h3>
+                    <p class="text-xs text-[#8C877F] mt-1">Edit the 4 numbered process steps shown right below the Hero section.</p>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <input type="text" name="sections[process][eyebrow]" value="{{ $procSec['eyebrow'] ?? 'How We Help' }}" placeholder="Eyebrow" class="px-3 py-2 rounded-[6px] bg-[#FAF8F5] border border-[#DCD6CC] text-xs">
+                    <input type="text" name="sections[process][heading]" value="{{ $procSec['heading'] ?? ('Our ' . ($page->title ?? 'Service') . ' Process') }}" placeholder="Heading" class="px-3 py-2 rounded-[6px] bg-[#FAF8F5] border border-[#DCD6CC] text-xs font-semibold">
+                    <input type="text" name="sections[process][subtitle]" value="{{ $procSec['subtitle'] ?? 'A clear, structured path from your first enquiry to keys in hand and beyond.' }}" placeholder="Subtitle" class="px-3 py-2 rounded-[6px] bg-[#FAF8F5] border border-[#DCD6CC] text-xs">
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    @foreach($procItems as $pIdx => $pIt)
+                        <div class="bg-[#FAF8F5] border border-[#E8E4DC] rounded-[8px] p-4 space-y-2.5">
+                            <div class="flex items-center gap-2">
+                                <input type="text" name="sections[process][items][{{ $pIdx }}][step]" value="{{ $pIt['step'] ?? sprintf('%02d', $pIdx + 1) }}" class="w-14 px-2 py-1.5 rounded bg-white border border-[#DCD6CC] text-xs font-mono text-center">
+                                <input type="text" name="sections[process][items][{{ $pIdx }}][title]" value="{{ $pIt['title'] ?? '' }}" placeholder="Step Title" class="flex-1 px-3 py-1.5 rounded bg-white border border-[#DCD6CC] text-xs font-semibold">
+                            </div>
+                            <input type="text" name="sections[process][items][{{ $pIdx }}][text]" value="{{ $pIt['text'] ?? '' }}" placeholder="Step Description" class="w-full px-3 py-1.5 rounded bg-white border border-[#DCD6CC] text-xs">
+                        </div>
+                    @endforeach
+                </div>
+            </div>
+
+            <!-- PANEL 4: WHAT WE COVER (4 SCOPE CARDS) -->
+            <div id="tab-svc-coverage" class="svc-tab-panel hidden bg-white border border-[#E8E4DC] rounded-[10px] p-6 sm:p-8 shadow-[0_2px_8px_rgba(0,0,0,0.02)] space-y-6">
+                <div class="border-b border-[#E8E4DC] pb-4">
+                    <h3 class="font-playfair text-xl font-normal text-[#1C1B1A]">#4. What We Cover (4 Cards)</h3>
+                    <p class="text-xs text-[#8C877F] mt-1">Edit the 4 service scope cards displayed in the What We Cover section.</p>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <input type="text" name="sections[coverage][eyebrow]" value="{{ $covSec['eyebrow'] ?? 'What We Cover' }}" placeholder="Eyebrow" class="px-3 py-2 rounded-[6px] bg-[#FAF8F5] border border-[#DCD6CC] text-xs">
+                    <input type="text" name="sections[coverage][heading]" value="{{ $covSec['heading'] ?? ('Our ' . ($page->title ?? 'Service') . ' Services') }}" placeholder="Heading" class="px-3 py-2 rounded-[6px] bg-[#FAF8F5] border border-[#DCD6CC] text-xs font-semibold">
+                    <input type="text" name="sections[coverage][subtitle]" value="{{ $covSec['subtitle'] ?? 'Independent advice and structured execution at every stage.' }}" placeholder="Subtitle" class="px-3 py-2 rounded-[6px] bg-[#FAF8F5] border border-[#DCD6CC] text-xs">
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    @foreach($covItems as $cIdx => $cIt)
+                        <div class="bg-[#FAF8F5] border border-[#E8E4DC] rounded-[8px] p-4 space-y-2.5">
+                            <input type="text" name="sections[coverage][items][{{ $cIdx }}][title]" value="{{ $cIt['title'] ?? '' }}" placeholder="Card Title" class="w-full px-3 py-1.5 rounded bg-white border border-[#DCD6CC] text-xs font-semibold">
+                            <input type="text" name="sections[coverage][items][{{ $cIdx }}][text]" value="{{ $cIt['text'] ?? '' }}" placeholder="Card Description" class="w-full px-3 py-1.5 rounded bg-white border border-[#DCD6CC] text-xs">
+                        </div>
+                    @endforeach
+                </div>
+            </div>
+
+            <!-- PANEL 5: WHY PROPERTY OWNERS TRUST US -->
+            <div id="tab-svc-trust" class="svc-tab-panel hidden bg-white border border-[#E8E4DC] rounded-[10px] p-6 sm:p-8 shadow-[0_2px_8px_rgba(0,0,0,0.02)] space-y-6">
+                <div class="border-b border-[#E8E4DC] pb-4">
+                    <h3 class="font-playfair text-xl font-normal text-[#1C1B1A]">#5. Why Property Owners Trust Us</h3>
+                    <p class="text-xs text-[#8C877F] mt-1">Edit the split stats section, copy, CTA button, and right-side showcase image.</p>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <input type="text" name="sections[trust][eyebrow]" value="{{ $trSec['eyebrow'] ?? 'Why Property Owners Trust Us' }}" placeholder="Eyebrow" class="px-3 py-2 rounded-[6px] bg-[#FAF8F5] border border-[#DCD6CC] text-xs">
+                    <input type="text" name="sections[trust][buttonText]" value="{{ $trSec['buttonText'] ?? 'Book Strategy Session' }}" placeholder="Button Text" class="px-3 py-2 rounded-[6px] bg-[#FAF8F5] border border-[#DCD6CC] text-xs">
+                </div>
+                <input type="text" name="sections[trust][heading]" value="{{ $trSec['heading'] ?? 'Every recommendation is independent, never commission driven.' }}" placeholder="Heading" class="w-full px-3 py-2 rounded-[6px] bg-[#FAF8F5] border border-[#DCD6CC] text-xs font-semibold">
+                <textarea name="sections[trust][body]" rows="3" class="w-full px-3 py-2 rounded-[6px] bg-[#FAF8F5] border border-[#DCD6CC] text-xs">{{ $trSec['body'] ?? 'We don’t work for a developer or a listing — we work for you. Every option we bring you has been checked against the market, not just the brochure.' }}</textarea>
+
+                <div class="flex flex-col sm:flex-row items-start sm:items-center gap-3 bg-[#FAF8F5] p-4 rounded-[8px] border border-[#E8E4DC]">
+                    <div class="w-24 h-16 rounded border border-[#DCD6CC] bg-white overflow-hidden shrink-0 flex items-center justify-center">
+                        @if($trImg !== '')
+                            <img src="{{ str_starts_with($trImg, 'http') ? $trImg : asset(ltrim($trImg, '/')) }}" alt="Trust Image" class="w-full h-full object-cover">
+                        @else
+                            <span class="text-[10px] text-[#8C877F]">No Img</span>
+                        @endif
+                    </div>
+                    <div class="flex-1 grid grid-cols-1 sm:grid-cols-2 gap-2 w-full">
+                        <input type="file" name="trust_image_file" accept="image/*" class="w-full text-xs text-[#4B4845] border border-[#DCD6CC] rounded p-1.5 bg-white">
+                        <input type="text" name="sections[trust][image]" value="{{ $trImg }}" placeholder="Or paste image path/URL (leave empty for placeholder)" class="w-full px-2.5 py-1.5 rounded border border-[#DCD6CC] text-xs font-mono bg-white">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    @foreach($trStats as $sIdx => $st)
+                        <div class="bg-[#FAF8F5] border border-[#E8E4DC] rounded-[8px] p-3 space-y-2">
+                            <input type="text" name="sections[trust][stats][{{ $sIdx }}][figure]" value="{{ $st['figure'] ?? '' }}" placeholder="250+" class="w-full px-2.5 py-1.5 rounded bg-white border border-[#DCD6CC] text-xs font-bold">
+                            <input type="text" name="sections[trust][stats][{{ $sIdx }}][label]" value="{{ $st['label'] ?? '' }}" placeholder="Properties Advised" class="w-full px-2.5 py-1.5 rounded bg-white border border-[#DCD6CC] text-xs">
+                        </div>
+                    @endforeach
+                </div>
+            </div>
+
+            <!-- PANEL 6: TRUST PILLARS & GOLD CONSULTATION BANNER -->
+            <div id="tab-svc-pillars" class="svc-tab-panel hidden bg-white border border-[#E8E4DC] rounded-[10px] p-6 sm:p-8 shadow-[0_2px_8px_rgba(0,0,0,0.02)] space-y-6">
+                <div class="border-b border-[#E8E4DC] pb-4">
+                    <h3 class="font-playfair text-xl font-normal text-[#1C1B1A]">#6. Trust Pillars &amp; Gold Consultation Banner</h3>
+                    <p class="text-xs text-[#8C877F] mt-1">Edit the 3 trust pillars strip and the full-width gold consultation banner.</p>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    @foreach($pilItems as $pilIdx => $pil)
+                        <div class="bg-[#FAF8F5] border border-[#E8E4DC] rounded-[8px] p-4 space-y-2">
+                            <input type="text" name="sections[pillars][items][{{ $pilIdx }}][title]" value="{{ $pil['title'] ?? '' }}" placeholder="Pillar Title" class="w-full px-2.5 py-1.5 rounded bg-white border border-[#DCD6CC] text-xs font-semibold">
+                            <input type="text" name="sections[pillars][items][{{ $pilIdx }}][text]" value="{{ $pil['text'] ?? '' }}" placeholder="Pillar Subtitle" class="w-full px-2.5 py-1.5 rounded bg-white border border-[#DCD6CC] text-xs">
+                        </div>
+                    @endforeach
+                </div>
+                <div class="bg-[#FAF8F5] border border-[#E8E4DC] rounded-[8px] p-4 space-y-3">
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-[#9E7B3B]">Gold Consultation Banner</h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <input type="text" name="sections[banner][heading]" value="{{ $banSec['heading'] ?? 'Ready to make your next property move?' }}" placeholder="Banner Heading" class="px-3 py-2 rounded-[6px] bg-white border border-[#DCD6CC] text-xs font-semibold">
+                        <input type="text" name="sections[banner][subtitle]" value="{{ $banSec['subtitle'] ?? 'Book a one-on-one strategy session with our advisory team.' }}" placeholder="Banner Subtitle" class="px-3 py-2 rounded-[6px] bg-white border border-[#DCD6CC] text-xs">
+                        <input type="text" name="sections[banner][buttonText]" value="{{ $banSec['buttonText'] ?? 'Book Strategy Session' }}" placeholder="Banner Button" class="px-3 py-2 rounded-[6px] bg-white border border-[#DCD6CC] text-xs">
+                    </div>
+                    @php $banImg = trim((string) ($banSec['image'] ?? '')); @endphp
+                    <div class="flex flex-col sm:flex-row items-start sm:items-center gap-3 bg-white p-3 rounded-[6px] border border-[#E8E4DC]">
+                        <div class="w-24 h-14 rounded border border-[#DCD6CC] bg-[#9E8250]/20 overflow-hidden shrink-0 flex items-center justify-center">
+                            @if($banImg !== '')
+                                <img src="{{ str_starts_with($banImg, 'http') ? $banImg : asset(ltrim($banImg, '/')) }}" alt="Banner Bg" class="w-full h-full object-cover">
+                            @else
+                                <span class="text-[10px] text-[#8C877F]">No Img</span>
+                            @endif
+                        </div>
+                        <div class="flex-1 grid grid-cols-1 sm:grid-cols-2 gap-2 w-full">
+                            <input type="file" name="banner_image_file" accept="image/*" class="w-full text-xs text-[#4B4845] border border-[#DCD6CC] rounded p-1 bg-[#FAF8F5]">
+                            <input type="text" name="sections[banner][image]" value="{{ $banImg }}" placeholder="Banner background image path/URL" class="w-full px-2.5 py-1.5 rounded border border-[#DCD6CC] text-xs font-mono">
+                        </div>
+                    </div>
                 </div>
             </div>
 

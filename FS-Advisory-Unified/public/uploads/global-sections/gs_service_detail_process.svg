@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" width="640" height="360">
+  <rect width="640" height="360" fill="#FFFFFF"/>
+  <text x="42" y="42" font-family="Inter, Arial, sans-serif" font-size="9" letter-spacing="1.5" fill="#88857F">How We Help</text>
+  <text x="42" y="70" font-family="Georgia, serif" font-size="22" fill="#B89562">Our <tspan fill="#1C1B1A">Advisory</tspan> Process</text>
+  <rect x="42" y="82" width="260" height="5" rx="2.5" fill="#E6DFD3"/>
+  <!-- 4 step cards (1 hovered gold) -->
+  <rect x="42" y="112" width="130" height="196" rx="6" fill="#FFFFFF" stroke="#E8E3DA" stroke-width="1.5"/>
+  <text x="58" y="138" font-family="Georgia, serif" font-size="10" fill="#B89562">01</text>
+  <rect x="58" y="152" width="24" height="24" rx="4" fill="#FAF5EC" stroke="#EADBCA"/>
+  <text x="58" y="232" font-family="Georgia, serif" font-size="12" fill="#B89562">Consultation</text>
+  <rect x="58" y="246" width="96" height="4" rx="2" fill="#DDD6CA"/>
+
+  <rect x="184" y="112" width="130" height="196" rx="6" fill="#B89562"/>
+  <text x="200" y="138" font-family="Georgia, serif" font-size="10" fill="#FFFFFF">02</text>
+  <rect x="200" y="152" width="24" height="24" rx="4" fill="#FFFFFF"/>
+  <text x="200" y="232" font-family="Georgia, serif" font-size="12" fill="#FFFFFF">Strategy</text>
+  <rect x="200" y="246" width="96" height="4" rx="2" fill="#FFFFFF" opacity="0.65"/>
+
+  <rect x="326" y="112" width="130" height="196" rx="6" fill="#FFFFFF" stroke="#E8E3DA" stroke-width="1.5"/>
+  <text x="342" y="138" font-family="Georgia, serif" font-size="10" fill="#B89562">03</text>
+  <rect x="342" y="152" width="24" height="24" rx="4" fill="#FAF5EC" stroke="#EADBCA"/>
+  <text x="342" y="232" font-family="Georgia, serif" font-size="12" fill="#B89562">Due Diligence</text>
+  <rect x="342" y="246" width="96" height="4" rx="2" fill="#DDD6CA"/>
+
+  <rect x="468" y="112" width="130" height="196" rx="6" fill="#FFFFFF" stroke="#E8E3DA" stroke-width="1.5"/>
+  <text x="484" y="138" font-family="Georgia, serif" font-size="10" fill="#B89562">04</text>
+  <rect x="484" y="152" width="24" height="24" rx="4" fill="#FAF5EC" stroke="#EADBCA"/>
+  <text x="484" y="232" font-family="Georgia, serif" font-size="12" fill="#B89562">Execution</text>
+  <rect x="484" y="246" width="96" height="4" rx="2" fill="#DDD6CA"/>
+</svg>

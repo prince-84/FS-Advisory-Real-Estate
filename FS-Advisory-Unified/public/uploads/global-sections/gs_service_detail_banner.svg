@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" width="640" height="360">
+  <rect width="640" height="360" fill="#FAF8F5"/>
+  <rect x="0" y="96" width="640" height="168" fill="#9E8250"/>
+  <text x="48" y="164" font-family="Georgia, serif" font-size="22" fill="#FFFFFF">Ready to make your next</text>
+  <text x="48" y="192" font-family="Georgia, serif" font-size="22" fill="#FFFFFF">property move?</text>
+  <text x="48" y="218" font-family="Inter, Arial, sans-serif" font-size="10" fill="#FFFFFF" opacity="0.9">Book a one-on-one strategy session with our advisory team.</text>
+  <rect x="424" y="160" width="168" height="44" rx="6" fill="#FFFFFF"/>
+  <text x="508" y="186" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="10" font-weight="600" fill="#B89562">Book Strategy Session</text>
+</svg>

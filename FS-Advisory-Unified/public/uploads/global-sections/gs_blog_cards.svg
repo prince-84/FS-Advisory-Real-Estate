@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" width="640" height="360">
+  <rect width="640" height="360" fill="#FAF8F5"/>
+  <!-- Centered Header -->
+  <text x="320" y="34" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="10" font-weight="600" letter-spacing="3" fill="#C5A47E">LATEST NEWS &amp; BLOG</text>
+  <text x="320" y="60" text-anchor="middle" font-family="Georgia, serif" font-size="22" fill="#1C1B1A">News &amp; Perspectives</text>
+  <rect x="200" y="72" width="240" height="6" rx="3" fill="#DDD6CA"/>
+
+  <!-- Left Large Card -->
+  <rect x="36" y="96" width="276" height="236" rx="6" fill="#FFFFFF" stroke="#E8E3DA" stroke-width="1.5"/>
+  <rect x="37" y="97" width="274" height="150" rx="5" fill="#D8CFC2"/>
+  <!-- Architectural silhouette on left card -->
+  <rect x="76" y="135" width="68" height="112" fill="#8C7E6A" opacity="0.55"/>
+  <rect x="160" y="120" width="84" height="127" fill="#6F6353" opacity="0.65"/>
+  <rect x="37" y="227" width="274" height="20" fill="#B89562" opacity="0.22"/>
+  <text x="174" y="274" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="8" font-weight="600" letter-spacing="2" fill="#C5A47E">LAUNCHES</text>
+  <text x="174" y="295" text-anchor="middle" font-family="Georgia, serif" font-size="12" fill="#1C1B1A">START OF SALES: HILLSEDGE</text>
+  <path d="M290 318 L298 310 M298 310 H292 M298 310 V316" stroke="#C5A47E" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+
+  <!-- Right Top Horizontal Card -->
+  <rect x="328" y="96" width="276" height="110" rx="6" fill="#FFFFFF" stroke="#E8E3DA" stroke-width="1.5"/>
+  <rect x="329" y="97" width="112" height="108" rx="5" fill="#C9BEB0"/>
+  <rect x="355" y="114" width="54" height="91" fill="#5A6B7C" opacity="0.55"/>
+  <text x="522" y="136" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="8" font-weight="600" letter-spacing="2" fill="#C5A47E">WATERFRONT</text>
+  <text x="522" y="156" text-anchor="middle" font-family="Georgia, serif" font-size="10.5" fill="#1C1B1A">PRELAUNCH: LIV</text>
+  <text x="522" y="170" text-anchor="middle" font-family="Georgia, serif" font-size="10.5" fill="#1C1B1A">MARITIME</text>
+  <path d="M584 192 L592 184 M592 184 H586 M592 184 V190" stroke="#C5A47E" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+
+  <!-- Right Bottom Horizontal Card -->
+  <rect x="328" y="222" width="276" height="110" rx="6" fill="#FFFFFF" stroke="#E8E3DA" stroke-width="1.5"/>
+  <rect x="329" y="223" width="112" height="108" rx="5" fill="#D5CCB9"/>
+  <rect x="344" y="242" width="80" height="50" fill="#7D8B99" opacity="0.45"/>
+  <rect x="329" y="292" width="112" height="39" fill="#93A37E" opacity="0.55"/>
+  <text x="522" y="262" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="8" font-weight="600" letter-spacing="2" fill="#C5A47E">MARKET REPORT</text>
+  <text x="522" y="282" text-anchor="middle" font-family="Georgia, serif" font-size="10.5" fill="#1C1B1A">DUBAI REAL ESTATE</text>
+  <text x="522" y="296" text-anchor="middle" font-family="Georgia, serif" font-size="10.5" fill="#1C1B1A">MARKET IN 2024</text>
+  <path d="M584 318 L592 310 M592 310 H586 M592 310 V316" stroke="#C5A47E" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+</svg>

@@ -19,6 +19,11 @@
     $secondaryBtnUrl = $heroContent['secondaryButtonUrl'] ?? '/opportunities';
 @endphp
 
+@include('partials.global_sections.render', ['selectedSections' => $page->global_sections ?? [], 'slot' => 'before:HeroSection'])
+@include('partials.global_sections.render', ['selectedSections' => $page->global_sections ?? [], 'slot' => 'before:hero'])
+@include('partials.global_sections.render', ['selectedSections' => $page->global_sections ?? [], 'slot' => 'before:serv-hero'])
+@include('partials.global_sections.render', ['selectedSections' => $page->global_sections ?? [], 'slot' => 'before:LegalHeaderSection'])
+
 <!-- 1. LUXURY HERO SHOWCASE SECTION (MATCHING FIXED PAGES) -->
 <section class="relative w-full min-h-[85vh] flex items-center overflow-hidden bg-[#F9F7F2]">
     <!-- Background / Right Image Container -->
@@ -131,6 +136,10 @@
     }
 @endphp
 
+@include('partials.global_sections.render', ['selectedSections' => $page->global_sections ?? [], 'slot' => 'before:FullContentSection'])
+@include('partials.global_sections.render', ['selectedSections' => $page->global_sections ?? [], 'slot' => 'before:serv-content'])
+@include('partials.global_sections.render', ['selectedSections' => $page->global_sections ?? [], 'slot' => 'before:LegalContentSection'])
+
 @if(count($displayBlocks) > 0)
 <section class="w-full bg-white py-16 lg:py-24">
     <div class="max-w-[1240px] mx-auto px-6 sm:px-10 lg:px-16 space-y-12">
@@ -180,10 +189,10 @@
 </section>
 @endif
 
-<!-- 3. Page-Specific FAQs Accordion -->
-@include('partials.page_faqs')
+@include('partials.global_sections.render', ['selectedSections' => $page->global_sections ?? [], 'slot' => 'before:FaqSection'])
+@include('partials.global_sections.render', ['selectedSections' => $page->global_sections ?? [], 'slot' => 'bottom'])
 
-<!-- 4. Dynamic Selected Global Sections (Preserving User-Defined Position Order) -->
-@include('partials.global_sections.render', ['selectedSections' => $page->global_sections ?? []])
+<!-- 3. Page-Specific FAQs Accordion (Always above footer, below all other sections) -->
+@include('partials.page_faqs')
 
 @endsection

@@ -182,12 +182,13 @@ class AdminServicePageController extends Controller
             'content' => $heroContent,
         ]);
 
-        // 4. Create Content Block (Summernote Rich HTML)
+        // 4. Create Content Block (Summernote Rich HTML + Structured Service Sections)
         $contentBlockData = [
             'heading' => $validated['content_title'] ?: 'Overview & Strategic Methodology',
             'title' => $validated['content_title'] ?: 'Overview & Strategic Methodology',
             'subtitle' => $validated['content_subtitle'] ?: 'IN-DEPTH ADVISORY SCOPE',
             'body' => $validated['content_body'] ?: '',
+            'sections' => $this->extractServiceSections($request),
         ];
 
         PageBlock::create([
@@ -365,7 +366,9 @@ class AdminServicePageController extends Controller
             ?? $page->blocks->firstWhere('section_key', 'serv-hero');
 
         $heroContent = $heroBlock ? ($heroBlock->content ?? []) : [];
-        $heroImagePath = $validated['hero_image'] ?: ($heroContent['image'] ?? ($heroContent['images'][0]['url'] ?? '/servicehero.png'));
+        $heroImagePath = array_key_exists('hero_image', $validated)
+            ? trim((string) ($validated['hero_image'] ?? ''))
+            : ($heroContent['image'] ?? ($heroContent['images'][0]['url'] ?? ''));
 
         if ($request->hasFile('hero_image_file')) {
             $file = $request->file('hero_image_file');
@@ -427,6 +430,9 @@ class AdminServicePageController extends Controller
         $contentTextOnly = trim(strip_tags($rawContentBody, '<img><iframe><video><audio><svg>'));
         $contentHasMedia = (bool) preg_match('/<(img|iframe|video|audio|svg)/i', $rawContentBody);
         $contentBlockData['body'] = (!$contentHasMedia && $contentTextOnly === '') ? '' : $rawContentBody;
+        if ($request->has('sections') && is_array($request->input('sections'))) {
+            $contentBlockData['sections'] = $this->extractServiceSections($request, $contentBlockData['sections'] ?? []);
+        }
 
         if ($contentBlockModel) {
             $contentBlockModel->update([
@@ -508,5 +514,117 @@ class AdminServicePageController extends Controller
         $page->delete();
 
         return redirect()->route('admin.services.pages.index')->with('success', "Service page '{$title}' deleted successfully.");
+    }
+
+    /**
+     * Extract structured Service Detail sections (Process, Coverage, Trust, Pillars, Banner) from request.
+     */
+    protected function extractServiceSections(Request $request, array $existing = []): array
+    {
+        $input = $request->input('sections', []);
+        if (!is_array($input) || empty($input)) {
+            return $existing;
+        }
+
+        $sections = $existing;
+
+        if (isset($input['process']) && is_array($input['process'])) {
+            $sections['process'] = [
+                'eyebrow' => trim((string) ($input['process']['eyebrow'] ?? '')),
+                'heading' => trim((string) ($input['process']['heading'] ?? '')),
+                'subtitle' => trim((string) ($input['process']['subtitle'] ?? '')),
+                'items' => array_values(array_map(function ($it, $idx) {
+                    return [
+                        'step' => trim((string) ($it['step'] ?? sprintf('%02d', $idx + 1))),
+                        'title' => trim((string) ($it['title'] ?? '')),
+                        'text' => trim((string) ($it['text'] ?? '')),
+                        'featured' => $idx === 1,
+                    ];
+                }, $input['process']['items'] ?? [], array_keys($input['process']['items'] ?? []))),
+            ];
+        }
+
+        if (isset($input['coverage']) && is_array($input['coverage'])) {
+            $sections['coverage'] = [
+                'eyebrow' => trim((string) ($input['coverage']['eyebrow'] ?? '')),
+                'heading' => trim((string) ($input['coverage']['heading'] ?? '')),
+                'subtitle' => trim((string) ($input['coverage']['subtitle'] ?? '')),
+                'items' => array_values(array_map(function ($it) {
+                    return [
+                        'title' => trim((string) ($it['title'] ?? '')),
+                        'text' => trim((string) ($it['text'] ?? '')),
+                    ];
+                }, $input['coverage']['items'] ?? [])),
+            ];
+        }
+
+        if (isset($input['trust']) && is_array($input['trust'])) {
+            $trustImg = trim((string) ($input['trust']['image'] ?? ($existing['trust']['image'] ?? '')));
+            if ($request->hasFile('trust_image_file')) {
+                $file = $request->file('trust_image_file');
+                if ($file->isValid()) {
+                    $destPath = public_path('uploads/services');
+                    if (!file_exists($destPath)) {
+                        mkdir($destPath, 0755, true);
+                    }
+                    $ext = $file->getClientOriginalExtension() ?: 'jpg';
+                    $cleanName = Str::slug(pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME));
+                    $fileName = time() . '_trust_' . $cleanName . '.' . $ext;
+                    $file->move($destPath, $fileName);
+                    $trustImg = '/uploads/services/' . $fileName;
+                }
+            }
+
+            $sections['trust'] = [
+                'eyebrow' => trim((string) ($input['trust']['eyebrow'] ?? '')),
+                'heading' => trim((string) ($input['trust']['heading'] ?? '')),
+                'body' => trim((string) ($input['trust']['body'] ?? '')),
+                'buttonText' => trim((string) ($input['trust']['buttonText'] ?? 'Book Strategy Session')),
+                'image' => $trustImg,
+                'stats' => array_values(array_map(function ($st) {
+                    return [
+                        'figure' => trim((string) ($st['figure'] ?? '')),
+                        'label' => trim((string) ($st['label'] ?? '')),
+                    ];
+                }, $input['trust']['stats'] ?? [])),
+            ];
+        }
+
+        if (isset($input['pillars']) && is_array($input['pillars'])) {
+            $sections['pillars'] = [
+                'items' => array_values(array_map(function ($it) {
+                    return [
+                        'title' => trim((string) ($it['title'] ?? '')),
+                        'text' => trim((string) ($it['text'] ?? '')),
+                    ];
+                }, $input['pillars']['items'] ?? [])),
+            ];
+        }
+
+        if (isset($input['banner']) && is_array($input['banner'])) {
+            $bannerImg = trim((string) ($input['banner']['image'] ?? ($existing['banner']['image'] ?? '')));
+            if ($request->hasFile('banner_image_file')) {
+                $file = $request->file('banner_image_file');
+                if ($file->isValid()) {
+                    $destPath = public_path('uploads/services');
+                    if (!file_exists($destPath)) {
+                        mkdir($destPath, 0755, true);
+                    }
+                    $ext = $file->getClientOriginalExtension() ?: 'jpg';
+                    $cleanName = Str::slug(pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME));
+                    $fileName = time() . '_banner_' . $cleanName . '.' . $ext;
+                    $file->move($destPath, $fileName);
+                    $bannerImg = '/uploads/services/' . $fileName;
+                }
+            }
+            $sections['banner'] = [
+                'heading' => trim((string) ($input['banner']['heading'] ?? '')),
+                'subtitle' => trim((string) ($input['banner']['subtitle'] ?? '')),
+                'buttonText' => trim((string) ($input['banner']['buttonText'] ?? 'Book Strategy Session')),
+                'image' => $bannerImg,
+            ];
+        }
+
+        return $sections;
     }
 }

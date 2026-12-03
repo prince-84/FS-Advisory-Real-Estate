@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" width="640" height="360">
+  <defs>
+    <linearGradient id="goldBg" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#B89562"/>
+      <stop offset="50%" stop-color="#C5A47E"/>
+      <stop offset="100%" stop-color="#9E8250"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="360" fill="url(#goldBg)"/>
+  <g stroke="#FFFFFF" stroke-width="1.4" fill="none" opacity="0.28">
+    <rect x="420" y="190" width="28" height="170"/>
+    <path d="M460 360 V140 Q495 170 490 360"/>
+    <path d="M518 360 V90 L526 52 L534 90 V360"/>
+    <path d="M555 360 V150 L585 130 V360"/>
+  </g>
+  <text x="52" y="138" font-family="Georgia, serif" font-size="30" fill="#FFFFFF">Prompt consultation</text>
+  <text x="52" y="170" font-family="Inter, Arial, sans-serif" font-size="13" fill="#FFFFFF" opacity="0.92">Fill in the form and our agent will contact you shortly.</text>
+  <rect x="52" y="198" width="144" height="40" rx="4" fill="#FFFFFF"/>
+  <text x="124" y="222" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="600" letter-spacing="1.2" fill="#B89562">ENQUIRE NOW</text>
+</svg>

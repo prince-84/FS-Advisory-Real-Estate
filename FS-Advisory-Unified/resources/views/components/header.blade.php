@@ -6,7 +6,7 @@
         </a>
 
         <!-- Desktop Navigation -->
-        <nav class="hidden lg:flex items-center space-x-5 xl:space-x-8 2xl:space-x-10">
+        <nav class="hidden lg:flex items-center space-x-4 xl:space-x-6 2xl:space-x-8">
             @php
                 $current = request()->route()?->getName() ?? '';
             @endphp
@@ -60,11 +60,15 @@
                 @endif
             </a>
 
-            <a href="{{ route('kyc') }}" class="font-inter font-normal text-[11px] leading-[100%] tracking-[0.05em] uppercase transition-colors duration-200 relative py-1 {{ in_array($current, ['kyc', 'kyc-form']) ? 'text-[#BFA16A]' : 'text-[#4A4843] hover:text-[#BFA16A]' }}">
+            <a href="{{ route('kyc') }}" class="font-inter font-normal text-[11px] leading-[100%] tracking-[0.05em] uppercase transition-colors duration-200 relative py-1 whitespace-nowrap {{ in_array($current, ['kyc', 'kyc-form']) ? 'text-[#BFA16A]' : 'text-[#4A4843] hover:text-[#BFA16A]' }}">
                 KYC FORM
                 @if(in_array($current, ['kyc', 'kyc-form']))
                     <span class="absolute bottom-0 left-0 w-full h-[1.5px] bg-[#BFA16A] rounded-full"></span>
                 @endif
+            </a>
+
+            <a href="https://propertirs.fsadvisory.ae" target="_blank" rel="noopener noreferrer" class="font-inter font-normal text-[11px] leading-[100%] tracking-[0.05em] uppercase transition-colors duration-200 relative py-1 whitespace-nowrap text-[#4A4843] hover:text-[#BFA16A]">
+                BUY &amp; SELL
             </a>
         </nav>
 
@@ -97,6 +101,7 @@
         <a href="{{ route('services') }}" class="block font-inter text-sm uppercase py-2 {{ $current === 'services' ? 'text-[#BFA16A] font-bold' : 'text-[#4A4843]' }}">Services</a>
         <a href="{{ route('contact') }}" class="block font-inter text-sm uppercase py-2 {{ $current === 'contact' ? 'text-[#BFA16A] font-bold' : 'text-[#4A4843]' }}">Contact</a>
         <a href="{{ route('kyc') }}" class="block font-inter text-sm uppercase py-2 {{ in_array($current, ['kyc', 'kyc-form']) ? 'text-[#BFA16A] font-bold' : 'text-[#4A4843]' }}">KYC Form</a>
+        <a href="https://propertirs.fsadvisory.ae" target="_blank" rel="noopener noreferrer" class="block font-inter text-sm uppercase py-2 text-[#4A4843] hover:text-[#BFA16A]">Buy &amp; Sell</a>
         <div class="pt-2">
             <button onclick="toggleMobileMenu(); openBookingModal();" class="w-full py-3 rounded-[6px] bg-gradient-to-r from-[#C5A47E] to-[#B89562] text-white text-xs font-bold tracking-widest uppercase">
                 BOOK STRATEGY SESSION

@@ -356,11 +356,11 @@
     </div>
 </section>
 
-<!-- Page-Specific FAQs Accordion -->
-@include('partials.page_faqs')
+@include('partials.global_sections.render', ['selectedSections' => $page->global_sections ?? [], 'slot' => 'before:FaqSection'])
+@include('partials.global_sections.render', ['selectedSections' => $page->global_sections ?? [], 'slot' => 'bottom'])
 
-<!-- 3. INCLUDED DYNAMIC GLOBAL SECTIONS -->
-@include('partials.global_sections.render', ['selectedSections' => $page->global_sections ?? []])
+<!-- Page-Specific FAQs Accordion (Always above footer, below all other sections) -->
+@include('partials.page_faqs')
 
 <style>
     /* 2-Column Responsive Layout with Sticky Sidebar */

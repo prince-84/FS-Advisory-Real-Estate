@@ -182,3 +182,55 @@
   float: right;
   margin: 0.5rem 0 1rem 1.5rem;
 }
+
+/* Tables added via Summernote WYSIWYG across all rich-text containers */
+.rich-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  margin: 1.5rem 0;
+  -webkit-overflow-scrolling: touch;
+}
+
+:is(.rich-text-content, .insight-rich-content, .service-rich-content) table {
+  width: 100% !important;
+  border-collapse: collapse !important;
+  margin: 1.5rem 0 !important;
+  font-family: 'Inter', sans-serif;
+  font-size: 0.925rem;
+  line-height: 1.6;
+  color: #2C2A29;
+  background-color: #FFFFFF;
+  border: 1px solid #E2DDD3 !important;
+}
+
+.rich-table-wrap table {
+  margin: 0 !important;
+}
+
+:is(.rich-text-content, .insight-rich-content, .service-rich-content) :is(th, td) {
+  border: 1px solid #E2DDD3 !important;
+  padding: 0.75rem 1rem !important;
+  text-align: left;
+  vertical-align: top;
+}
+
+:is(.rich-text-content, .insight-rich-content, .service-rich-content) th {
+  background-color: #F9F7F2;
+  color: #1C1B1A;
+  font-weight: 600;
+  border-bottom: 2px solid #D9CEBC !important;
+}
+
+:is(.rich-text-content, .insight-rich-content, .service-rich-content) tbody tr:nth-child(even) td {
+  background-color: #FCFBF8;
+}
+
+:is(.rich-text-content, .insight-rich-content, .service-rich-content) :is(th, td) p {
+  margin-bottom: 0.25rem;
+  font-size: inherit;
+  line-height: inherit;
+}
+
+:is(.rich-text-content, .insight-rich-content, .service-rich-content) :is(th, td) p:last-child {
+  margin-bottom: 0;
+}

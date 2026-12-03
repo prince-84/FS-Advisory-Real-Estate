@@ -98,6 +98,16 @@
         </div>
     </section>
 
+    <!-- 1.5 TRANSPARENT PROCESS STEPS SECTION (BELOW HERO) -->
+    @php
+        $stepsBlock = $blocks['ServicesStepsSection'] ?? $blocks['services-steps'] ?? [];
+        $stepsBlockModel = $page?->blocks->firstWhere('section_key', 'ServicesStepsSection') ?? $page?->blocks->firstWhere('id', 'services-steps');
+        $showStepsBlock = !$stepsBlockModel || $stepsBlockModel->is_visible !== false;
+    @endphp
+    @if($showStepsBlock)
+        @include('partials.services_steps_section', ['stepsBlock' => $stepsBlock])
+    @endif
+
     <!-- 6 DISCIPLINES GRID (MATCHING IMAGE 2) -->
     <section id="services-list" class="w-full bg-white py-14 sm:py-20 lg:py-28 ">
         <div class="max-w-[1440px] mx-auto px-6 sm:px-12 lg:px-16 xl:px-20">
@@ -229,6 +239,21 @@
         </div>
     </section>
 
+    <!-- 2.5 THE DIFFERENCE SECTION (BELOW CARDS) -->
+    @php
+        $diffBlock = $blocks['ServicesDifferenceSection'] ?? $blocks['services-difference'] ?? [];
+        $diffBlockModel = $page?->blocks->firstWhere('section_key', 'ServicesDifferenceSection') ?? $page?->blocks->firstWhere('id', 'services-difference');
+        $showDiffBlock = !$diffBlockModel || $diffBlockModel->is_visible !== false;
+    @endphp
+    @if($showDiffBlock)
+        @include('partials.services_difference_section', ['diffBlock' => $diffBlock])
+    @endif
+
+    @include('partials.global_sections.render', ['selectedSections' => $page->global_sections ?? [], 'slot' => 'before:FullContentSection'])
+
+    <!-- In-Depth Full Content Section (CMS) -->
+    @include('partials.full_content')
+
     <!-- SECTION 3: NEED A SERVICE TAILORED BANNER (MATCHING REFERENCE IMAGE) -->
     <section class="w-full bg-white py-16 sm:py-20 lg:py-24">
         <div class="max-w-[1440px] mx-auto px-6 sm:px-12 lg:px-16 xl:px-20">
@@ -258,13 +283,12 @@
         </div>
     </section>
 
-    <!-- In-Depth Full Content Section (CMS) -->
-    @include('partials.full_content')
+    @include('partials.global_sections.render', ['selectedSections' => $page->global_sections ?? [], 'slot' => 'before:FaqSection'])
 
     <!-- Frequently Asked Questions (CMS) -->
     @include('partials.page_faqs')
 
     <!-- Dynamic Selected Global Sections (Preserving User-Defined Position Order) -->
-    @include('partials.global_sections.render', ['selectedSections' => $page->global_sections ?? []])
+    @include('partials.global_sections.render', ['selectedSections' => $page->global_sections ?? [], 'slot' => 'bottom'])
 
 @endsection

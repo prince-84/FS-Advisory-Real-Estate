@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" width="640" height="360">
+  <rect width="640" height="360" fill="#FFFFFF"/>
+  <g text-anchor="middle">
+    <circle cx="120" cy="140" r="18" fill="none" stroke="#BFA16A" stroke-width="2"/>
+    <text x="120" y="188" font-family="Georgia, serif" font-size="16" fill="#B89562">No Sales Pressure</text>
+    <text x="120" y="210" font-family="Inter, Arial, sans-serif" font-size="10" fill="#88857F">We advise, we don’t push</text>
+
+    <circle cx="320" cy="140" r="18" fill="none" stroke="#BFA16A" stroke-width="2"/>
+    <text x="320" y="188" font-family="Georgia, serif" font-size="16" fill="#B89562">Verified Options Only</text>
+    <text x="320" y="210" font-family="Inter, Arial, sans-serif" font-size="10" fill="#88857F">Every detail is checked</text>
+
+    <circle cx="520" cy="140" r="18" fill="none" stroke="#BFA16A" stroke-width="2"/>
+    <text x="520" y="188" font-family="Georgia, serif" font-size="16" fill="#B89562">Ongoing Support</text>
+    <text x="520" y="210" font-family="Inter, Arial, sans-serif" font-size="10" fill="#88857F">We stay with you post-completion</text>
+  </g>
+</svg>
