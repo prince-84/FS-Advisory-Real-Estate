@@ -146,7 +146,8 @@
     </div>
 </section>
 
-<!-- 2. ADVISORY FRAMEWORK SECTION -->
+{{--
+<!-- 2. ADVISORY FRAMEWORK SECTION (COMMENTED OUT) -->
 <section class="w-full bg-white py-16 sm:py-20 lg:py-24 border-b border-[#E8E3DA]">
     <div class="max-w-[1440px] mx-auto px-8 sm:px-12 lg:px-16 xl:px-20">
         
@@ -203,7 +204,7 @@
     </div>
 </section>
 
-<!-- 3. WHO WE WORK WITH (IMAGE 2 DESIGN) -->
+<!-- 3. WHO WE WORK WITH (COMMENTED OUT) -->
 <section class="w-full bg-[#F8F6F2] py-16 sm:py-20 lg:py-24">
     <div class="w-full max-w-[1440px] mx-auto px-8 sm:px-12 lg:px-16 xl:px-20 space-y-12 lg:space-y-16">
         
@@ -242,11 +243,364 @@
 
     </div>
 </section>
+--}}
+
+@php
+    $advSections = ($blocks['FullContentSection']['sections'] ?? $blocks['advisory-sections'] ?? []);
+
+    // Section 2: Our Process (4 numbered cards)
+    $processSec = $advSections['process'] ?? [];
+    $processEyebrow = $processSec['eyebrow'] ?? 'How We Help';
+    $processHeading = $processSec['heading'] ?? 'Our Property Advisory Process';
+    $processSubtitle = $processSec['subtitle'] ?? 'A clear, structured path from your first enquiry to keys in hand and beyond.';
+    $processSteps = !empty($processSec['items']) && is_array($processSec['items']) ? $processSec['items'] : [
+        ['step' => '01', 'title' => 'Consultation', 'text' => 'We understand your budget, purpose and preferred locations.'],
+        ['step' => '02', 'title' => 'Property Search', 'text' => 'We shortlist verified properties that match your criteria.'],
+        ['step' => '03', 'title' => 'Due Diligence', 'text' => 'We check title, developer track record and true market value.'],
+        ['step' => '04', 'title' => 'Closing & Handover', 'text' => 'We coordinate DLD transfers, contracts and ongoing support.'],
+    ];
+    $procWords = preg_split('/\s+/', trim(strip_tags($processHeading)), -1, PREG_SPLIT_NO_EMPTY);
+    $procWordCount = count($procWords);
+
+    // Section 3: What We Cover (4 scope cards)
+    $coverageSec = $advSections['coverage'] ?? [];
+    $coverageEyebrow = $coverageSec['eyebrow'] ?? 'What We Cover';
+    $coverageHeading = $coverageSec['heading'] ?? 'Our Advisory Services';
+    $coverageSubtitle = $coverageSec['subtitle'] ?? 'Independent advice and structured execution at every stage.';
+    $coverageItems = !empty($coverageSec['items']) && is_array($coverageSec['items']) ? $coverageSec['items'] : [
+        ['title' => 'Property Buying', 'text' => 'Finding and securing the right property at the right price.'],
+        ['title' => 'Property Selling', 'text' => 'Realistic valuation, qualified buyers and clean execution.'],
+        ['title' => 'Portfolio Strategy', 'text' => 'Long-term allocation, rental yield and capital growth planning.'],
+        ['title' => 'Due Diligence', 'text' => 'Verifying title, escrow accounts and developer track records.'],
+    ];
+
+    // Section 4: Why Property Owners Trust Us (Split Stats + Image Frame)
+    $trustSec = $advSections['trust'] ?? [];
+    $trustEyebrow = $trustSec['eyebrow'] ?? 'Why Property Owners Trust Us';
+    $trustHeading = $trustSec['heading'] ?? 'Every recommendation is independent, never commission driven.';
+    $trustBody = $trustSec['body'] ?? 'We don’t work for a developer or a listing — we work for you. Every property we bring you has been checked against the market, not just the brochure.';
+    $trustBtnText = $trustSec['buttonText'] ?? 'Book Strategy Session';
+    $rawTrustImg = trim((string) ($trustSec['image'] ?? ''));
+    $trustImgSrc = $rawTrustImg !== '' ? (str_starts_with($rawTrustImg, 'http') ? $rawTrustImg : asset(ltrim($rawTrustImg, '/'))) : '';
+    $trustStats = !empty($trustSec['stats']) && is_array($trustSec['stats']) ? $trustSec['stats'] : [
+        ['figure' => '250+', 'label' => 'Properties Advised'],
+        ['figure' => '98%', 'label' => 'Client Satisfaction'],
+        ['figure' => '12+', 'label' => 'Combined Experience'],
+    ];
+    $trustWords = preg_split('/\s+/', trim(strip_tags($trustHeading)), -1, PREG_SPLIT_NO_EMPTY);
+
+    // Section 5: 3 Trust Pillars Strip
+    $pillarsSec = $advSections['pillars'] ?? [];
+    $pillarItems = !empty($pillarsSec['items']) && is_array($pillarsSec['items']) ? $pillarsSec['items'] : [
+        ['title' => 'No Sales Pressure', 'text' => 'We advise, we don’t push'],
+        ['title' => 'Verified Listings Only', 'text' => 'Every detail is checked'],
+        ['title' => 'Ongoing Support', 'text' => 'We stay with you post-purchase'],
+    ];
+
+    // Section 6: Gold Consultation Banner
+    $bannerSec = $advSections['banner'] ?? [];
+    $bannerHeading = $bannerSec['heading'] ?? 'Ready to make your next property move?';
+    $bannerSubtitle = $bannerSec['subtitle'] ?? 'Book a one-on-one strategy session with our advisory team.';
+    $bannerBtnText = $bannerSec['buttonText'] ?? 'Book Strategy Session';
+    $rawBannerImg = trim((string) ($bannerSec['image'] ?? ''));
+    $bannerImgSrc = $rawBannerImg !== '' ? (str_starts_with($rawBannerImg, 'http') ? $rawBannerImg : asset(ltrim($rawBannerImg, '/'))) : '';
+@endphp
+
+<!-- 2. OUR PROCESS (4 NUMBERED STEP CARDS - PDF UI) -->
+<section class="w-full bg-white py-16 sm:py-20 lg:py-24 border-b border-[#E8E3DA]">
+    <div class="max-w-[1440px] mx-auto px-6 sm:px-12 lg:px-16 xl:px-20 space-y-12">
+        <div class="max-w-2xl space-y-2.5">
+            <span class="font-inter text-xs sm:text-sm font-medium tracking-[0.15em] text-[#88857F] block">
+                {{ $processEyebrow }}
+            </span>
+            <h2 class="font-playfair text-3xl sm:text-4xl font-normal text-[#1C1B1A] leading-tight">
+                @if($procWordCount >= 3)
+                    <span class="text-[#B89562]">{{ $procWords[0] }}</span>
+                    <span> {{ implode(' ', array_slice($procWords, 1, -1)) }} </span>
+                    <span class="text-[#B89562]">{{ $procWords[$procWordCount - 1] }}</span>
+                @elseif($procWordCount === 2)
+                    <span class="text-[#B89562]">{{ $procWords[0] }}</span>
+                    <span> {{ $procWords[1] }}</span>
+                @else
+                    <span class="text-[#B89562]">{{ $processHeading }}</span>
+                @endif
+            </h2>
+            @if(!empty($processSubtitle))
+                <p class="font-inter font-light text-sm text-[#666461] leading-relaxed">
+                    {{ $processSubtitle }}
+                </p>
+            @endif
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            @foreach($processSteps as $sIdx => $step)
+                @php
+                    $stepNum = $step['step'] ?? sprintf('%02d', $sIdx + 1);
+                @endphp
+                <div class="group rounded-[6px] p-7 sm:p-8 border bg-white border-[#E8E3DA] hover:bg-[#B89562] hover:border-[#B89562] hover:shadow-md transition-all duration-300 flex flex-col justify-between min-h-[230px]">
+                    <div class="space-y-5">
+                        <span class="font-cinzel text-xs font-semibold tracking-widest block text-[#B89562] group-hover:text-white/90 transition-colors">
+                            {{ $stepNum }}
+                        </span>
+                        <div class="w-10 h-10 rounded-[6px] flex items-center justify-center bg-[#FAF5EC] text-[#BFA16A] border border-[#EADBCA] group-hover:bg-white group-hover:text-[#B89562] group-hover:border-white transition-colors">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="pt-6 space-y-2">
+                        <h3 class="font-playfair text-lg font-medium text-[#B89562] group-hover:text-white transition-colors">
+                            {{ $step['title'] ?? '' }}
+                        </h3>
+                        <p class="font-inter text-xs leading-relaxed text-[#666461] group-hover:text-white/90 transition-colors">
+                            {{ $step['text'] ?? '' }}
+                        </p>
+                    </div>
+                </div>
+            @endforeach
+        </div>
+    </div>
+</section>
+
+<!-- 3. WHAT WE COVER (4 SERVICE SCOPE CARDS - PDF UI) -->
+<section class="w-full bg-[#FAF8F5] py-16 sm:py-20 lg:py-24 border-b border-[#E8E3DA]">
+    <div class="max-w-[1440px] mx-auto px-6 sm:px-12 lg:px-16 xl:px-20 space-y-12">
+        <div class="text-center max-w-2xl mx-auto space-y-2.5">
+            <span class="font-inter text-xs sm:text-sm font-medium tracking-[0.15em] text-[#88857F] block">
+                {{ $coverageEyebrow }}
+            </span>
+            <h2 class="font-playfair text-3xl sm:text-4xl font-normal text-[#B89562] leading-tight">
+                {{ $coverageHeading }}
+            </h2>
+            @if(!empty($coverageSubtitle))
+                <p class="font-inter font-light text-sm text-[#666461] leading-relaxed">
+                    {{ $coverageSubtitle }}
+                </p>
+            @endif
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            @foreach($coverageItems as $cov)
+                <div class="bg-white border border-[#E8E3DA] hover:border-[#C5A47E] rounded-[6px] p-7 space-y-4 transition-all duration-300 shadow-2xs hover:shadow-md">
+                    <div class="w-10 h-10 rounded-[6px] bg-[#FAF5EC] border border-[#EADBCA] text-[#BFA16A] flex items-center justify-center">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
+                        </svg>
+                    </div>
+                    <h3 class="font-playfair text-lg font-medium text-[#1C1B1A]">
+                        {{ $cov['title'] ?? '' }}
+                    </h3>
+                    <p class="font-inter text-xs text-[#666461] leading-relaxed">
+                        {{ $cov['text'] ?? '' }}
+                    </p>
+                </div>
+            @endforeach
+        </div>
+    </div>
+</section>
+
+<!-- 4. WHY PROPERTY OWNERS TRUST US (SPLIT STATS + IMAGE FRAME - PDF UI) -->
+<section class="w-full bg-white py-16 sm:py-20 lg:py-24 border-b border-[#E8E3DA]">
+    <div class="max-w-[1440px] mx-auto px-6 sm:px-12 lg:px-16 xl:px-20">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
+            <div class="lg:col-span-6 space-y-6">
+                <div class="space-y-3">
+                    <span class="font-inter text-xs font-medium tracking-[0.15em] text-[#88857F] block">
+                        {{ $trustEyebrow }}
+                    </span>
+                    <h2 id="advisory-trust-heading" class="font-playfair text-3xl sm:text-4xl font-normal text-[#1C1B1A] leading-tight">
+                        @foreach($trustWords as $tw)<span class="trust-word">{{ $tw }}</span>@if(!$loop->last) @endif @endforeach
+                    </h2>
+                    <script>
+                        (function () {
+                            const h2 = document.getElementById('advisory-trust-heading');
+                            if (!h2) return;
+                            function colorTrustLines() {
+                                const words = Array.from(h2.querySelectorAll('.trust-word'));
+                                if (!words.length) return;
+                                words.forEach(w => { w.style.color = ''; });
+                                let lineIndex = 0;
+                                let currentTop = words[0].offsetTop;
+                                words.forEach(w => {
+                                    if (Math.abs(w.offsetTop - currentTop) > 6) {
+                                        lineIndex++;
+                                        currentTop = w.offsetTop;
+                                    }
+                                    if (lineIndex >= 1) w.style.color = '#B89562';
+                                });
+                            }
+                            colorTrustLines();
+                            if (document.fonts && document.fonts.ready) document.fonts.ready.then(colorTrustLines);
+                            window.addEventListener('resize', () => window.requestAnimationFrame(colorTrustLines));
+                        })();
+                    </script>
+                    <p class="font-inter font-light text-sm sm:text-base text-[#666461] leading-relaxed">
+                        {{ $trustBody }}
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-3 gap-6 py-4 border-y border-[#E8E3DA]">
+                    @foreach($trustStats as $st)
+                        <div>
+                            <div class="font-playfair text-2xl sm:text-3xl font-normal text-[#B89562]">
+                                {{ $st['figure'] ?? '' }}
+                            </div>
+                            <div class="font-inter text-[11px] text-[#88857F] mt-1">
+                                {{ $st['label'] ?? '' }}
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
+
+                <div>
+                    <button type="button" onclick="window.openBookingModal()"
+                        class="px-7 py-3.5 rounded-[4px] bg-gradient-to-r from-[#C5A47E] to-[#B89562] hover:from-[#B89562] hover:to-[#A58352] text-white font-poppins font-medium text-xs tracking-wider uppercase shadow-sm transition-all duration-300 cursor-pointer">
+                        {{ $trustBtnText }}
+                    </button>
+                </div>
+            </div>
+
+            <div class="lg:col-span-6">
+                <div class="w-full h-[340px] sm:h-[400px] lg:h-[440px] rounded-[8px] overflow-hidden border border-[#E8E3DA] bg-[#F9F7F2] flex items-center justify-center">
+                    @if($trustImgSrc !== '')
+                        <img src="{{ $trustImgSrc }}" alt="{{ $trustEyebrow }}" class="w-full h-full object-cover object-center">
+                    @endif
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 5. THREE TRUST PILLARS STRIP (PDF UI) -->
+<section class="w-full bg-white py-14 sm:py-16 border-b border-[#E8E3DA]">
+    <div class="max-w-[1440px] mx-auto px-6 sm:px-12 lg:px-16 xl:px-20">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8 text-center">
+            @foreach($pillarItems as $pIdx => $pil)
+                <div class="space-y-3 flex flex-col items-center">
+                    <div class="text-[#BFA16A] flex items-center justify-center">
+                        @if($pIdx === 0)
+                            <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="1.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 17l6-6 4 4 8-8M14 7h7v7"/></svg>
+                        @elseif($pIdx === 1)
+                            <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="1.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+                        @else
+                            <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="1.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3l8 6-8 12L4 9l8-6z"/><path stroke-linecap="round" stroke-linejoin="round" d="M4 9h16"/></svg>
+                        @endif
+                    </div>
+                    <h3 class="font-playfair text-xl font-medium text-[#B89562]">
+                        {{ $pil['title'] ?? '' }}
+                    </h3>
+                    <p class="font-inter text-xs text-[#88857F]">
+                        {{ $pil['text'] ?? '' }}
+                    </p>
+                </div>
+            @endforeach
+        </div>
+    </div>
+</section>
+
+<!-- 6. GOLD CONSULTATION BANNER (PDF UI) -->
+<section class="relative w-full py-16 sm:py-20 bg-[#9E8250] text-white overflow-hidden">
+    @if($bannerImgSrc !== '')
+        <img src="{{ $bannerImgSrc }}" alt="{{ $bannerHeading }}" class="absolute inset-0 w-full h-full object-cover object-center">
+    @endif
+    <div class="absolute inset-0 bg-gradient-to-r from-[#9E8250]/90 via-[#A88C59]/80 to-[#9E8250]/75 pointer-events-none"></div>
+
+    <div class="relative z-10 max-w-[1440px] mx-auto px-6 sm:px-12 lg:px-16 xl:px-20 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+        <div class="space-y-2.5 max-w-xl">
+            <h2 class="font-playfair text-3xl sm:text-4xl font-medium text-white leading-tight">
+                {{ $bannerHeading }}
+            </h2>
+            <p class="font-inter text-xs sm:text-sm text-white/90 font-light">
+                {{ $bannerSubtitle }}
+            </p>
+        </div>
+        <button type="button" onclick="window.openBookingModal()"
+            class="px-8 py-4 rounded-[6px] bg-white text-[#B89562] hover:bg-[#FAF8F5] font-poppins font-medium text-xs sm:text-sm tracking-wide shadow-md transition-all duration-300 cursor-pointer shrink-0">
+            {{ $bannerBtnText }}
+        </button>
+    </div>
+</section>
 
 @include('partials.global_sections.render', ['selectedSections' => $page->global_sections ?? [], 'slot' => 'before:FullContentSection'])
 
-<!-- In-Depth Full Content Section (CMS) -->
-@include('partials.full_content')
+<!-- 7. LONG-FORM RICH CONTENT (CMS WYSIWYG + ADVISORY DEFAULT) -->
+@php
+    $advFullContent = $blocks['FullContentSection'] ?? $blocks['page-fullcontent'] ?? $blocks['block-advisory-fullcontent'] ?? [];
+    $advContentHeading = trim(strip_tags($advFullContent['heading'] ?? $advFullContent['title'] ?? ''));
+    if ($advContentHeading === '') {
+        $advContentHeading = 'A Complete Property Advisory Service in the UAE';
+    }
+    $advContentSubtitle = trim(strip_tags($advFullContent['subtitle'] ?? ''));
+    $advContentHtml = $advFullContent['body'] ?? '';
+@endphp
+<section class="w-full bg-white py-16 sm:py-24 border-b border-[#E8E3DA]">
+    <div class="max-w-[960px] mx-auto px-6 sm:px-10 space-y-8">
+        <div class="text-center space-y-2 pb-4 border-b border-[#EAE6DF]">
+            @if(!empty($advContentSubtitle))
+                <span class="font-inter font-semibold text-xs tracking-[0.2em] text-[#C5A47E] uppercase block">
+                    {{ $advContentSubtitle }}
+                </span>
+            @endif
+            <h2 class="font-playfair text-2xl sm:text-3xl lg:text-4xl font-normal text-[#B89562] leading-tight">
+                {{ $advContentHeading }}
+            </h2>
+        </div>
+
+        @if(!empty(trim(strip_tags($advContentHtml))))
+            <div class="rich-text-content advisory-rich-content font-inter text-[#4A4843] text-base leading-relaxed space-y-5">
+                {!! $advContentHtml !!}
+            </div>
+        @else
+            <div class="rich-text-content advisory-rich-content font-inter text-[#4A4843] text-base leading-relaxed space-y-5">
+                <p>
+                    Buying, selling or leasing property in the UAE involves far more than picking a unit off a floor plan. Prices move quickly, off-plan launches are frequent, and every developer, community and building carries its own track record. Our Property Advisory service exists to sit between you and that noise — reading the market on your behalf, checking what a listing doesn’t tell you, and giving you a recommendation that has nothing to do with who is paying commission.
+                </p>
+                <h3>How we evaluate a property</h3>
+                <p>
+                    Before any property reaches your shortlist, it is checked against current DLD transaction data for its building and community, the developer’s delivery history, the underlying title and any existing liabilities, and realistic resale or rental demand.
+                </p>
+                <h3>Who this service is for</h3>
+                <ul>
+                    <li>Individuals and families buying a home to live in, not just to invest in.</li>
+                    <li>Investors looking to build or rebalance a property portfolio across the UAE.</li>
+                    <li>Overseas buyers who need a trusted, on-ground advisor they can rely on remotely.</li>
+                    <li>Landlords and sellers who want a fair, data-backed valuation before listing.</li>
+                </ul>
+            </div>
+        @endif
+    </div>
+</section>
+
+<style>
+    .advisory-rich-content h2 {
+        font-family: 'Playfair Display', serif;
+        font-size: 1.75rem;
+        font-weight: 500;
+        color: #1C1B1A;
+        margin-top: 2rem;
+        margin-bottom: 1rem;
+        line-height: 1.25;
+    }
+    .advisory-rich-content h3 {
+        font-family: 'Playfair Display', serif;
+        font-size: 1.35rem;
+        font-weight: 500;
+        color: #9E7B3B;
+        margin-top: 1.5rem;
+        margin-bottom: 0.75rem;
+    }
+    .advisory-rich-content p {
+        margin-bottom: 1.25rem;
+        line-height: 1.75;
+    }
+    .advisory-rich-content ul, .advisory-rich-content ol {
+        margin-left: 1.5rem;
+        margin-bottom: 1.5rem;
+    }
+    .advisory-rich-content ul { list-style-type: disc; }
+    .advisory-rich-content ol { list-style-type: decimal; }
+    .advisory-rich-content li { margin-bottom: 0.5rem; }
+</style>
 
 @include('partials.global_sections.render', ['selectedSections' => $page->global_sections ?? [], 'slot' => 'before:FaqSection'])
 

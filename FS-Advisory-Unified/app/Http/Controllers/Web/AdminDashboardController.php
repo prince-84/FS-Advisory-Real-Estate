@@ -818,6 +818,33 @@ class AdminDashboardController extends Controller
     }
 
     /**
+     * Find an existing PageBlock by type or section_key, or initialize a new one with a deterministic id.
+     */
+    private function findOrNewPageBlock(string $pageId, string $type, string $sectionKey, string $defaultId): PageBlock
+    {
+        $block = PageBlock::where('page_id', $pageId)
+            ->where(function ($q) use ($type, $sectionKey) {
+                $q->where('type', $type)->orWhere('section_key', $sectionKey);
+            })
+            ->first();
+
+        if ($block) {
+            return $block;
+        }
+
+        $id = PageBlock::where('id', $defaultId)->exists()
+            ? $defaultId . '-' . \Illuminate\Support\Str::random(6)
+            : $defaultId;
+
+        return new PageBlock([
+            'id' => $id,
+            'page_id' => $pageId,
+            'type' => $type,
+            'section_key' => $sectionKey,
+        ]);
+    }
+
+    /**
      * Update Services Content
      */
     public function updateServices(Request $request)
@@ -827,7 +854,7 @@ class AdminDashboardController extends Controller
         // 1. Update Hero Block
         if ($request->has('hero')) {
             $heroData = $request->input('hero');
-            $heroBlock = PageBlock::firstOrNew(['page_id' => $page->id, 'type' => 'ServicesHeroSection']);
+            $heroBlock = $this->findOrNewPageBlock($page->id, 'ServicesHeroSection', 'serv-hero', 'serv-hero');
             $currentContent = $heroBlock->content ?? [];
             $currentContent['title'] = $heroData['title'] ?? ($currentContent['title'] ?? '');
             $currentContent['body'] = $heroData['body'] ?? ($currentContent['body'] ?? '');
@@ -838,7 +865,7 @@ class AdminDashboardController extends Controller
             }
             $heroBlock->content = $currentContent;
             $heroBlock->section_key = 'serv-hero';
-            $heroBlock->order = 1;
+            $heroBlock->order = $heroBlock->order ?? 1;
             $heroBlock->is_visible = true;
             $heroBlock->save();
         }
@@ -846,7 +873,7 @@ class AdminDashboardController extends Controller
         // 2. Update Disciplines & Services List
         if ($request->has('disciplines')) {
             $discData = $request->input('disciplines');
-            $discBlock = PageBlock::firstOrNew(['page_id' => $page->id, 'type' => 'ServicesDisciplinesSection']);
+            $discBlock = $this->findOrNewPageBlock($page->id, 'ServicesDisciplinesSection', 'serv-disciplines', 'serv-disciplines');
             $currentContent = $discBlock->content ?? [];
             $currentContent['title'] = $discData['title'] ?? ($currentContent['title'] ?? '');
             $currentContent['subtitle'] = $discData['subtitle'] ?? ($currentContent['subtitle'] ?? '');
@@ -857,7 +884,7 @@ class AdminDashboardController extends Controller
             }
             $discBlock->content = $currentContent;
             $discBlock->section_key = 'serv-disciplines';
-            $discBlock->order = 2;
+            $discBlock->order = $discBlock->order ?? 3;
             $discBlock->is_visible = true;
             $discBlock->save();
         }
@@ -899,14 +926,14 @@ class AdminDashboardController extends Controller
         // 1. Update Hero Block
         if ($request->has('hero')) {
             $heroData = $request->input('hero');
-            $heroBlock = PageBlock::firstOrNew(['page_id' => $page->id, 'type' => 'InsightsHeroSection']);
+            $heroBlock = $this->findOrNewPageBlock($page->id, 'InsightsHeroSection', 'ins-hero', 'ins-hero');
             $currentContent = $heroBlock->content ?? [];
             $currentContent['title'] = $heroData['title'] ?? ($currentContent['title'] ?? '');
             $currentContent['subtitle'] = $heroData['subtitle'] ?? ($currentContent['subtitle'] ?? '');
             $currentContent['buttonText'] = $heroData['buttonText'] ?? 'Explore Insights';
             $heroBlock->content = $currentContent;
             $heroBlock->section_key = 'ins-hero';
-            $heroBlock->order = 1;
+            $heroBlock->order = $heroBlock->order ?? 1;
             $heroBlock->is_visible = true;
             $heroBlock->save();
         }
@@ -914,7 +941,7 @@ class AdminDashboardController extends Controller
         // 2. Update Articles Cards
         if ($request->has('cards')) {
             $cardsData = $request->input('cards');
-            $cardsBlock = PageBlock::firstOrNew(['page_id' => $page->id, 'type' => 'InsightsCardsSection']);
+            $cardsBlock = $this->findOrNewPageBlock($page->id, 'InsightsCardsSection', 'ins-cards', 'ins-cards');
             $currentContent = $cardsBlock->content ?? [];
             $currentContent['title'] = $cardsData['title'] ?? ($currentContent['title'] ?? 'Market Intelligence & Articles');
             $currentContent['subtitle'] = $cardsData['subtitle'] ?? ($currentContent['subtitle'] ?? '');
@@ -924,7 +951,7 @@ class AdminDashboardController extends Controller
             }
             $cardsBlock->content = $currentContent;
             $cardsBlock->section_key = 'ins-cards';
-            $cardsBlock->order = 2;
+            $cardsBlock->order = $cardsBlock->order ?? 2;
             $cardsBlock->is_visible = true;
             $cardsBlock->save();
         }
