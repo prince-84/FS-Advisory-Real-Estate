@@ -59,15 +59,25 @@ class AdminDashboardController extends Controller
     }
 
     /**
+     * Base query for standalone website pages (excludes Service & Insight detail pages managed in their own tabs).
+     */
+    private function standalonePagesQuery()
+    {
+        return Page::where('id', 'not like', 'service-%')
+            ->where('id', 'not like', 'insight-%')
+            ->where('id', 'not like', 'review-%');
+    }
+
+    /**
      * Admin Dashboard Overview
      */
     public function dashboard()
     {
-        $totalPages = Page::count();
+        $totalPages = $this->standalonePagesQuery()->count();
         $totalBlocks = PageBlock::count();
         $totalLeads = Consultation::count();
         $recentLeads = Consultation::orderBy('created_at', 'desc')->take(5)->get();
-        $pages = Page::withCount('blocks')->orderBy('title', 'asc')->get();
+        $pages = $this->standalonePagesQuery()->withCount('blocks')->orderBy('title', 'asc')->get();
 
         return view('admin.dashboard', compact('totalPages', 'totalBlocks', 'totalLeads', 'recentLeads', 'pages'));
     }
@@ -77,7 +87,7 @@ class AdminDashboardController extends Controller
      */
     public function pages()
     {
-        $pages = Page::withCount('blocks')->orderBy('title', 'asc')->get();
+        $pages = $this->standalonePagesQuery()->withCount('blocks')->orderBy('title', 'asc')->get();
         return view('admin.pages.index', compact('pages'));
     }
 
