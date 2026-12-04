@@ -158,4 +158,31 @@
             }
         }
     </script>
+
+    @php
+        $globalFaqEntities = $globalFaqs->map(function($f) {
+            $q = trim(strip_tags($f->question ?? ''));
+            $a = trim(strip_tags($f->answer ?? ''));
+            if ($q === '' || $a === '') {
+                return null;
+            }
+            return [
+                chr(64) . 'type' => 'Question',
+                'name' => $q,
+                'acceptedAnswer' => [
+                    chr(64) . 'type' => 'Answer',
+                    'text' => $a,
+                ],
+            ];
+        })->filter()->values()->all();
+    @endphp
+    @if(!empty($globalFaqEntities))
+        <script type="application/ld+json">
+        {!! json_encode([
+            chr(64) . 'context' => 'https://schema.org',
+            chr(64) . 'type' => 'FAQPage',
+            'mainEntity' => $globalFaqEntities,
+        ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}
+        </script>
+    @endif
 </section>

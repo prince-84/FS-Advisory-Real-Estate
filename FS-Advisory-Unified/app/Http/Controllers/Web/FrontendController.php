@@ -173,6 +173,7 @@ class FrontendController extends Controller
             'description' => $page->meta_description ?: 'Comprehensive real estate advisory and investment solutions tailored for Dubai and the UAE.',
             'keywords' => $page->meta_keywords ?: 'dubai real estate, property advisory, uae property',
             'canonical' => $this->getCanonicalUrl('/services/' . $cleanSlug, $page),
+            'image' => $hero['image'] ?? ($hero['images'][0]['url'] ?? null),
         ];
 
         // Fetch other service pages for sidebar
@@ -244,6 +245,8 @@ class FrontendController extends Controller
             'description' => $page->meta_description ?: ($hero['body'] ?? 'Comprehensive real estate market intelligence, reports, and investment analysis across Dubai and the UAE.'),
             'keywords' => $page->meta_keywords ?: 'dubai real estate, property report, market insights, fs advisory',
             'canonical' => $this->getCanonicalUrl('/insights/' . $cleanSlug, $page),
+            'type' => 'article',
+            'image' => $hero['image'] ?? ($hero['images'][0]['url'] ?? null),
         ];
 
         // Fetch other/recent published articles for sidebar
@@ -432,6 +435,27 @@ class FrontendController extends Controller
     }
 
     /**
+     * Helper to render standardized XML sitemapindex
+     */
+    protected function buildXmlSitemapIndex(array $sitemaps): string
+    {
+        $xml = '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
+        $xml .= '<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\n";
+
+        foreach ($sitemaps as $sm) {
+            $xml .= "  <sitemap>\n";
+            $xml .= "    <loc>" . htmlspecialchars($sm['loc']) . "</loc>\n";
+            if (!empty($sm['lastmod'])) {
+                $xml .= "    <lastmod>" . $sm['lastmod'] . "</lastmod>\n";
+            }
+            $xml .= "  </sitemap>\n";
+        }
+
+        $xml .= '</sitemapindex>';
+        return $xml;
+    }
+
+    /**
      * Helper to render standardized XML urlset
      */
     protected function buildXmlUrlset(array $urls): string
@@ -524,16 +548,29 @@ class FrontendController extends Controller
 
         $siteUrl = $this->getSiteOrigin();
 
-        // Database updated_at timestamps for this platform's modules
-        $pageLastMod = Page::where('is_fixed', true)->max('updated_at');
-        $serviceLastMod = Page::where(function ($q) {
-            $q->where('template', 'Service')->orWhere('id', 'like', 'service-%')->orWhere('id', 'like', 'svc-%');
-        })->max('updated_at') ?: $pageLastMod;
-        $insightLastMod = Page::where(function ($q) {
-            $q->where('template', 'Insight')->orWhere('id', 'like', 'insight-%')->orWhere('id', 'like', 'ins-%');
-        })->max('updated_at') ?: $pageLastMod;
-        $dynamicLastMod = Page::where('is_fixed', false)->where('status', 'Published')->max('updated_at') ?: $pageLastMod;
-        $legalLastMod = Page::whereIn('slug', ['privacy-policy', 'terms-conditions', 'disclaimer', 'cookie-policy'])->max('updated_at') ?: $pageLastMod;
+        // Database updated_at timestamps for Pages, Services, and Blogs/Insights
+        $pageLastMod = Page::where(function ($q) {
+            $q->where('is_fixed', true)
+                ->orWhere(function ($sub) {
+                    $sub->where('is_fixed', false)
+                        ->whereRaw("LOWER(status) = 'published'")
+                        ->where(function ($t) {
+                            $t->whereNull('template')
+                                ->orWhereNotIn('template', ['Service', 'Insight']);
+                        });
+                });
+        })->max('updated_at');
+
+        $serviceLastMod = Page::whereRaw("LOWER(status) = 'published'")
+            ->where(function ($q) {
+                $q->where('template', 'Service')->orWhere('id', 'like', 'service-%')->orWhere('id', 'like', 'svc-%');
+            })->max('updated_at') ?: $pageLastMod;
+
+        $insightLastMod = Page::where('id', '!=', 'core-insights')
+            ->whereRaw("LOWER(status) = 'published'")
+            ->where(function ($q) {
+                $q->where('template', 'Insight')->orWhere('id', 'like', 'insight-%')->orWhere('id', 'like', 'ins-%');
+            })->max('updated_at') ?: $pageLastMod;
 
         $sitemaps = [
             [
@@ -545,26 +582,18 @@ class FrontendController extends Controller
                 'lastmod' => $this->formatLastmod($serviceLastMod),
             ],
             [
-                'loc' => $siteUrl . '/sitemap/insight-sitemap.xml',
+                'loc' => $siteUrl . '/sitemap/blog-sitemap.xml',
                 'lastmod' => $this->formatLastmod($insightLastMod),
-            ],
-            [
-                'loc' => $siteUrl . '/sitemap/dynamic-sitemap.xml',
-                'lastmod' => $this->formatLastmod($dynamicLastMod),
-            ],
-            [
-                'loc' => $siteUrl . '/sitemap/legal-sitemap.xml',
-                'lastmod' => $this->formatLastmod($legalLastMod),
             ],
         ];
 
-        return response($this->buildXmlUrlset($sitemaps), 200)
+        return response($this->buildXmlSitemapIndex($sitemaps), 200)
             ->header('Content-Type', 'application/xml')
             ->header('Cache-Control', 'public, max-age=60');
     }
 
     /**
-     * Sub-Sitemap: Core Website Pages of FS Advisory
+     * Sub-Sitemap: Core, Custom Dynamic, and Legal Pages of FS Advisory
      */
     public function pageSitemap()
     {
@@ -583,14 +612,71 @@ class FrontendController extends Controller
         ];
 
         $urls = [];
+        $seen = [];
         foreach ($routes as $r) {
             $pageModel = $pages->firstWhere('slug', $r['slug']);
+            $loc = $siteUrl . ($r['path'] === '/' ? '/' : $r['path']);
+            $seen[$loc] = true;
             $urls[] = [
-                'loc' => $siteUrl . ($r['path'] === '/' ? '/' : $r['path']),
+                'loc' => $loc,
                 'lastmod' => $this->formatLastmod($pageModel?->updated_at),
                 'changefreq' => $r['changefreq'],
                 'priority' => $r['priority'],
             ];
+        }
+
+        // Append published custom dynamic pages created in CMS
+        $excludeSlugs = [
+            'home', 'about', 'advisory', 'opportunities', 'services', 'insights',
+            'market-insights', 'contact', 'kyc', 'kyc-form', 'thank-you',
+            'privacy-policy', 'terms-conditions', 'disclaimer', 'cookie-policy',
+        ];
+        $dynamicPages = Page::whereRaw("LOWER(status) = 'published'")
+            ->where('is_fixed', false)
+            ->whereNotIn('slug', $excludeSlugs)
+            ->where(function ($q) {
+                $q->where('template', 'Dynamic')
+                    ->orWhere('template', 'Custom')
+                    ->orWhereNull('template')
+                    ->orWhereNotIn('template', ['Service', 'Insight', 'Legal']);
+            })
+            ->where('id', 'not like', 'service-%')
+            ->where('id', 'not like', 'svc-%')
+            ->where('id', 'not like', 'insight-%')
+            ->where('id', 'not like', 'ins-%')
+            ->get();
+
+        foreach ($dynamicPages as $dp) {
+            $cleanSlug = ltrim($dp->slug, '/');
+            if ($cleanSlug === '') {
+                continue;
+            }
+            $loc = $siteUrl . '/' . $cleanSlug;
+            if (!isset($seen[$loc])) {
+                $seen[$loc] = true;
+                $urls[] = [
+                    'loc' => $loc,
+                    'lastmod' => $this->formatLastmod($dp->updated_at),
+                    'changefreq' => 'weekly',
+                    'priority' => '0.8',
+                ];
+            }
+        }
+
+        // Append legal pages
+        $legalSlugs = ['privacy-policy', 'terms-conditions', 'disclaimer', 'cookie-policy'];
+        foreach ($legalSlugs as $lp) {
+            $pageModel = $pages->firstWhere('slug', $lp);
+            $loc = $siteUrl . '/' . $lp;
+            if (!isset($seen[$loc])) {
+                $seen[$loc] = true;
+                $urls[] = [
+                    'loc' => $loc,
+                    'lastmod' => $this->formatLastmod($pageModel?->updated_at),
+                    'changefreq' => 'monthly',
+                    'priority' => '0.3',
+                ];
+            }
         }
 
         return response($this->buildXmlUrlset($urls), 200)
@@ -604,7 +690,8 @@ class FrontendController extends Controller
     public function serviceSitemap()
     {
         $siteUrl = $this->getSiteOrigin();
-        $servicePages = Page::where('status', 'Published')
+        $servicePages = Page::whereRaw("LOWER(status) = 'published'")
+            ->where('id', '!=', 'core-services')
             ->where(function ($q) {
                 $q->where('template', 'Service')
                     ->orWhere('id', 'like', 'service-%')
@@ -614,7 +701,7 @@ class FrontendController extends Controller
 
         $urls = [];
         foreach ($servicePages as $svc) {
-            $cleanSlug = ltrim($svc->slug, '/');
+            $cleanSlug = preg_replace('#^services/#', '', ltrim($svc->slug, '/'));
             $urls[] = [
                 'loc' => $siteUrl . '/services/' . $cleanSlug,
                 'lastmod' => $this->formatLastmod($svc->updated_at),
@@ -629,12 +716,13 @@ class FrontendController extends Controller
     }
 
     /**
-     * Sub-Sitemap: Market Insights & Research Articles (/insights/{slug})
+     * Sub-Sitemap: Market Insights & Blog Articles (/insights/{slug})
      */
     public function insightSitemap()
     {
         $siteUrl = $this->getSiteOrigin();
-        $insightPages = Page::where('status', 'Published')
+        $insightPages = Page::whereRaw("LOWER(status) = 'published'")
+            ->where('id', '!=', 'core-insights')
             ->where(function ($q) {
                 $q->where('template', 'Insight')
                     ->orWhere('id', 'like', 'insight-%')
@@ -644,7 +732,7 @@ class FrontendController extends Controller
 
         $urls = [];
         foreach ($insightPages as $ins) {
-            $cleanSlug = ltrim($ins->slug, '/');
+            $cleanSlug = preg_replace('#^insights/#', '', ltrim($ins->slug, '/'));
             $urls[] = [
                 'loc' => $siteUrl . '/insights/' . $cleanSlug,
                 'lastmod' => $this->formatLastmod($ins->updated_at),

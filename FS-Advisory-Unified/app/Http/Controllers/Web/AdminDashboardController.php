@@ -810,11 +810,49 @@ class AdminDashboardController extends Controller
         }
 
         $blocks = $page->blocks->keyBy('type');
-        $heroBlock = $blocks->get('ServicesHeroSection') ?? $page->blocks->firstWhere('section_key', 'serv-hero');
-        $disciplinesBlock = $blocks->get('ServicesDisciplinesSection') ?? $page->blocks->firstWhere('section_key', 'serv-disciplines');
-        $whoWeWorkWithBlock = $blocks->get('ServicesWhoWeWorkWithSection') ?? $page->blocks->firstWhere('section_key', 'serv-workwith');
+        $heroBlock = $blocks->get('ServicesHeroSection')
+            ?? $page->blocks->firstWhere('section_key', 'serv-hero')
+            ?? $page->blocks->firstWhere('section_key', 'ServicesHeroSection')
+            ?? $page->blocks->firstWhere('id', 'serv-hero');
+        $disciplinesBlock = $blocks->get('ServicesDisciplinesSection')
+            ?? $page->blocks->firstWhere('section_key', 'serv-disciplines')
+            ?? $page->blocks->firstWhere('section_key', 'ServicesDisciplinesSection')
+            ?? $page->blocks->firstWhere('id', 'serv-disciplines');
+        $whoWeWorkWithBlock = $blocks->get('ServicesWhoWeWorkWithSection')
+            ?? $page->blocks->firstWhere('section_key', 'serv-workwith')
+            ?? $page->blocks->firstWhere('section_key', 'ServicesWhoWeWorkWithSection')
+            ?? $page->blocks->firstWhere('id', 'serv-workwith');
 
         return view('admin.services.index', compact('page', 'heroBlock', 'disciplinesBlock', 'whoWeWorkWithBlock'));
+    }
+
+    /**
+     * Find an existing PageBlock by type, section_key, or id, or instantiate a new one with a valid string ID.
+     */
+    private function findOrNewPageBlock(Page $page, string $type, string $sectionKey, string $defaultId): PageBlock
+    {
+        $block = PageBlock::where('page_id', $page->id)
+            ->where(function ($q) use ($type, $sectionKey, $defaultId) {
+                $q->where('type', $type)
+                    ->orWhere('section_key', $sectionKey)
+                    ->orWhere('section_key', $type)
+                    ->orWhere('id', $defaultId);
+            })
+            ->first();
+
+        if ($block) {
+            return $block;
+        }
+
+        $id = PageBlock::where('id', $defaultId)->exists()
+            ? $defaultId . '-' . \Illuminate\Support\Str::random(6)
+            : $defaultId;
+
+        return new PageBlock([
+            'id' => $id,
+            'page_id' => $page->id,
+            'type' => $type,
+        ]);
     }
 
     /**
@@ -827,7 +865,7 @@ class AdminDashboardController extends Controller
         // 1. Update Hero Block
         if ($request->has('hero')) {
             $heroData = $request->input('hero');
-            $heroBlock = PageBlock::firstOrNew(['page_id' => $page->id, 'type' => 'ServicesHeroSection']);
+            $heroBlock = $this->findOrNewPageBlock($page, 'ServicesHeroSection', 'serv-hero', 'serv-hero');
             $currentContent = $heroBlock->content ?? [];
             $currentContent['title'] = $heroData['title'] ?? ($currentContent['title'] ?? '');
             $currentContent['body'] = $heroData['body'] ?? ($currentContent['body'] ?? '');
@@ -846,7 +884,7 @@ class AdminDashboardController extends Controller
         // 2. Update Disciplines & Services List
         if ($request->has('disciplines')) {
             $discData = $request->input('disciplines');
-            $discBlock = PageBlock::firstOrNew(['page_id' => $page->id, 'type' => 'ServicesDisciplinesSection']);
+            $discBlock = $this->findOrNewPageBlock($page, 'ServicesDisciplinesSection', 'serv-disciplines', 'serv-disciplines');
             $currentContent = $discBlock->content ?? [];
             $currentContent['title'] = $discData['title'] ?? ($currentContent['title'] ?? '');
             $currentContent['subtitle'] = $discData['subtitle'] ?? ($currentContent['subtitle'] ?? '');
@@ -883,8 +921,14 @@ class AdminDashboardController extends Controller
         $marketInsightsPage = Page::with('blocks')->where('id', 'core-market-insights')->first();
 
         $blocks = $insightsPage->blocks->keyBy('type');
-        $heroBlock = $blocks->get('InsightsHeroSection') ?? $insightsPage->blocks->firstWhere('section_key', 'ins-hero');
-        $cardsBlock = $blocks->get('InsightsCardsSection') ?? $insightsPage->blocks->firstWhere('section_key', 'ins-cards');
+        $heroBlock = $blocks->get('InsightsHeroSection')
+            ?? $insightsPage->blocks->firstWhere('section_key', 'ins-hero')
+            ?? $insightsPage->blocks->firstWhere('section_key', 'InsightsHeroSection')
+            ?? $insightsPage->blocks->firstWhere('id', 'ins-hero');
+        $cardsBlock = $blocks->get('InsightsCardsSection')
+            ?? $insightsPage->blocks->firstWhere('section_key', 'ins-cards')
+            ?? $insightsPage->blocks->firstWhere('section_key', 'InsightsCardsSection')
+            ?? $insightsPage->blocks->firstWhere('id', 'ins-cards');
 
         return view('admin.insights.index', compact('insightsPage', 'marketInsightsPage', 'heroBlock', 'cardsBlock'));
     }
@@ -899,7 +943,7 @@ class AdminDashboardController extends Controller
         // 1. Update Hero Block
         if ($request->has('hero')) {
             $heroData = $request->input('hero');
-            $heroBlock = PageBlock::firstOrNew(['page_id' => $page->id, 'type' => 'InsightsHeroSection']);
+            $heroBlock = $this->findOrNewPageBlock($page, 'InsightsHeroSection', 'ins-hero', 'ins-hero');
             $currentContent = $heroBlock->content ?? [];
             $currentContent['title'] = $heroData['title'] ?? ($currentContent['title'] ?? '');
             $currentContent['subtitle'] = $heroData['subtitle'] ?? ($currentContent['subtitle'] ?? '');
@@ -914,7 +958,7 @@ class AdminDashboardController extends Controller
         // 2. Update Articles Cards
         if ($request->has('cards')) {
             $cardsData = $request->input('cards');
-            $cardsBlock = PageBlock::firstOrNew(['page_id' => $page->id, 'type' => 'InsightsCardsSection']);
+            $cardsBlock = $this->findOrNewPageBlock($page, 'InsightsCardsSection', 'ins-cards', 'ins-cards');
             $currentContent = $cardsBlock->content ?? [];
             $currentContent['title'] = $cardsData['title'] ?? ($currentContent['title'] ?? 'Market Intelligence & Articles');
             $currentContent['subtitle'] = $cardsData['subtitle'] ?? ($currentContent['subtitle'] ?? '');
