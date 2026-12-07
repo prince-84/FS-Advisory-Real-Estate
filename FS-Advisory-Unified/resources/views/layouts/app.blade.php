@@ -65,6 +65,9 @@
         }
     @endphp
 
+    <!-- Google Search Console Verification -->
+    <meta name="google-site-verification" content="BRAPP59C_Rh9L4dmcVzlgHL1jkrpo92PU8UbVbfkB14" />
+
     <!-- Canonical URL Tag -->
     <link rel="canonical" href="{{ $canonicalUrl }}">
 

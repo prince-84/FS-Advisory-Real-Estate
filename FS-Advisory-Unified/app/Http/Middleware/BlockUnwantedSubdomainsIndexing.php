@@ -61,6 +61,15 @@ class BlockUnwantedSubdomainsIndexing
             ]);
         }
 
+        // Redirect unwanted subdomains (e.g., mail.fsadvisory.ae, cpanel.fsadvisory.ae, etc.) to main site
+        if ($isUnwantedSubdomain && $request->isMethodSafe()) {
+            $targetUrl = 'https://fsadvisory.ae' . $request->getRequestUri();
+            return redirect()->away($targetUrl, 301, [
+                'X-Robots-Tag' => 'noindex, nofollow, noarchive, nosnippet',
+                'Cache-Control' => 'no-store, no-cache, must-revalidate',
+            ]);
+        }
+
         /** @var Response $response */
         $response = $next($request);
 
