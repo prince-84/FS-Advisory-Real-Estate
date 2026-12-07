@@ -61,6 +61,15 @@ class BlockUnwantedSubdomainsIndexing
             ]);
         }
 
+        // Redirect unwanted subdomains (e.g., mail.fsadvisory.ae, cpanel.fsadvisory.ae, etc.) to main site
+        if ($isUnwantedSubdomain && $request->isMethodSafe()) {
+            $targetUrl = 'https://fsadvisory.ae' . $request->getRequestUri();
+            return redirect()->away($targetUrl, 301, [
+                'X-Robots-Tag' => 'noindex, nofollow, noarchive, nosnippet',
+                'Cache-Control' => 'no-store, no-cache, must-revalidate',
+            ]);
+        }
+
         /** @var Response $response */
         $response = $next($request);
 
@@ -73,7 +82,9 @@ class BlockUnwantedSubdomainsIndexing
         }
 
         // Add X-Robots-Tag header to all responses on unwanted subdomains, CMS, admin paths, or if indexing is disabled
-        if ($isUnwantedSubdomain || $isCmsDomain || $isAdminPath || $isGlobalIndexingOff) {
+        // (Exclude sitemap.xml and sub-sitemaps on allowed domains so sitemap validators don't report X-Robots-Tag noindex)
+        $isSitemapPath = $request->is('sitemap.xml') || $request->is('sitemap/*.xml');
+        if ($isUnwantedSubdomain || $isCmsDomain || $isAdminPath || ($isGlobalIndexingOff && !$isSitemapPath)) {
             $response->headers->set('X-Robots-Tag', 'noindex, nofollow, noarchive, nosnippet');
         }
 

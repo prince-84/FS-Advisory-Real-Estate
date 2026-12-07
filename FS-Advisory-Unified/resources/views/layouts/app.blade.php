@@ -65,6 +65,9 @@
         }
     @endphp
 
+    <!-- Google Search Console Verification -->
+    <meta name="google-site-verification" content="BRAPP59C_Rh9L4dmcVzlgHL1jkrpo92PU8UbVbfkB14" />
+
     <!-- Canonical URL Tag -->
     <link rel="canonical" href="{{ $canonicalUrl }}">
 
@@ -76,19 +79,35 @@
         <meta name="googlebot" content="noindex, nofollow, noarchive, nosnippet">
     @endif
 
+    @php
+        $ogTitle = $meta['title'] ?? 'FS Real Estate | Premier Luxury Properties & Advisory Dubai';
+        $ogDescription = $meta['description'] ?? 'Independent luxury real estate advisory and curated property investment opportunities.';
+        $ogType = $meta['type'] ?? 'website';
+        $rawOgImage = $meta['image'] ?? 'home_hero.png';
+        if (str_starts_with($rawOgImage, 'http://') || str_starts_with($rawOgImage, 'https://')) {
+            $ogImage = $rawOgImage;
+        } else {
+            $ogImage = rtrim($siteOrigin, '/') . '/' . ltrim($rawOgImage, '/');
+        }
+    @endphp
+
     <!-- Open Graph / Facebook -->
-    <meta property="og:type" content="website">
+    <meta property="og:type" content="{{ $ogType }}">
+    <meta property="og:site_name" content="FS Real Estate Advisory">
+    <meta property="og:locale" content="en_AE">
     <meta property="og:url" content="{{ $canonicalUrl }}">
-    <meta property="og:title" content="{{ $meta['title'] ?? 'FS Real Estate | Premier Luxury Properties & Advisory Dubai' }}">
-    <meta property="og:description" content="{{ $meta['description'] ?? 'Independent luxury real estate advisory and curated property investment opportunities.' }}">
-    <meta property="og:image" content="{{ asset('home_hero.png') }}">
+    <meta property="og:title" content="{{ $ogTitle }}">
+    <meta property="og:description" content="{{ $ogDescription }}">
+    <meta property="og:image" content="{{ $ogImage }}">
+    <meta property="og:image:alt" content="{{ $ogTitle }}">
 
     <!-- Twitter -->
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:url" content="{{ $canonicalUrl }}">
-    <meta name="twitter:title" content="{{ $meta['title'] ?? 'FS Real Estate | Premier Luxury Properties & Advisory Dubai' }}">
-    <meta name="twitter:description" content="{{ $meta['description'] ?? 'Independent luxury real estate advisory and curated property investment opportunities.' }}">
-    <meta name="twitter:image" content="{{ asset('home_hero.png') }}">
+    <meta name="twitter:title" content="{{ $ogTitle }}">
+    <meta name="twitter:description" content="{{ $ogDescription }}">
+    <meta name="twitter:image" content="{{ $ogImage }}">
+    <meta name="twitter:image:alt" content="{{ $ogTitle }}">
 
     <!-- Crisp SVG & Multi-size Favicons -->
     <link rel="icon" href="{{ asset('favicon.svg') }}?v=2" type="image/svg+xml">
@@ -100,24 +119,64 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Cormorant+Garamond:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 
-    <!-- Schema.org Organization Rich Snippet -->
+    <!-- Schema.org Organization & RealEstateAgent Rich Snippets -->
+    @php
+        $at = chr(64);
+        $orgSchema = [
+            $at . 'context' => 'https://schema.org',
+            $at . 'type' => 'Organization',
+            $at . 'id' => 'https://fsadvisory.ae/#organization',
+            'name' => 'FS Real Estate Advisory',
+            'alternateName' => 'FS Advisory',
+            'url' => 'https://fsadvisory.ae',
+            'logo' => [
+                $at . 'type' => 'ImageObject',
+                'url' => 'https://fsadvisory.ae/logo.svg',
+            ],
+            'description' => 'Independent luxury real estate advisory and property investment strategies in Dubai and UAE.',
+            'email' => 'faraz@fsadvisory.ae',
+            'telephone' => '+971 52 447 4422',
+            'address' => [
+                $at . 'type' => 'PostalAddress',
+                'streetAddress' => '3802, HDS Business Center, Cluster M, JLT',
+                'addressLocality' => 'Dubai',
+                'addressCountry' => 'AE',
+            ],
+            'contactPoint' => [
+                [
+                    $at . 'type' => 'ContactPoint',
+                    'telephone' => '+971 52 447 4422',
+                    'email' => 'faraz@fsadvisory.ae',
+                    'contactType' => 'customer service',
+                    'areaServed' => 'AE',
+                    'availableLanguage' => ['English'],
+                ],
+            ],
+        ];
+        $localBusinessSchema = [
+            $at . 'context' => 'https://schema.org',
+            $at . 'type' => 'RealEstateAgent',
+            $at . 'id' => 'https://fsadvisory.ae/#localbusiness',
+            'name' => 'FS Real Estate Advisory',
+            'url' => 'https://fsadvisory.ae',
+            'image' => 'https://fsadvisory.ae/home_hero.png',
+            'logo' => 'https://fsadvisory.ae/logo.svg',
+            'description' => 'Independent luxury real estate advisory and property investment strategies in Dubai and UAE.',
+            'telephone' => '+971 52 447 4422',
+            'email' => 'faraz@fsadvisory.ae',
+            'address' => [
+                $at . 'type' => 'PostalAddress',
+                'streetAddress' => '3802, HDS Business Center, Cluster M, JLT',
+                'addressLocality' => 'Dubai',
+                'addressCountry' => 'AE',
+            ],
+        ];
+    @endphp
     <script type="application/ld+json">
-    {!! json_encode([
-      '@context' => 'https://schema.org',
-      '@type' => 'RealEstateAgent',
-      'name' => 'FS Real Estate Advisory',
-      'url' => 'https://fsadvisory.ae',
-      'logo' => 'https://fsadvisory.ae/logo.svg',
-      'description' => 'Independent luxury real estate advisory and property investment strategies in Dubai and UAE.',
-      'telephone' => '+971 52 447 4422',
-      'email' => 'faraz@fsadvisory.ae',
-      'address' => [
-        '@type' => 'PostalAddress',
-        'streetAddress' => '3802, HDS Business Center, Cluster M, JLT',
-        'addressLocality' => 'Dubai',
-        'addressCountry' => 'AE',
-      ],
-    ], JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT) !!}
+    {!! json_encode($orgSchema, JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT) !!}
+    </script>
+    <script type="application/ld+json">
+    {!! json_encode($localBusinessSchema, JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT) !!}
     </script>
 
     <!-- International Telephone Input (Country Flag & Dialing Codes with Validation) -->
