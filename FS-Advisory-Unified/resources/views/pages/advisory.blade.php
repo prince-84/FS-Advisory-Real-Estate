@@ -246,66 +246,80 @@
 --}}
 
 @php
-    $advSections = ($blocks['FullContentSection']['sections'] ?? $blocks['advisory-sections'] ?? []);
+    $advProcessBlk = $blocks['AdvisoryProcessSection'] ?? $blocks['advisory-process'] ?? [];
+    $advProcessModel = $page?->blocks->firstWhere('section_key', 'AdvisoryProcessSection') ?? $page?->blocks->firstWhere('id', 'advisory-process');
+    $showAdvProcess = !$advProcessModel || $advProcessModel->is_visible !== false;
+
+    $advCoverageBlk = $blocks['AdvisoryCoverageSection'] ?? $blocks['advisory-coverage'] ?? [];
+    $advCoverageModel = $page?->blocks->firstWhere('section_key', 'AdvisoryCoverageSection') ?? $page?->blocks->firstWhere('id', 'advisory-coverage');
+    $showAdvCoverage = !$advCoverageModel || $advCoverageModel->is_visible !== false;
+
+    $advTrustBlk = $blocks['AdvisoryTrustSection'] ?? $blocks['advisory-trust'] ?? [];
+    $advTrustModel = $page?->blocks->firstWhere('section_key', 'AdvisoryTrustSection') ?? $page?->blocks->firstWhere('id', 'advisory-trust');
+    $showAdvTrust = !$advTrustModel || $advTrustModel->is_visible !== false;
+
+    $advPillarsBlk = $blocks['AdvisoryPillarsSection'] ?? $blocks['advisory-pillars'] ?? [];
+    $advPillarsModel = $page?->blocks->firstWhere('section_key', 'AdvisoryPillarsSection') ?? $page?->blocks->firstWhere('id', 'advisory-pillars');
+    $showAdvPillars = !$advPillarsModel || $advPillarsModel->is_visible !== false;
+
+    $advBannerBlk = $blocks['AdvisoryBannerSection'] ?? $blocks['advisory-banner'] ?? [];
+    $advBannerModel = $page?->blocks->firstWhere('section_key', 'AdvisoryBannerSection') ?? $page?->blocks->firstWhere('id', 'advisory-banner');
+    $showAdvBanner = !$advBannerModel || $advBannerModel->is_visible !== false;
 
     // Section 2: Our Process (4 numbered cards)
-    $processSec = $advSections['process'] ?? [];
-    $processEyebrow = $processSec['eyebrow'] ?? 'How We Help';
-    $processHeading = $processSec['heading'] ?? 'Our Property Advisory Process';
-    $processSubtitle = $processSec['subtitle'] ?? 'A clear, structured path from your first enquiry to keys in hand and beyond.';
-    $processSteps = !empty($processSec['items']) && is_array($processSec['items']) ? $processSec['items'] : [
-        ['step' => '01', 'title' => 'Consultation', 'text' => 'We understand your budget, purpose and preferred locations.'],
-        ['step' => '02', 'title' => 'Property Search', 'text' => 'We shortlist verified properties that match your criteria.'],
-        ['step' => '03', 'title' => 'Due Diligence', 'text' => 'We check title, developer track record and true market value.'],
-        ['step' => '04', 'title' => 'Closing & Handover', 'text' => 'We coordinate DLD transfers, contracts and ongoing support.'],
+    $processEyebrow = trim(strip_tags($advProcessBlk['subtitle'] ?? $advProcessBlk['eyebrow'] ?? 'How We Help'));
+    $processHeading = trim(strip_tags($advProcessBlk['heading'] ?? $advProcessBlk['title'] ?? 'Our Property Advisory Process'));
+    $processSubtitle = trim(strip_tags($advProcessBlk['body'] ?? 'A clear, structured path from your first enquiry to keys in hand and beyond.'));
+    $processSteps = !empty($advProcessBlk['items']) && is_array($advProcessBlk['items']) ? $advProcessBlk['items'] : [
+        ['badge' => '01', 'title' => 'Consultation', 'description' => 'We understand your budget, purpose and preferred locations.'],
+        ['badge' => '02', 'title' => 'Property Search', 'description' => 'We shortlist verified properties that match your criteria.'],
+        ['badge' => '03', 'title' => 'Due Diligence', 'description' => 'We check title, developer track record and true market value.'],
+        ['badge' => '04', 'title' => 'Closing & Handover', 'description' => 'We coordinate DLD transfers, contracts and ongoing support.'],
     ];
-    $procWords = preg_split('/\s+/', trim(strip_tags($processHeading)), -1, PREG_SPLIT_NO_EMPTY);
+    $procWords = preg_split('/\s+/', $processHeading, -1, PREG_SPLIT_NO_EMPTY);
     $procWordCount = count($procWords);
 
     // Section 3: What We Cover (4 scope cards)
-    $coverageSec = $advSections['coverage'] ?? [];
-    $coverageEyebrow = $coverageSec['eyebrow'] ?? 'What We Cover';
-    $coverageHeading = $coverageSec['heading'] ?? 'Our Advisory Services';
-    $coverageSubtitle = $coverageSec['subtitle'] ?? 'Independent advice and structured execution at every stage.';
-    $coverageItems = !empty($coverageSec['items']) && is_array($coverageSec['items']) ? $coverageSec['items'] : [
-        ['title' => 'Property Buying', 'text' => 'Finding and securing the right property at the right price.'],
-        ['title' => 'Property Selling', 'text' => 'Realistic valuation, qualified buyers and clean execution.'],
-        ['title' => 'Portfolio Strategy', 'text' => 'Long-term allocation, rental yield and capital growth planning.'],
-        ['title' => 'Due Diligence', 'text' => 'Verifying title, escrow accounts and developer track records.'],
+    $coverageEyebrow = trim(strip_tags($advCoverageBlk['subtitle'] ?? $advCoverageBlk['eyebrow'] ?? 'What We Cover'));
+    $coverageHeading = trim(strip_tags($advCoverageBlk['heading'] ?? $advCoverageBlk['title'] ?? 'Our Property Advisory Services'));
+    $coverageSubtitle = trim(strip_tags($advCoverageBlk['body'] ?? 'Independent advice at every stage of buying, owning or selling a property.'));
+    $coverageItems = !empty($advCoverageBlk['items']) && is_array($advCoverageBlk['items']) ? $advCoverageBlk['items'] : [
+        ['title' => 'Buying Advisory', 'description' => 'Finding and securing the right property at the right price.'],
+        ['title' => 'Selling Advisory', 'description' => 'Positioning and pricing your property for the best outcome.'],
+        ['title' => 'Leasing Advisory', 'description' => 'Sourcing tenants or rental homes on fair, secure terms.'],
+        ['title' => 'Due Diligence', 'description' => 'Verifying title, ownership and documentation before you commit.'],
     ];
 
     // Section 4: Why Property Owners Trust Us (Split Stats + Image Frame)
-    $trustSec = $advSections['trust'] ?? [];
-    $trustEyebrow = $trustSec['eyebrow'] ?? 'Why Property Owners Trust Us';
-    $trustHeading = $trustSec['heading'] ?? 'Every recommendation is independent, never commission driven.';
-    $trustBody = $trustSec['body'] ?? 'We don’t work for a developer or a listing — we work for you. Every property we bring you has been checked against the market, not just the brochure.';
-    $trustBtnText = $trustSec['buttonText'] ?? 'Book Strategy Session';
-    $rawTrustImg = trim((string) ($trustSec['image'] ?? ''));
+    $trustEyebrow = trim(strip_tags($advTrustBlk['subtitle'] ?? $advTrustBlk['eyebrow'] ?? 'Why Property Owners Trust Us'));
+    $trustHeading = trim(strip_tags($advTrustBlk['heading'] ?? $advTrustBlk['title'] ?? 'Every recommendation is independent, never commission driven.'));
+    $trustBody = trim(strip_tags($advTrustBlk['body'] ?? 'We don’t work for a developer or a listing — we work for you. Every property we bring you has been checked against the market, not just the brochure.'));
+    $trustBtnText = trim(strip_tags($advTrustBlk['buttonText'] ?? 'Book Strategy Session'));
+    $rawTrustImg = trim((string) ($advTrustBlk['image'] ?? ($advTrustBlk['images'][0]['url'] ?? '')));
     $trustImgSrc = $rawTrustImg !== '' ? (str_starts_with($rawTrustImg, 'http') ? $rawTrustImg : asset(ltrim($rawTrustImg, '/'))) : '';
-    $trustStats = !empty($trustSec['stats']) && is_array($trustSec['stats']) ? $trustSec['stats'] : [
-        ['figure' => '250+', 'label' => 'Properties Advised'],
-        ['figure' => '98%', 'label' => 'Client Satisfaction'],
-        ['figure' => '12+', 'label' => 'Combined Experience'],
+    $trustStats = !empty($advTrustBlk['items']) && is_array($advTrustBlk['items']) ? $advTrustBlk['items'] : [
+        ['title' => '250+', 'description' => 'Properties Advised'],
+        ['title' => '98%', 'description' => 'Client Satisfaction'],
+        ['title' => '12+', 'description' => 'Combined Experience'],
     ];
-    $trustWords = preg_split('/\s+/', trim(strip_tags($trustHeading)), -1, PREG_SPLIT_NO_EMPTY);
+    $trustWords = preg_split('/\s+/', $trustHeading, -1, PREG_SPLIT_NO_EMPTY);
 
     // Section 5: 3 Trust Pillars Strip
-    $pillarsSec = $advSections['pillars'] ?? [];
-    $pillarItems = !empty($pillarsSec['items']) && is_array($pillarsSec['items']) ? $pillarsSec['items'] : [
-        ['title' => 'No Sales Pressure', 'text' => 'We advise, we don’t push'],
-        ['title' => 'Verified Listings Only', 'text' => 'Every detail is checked'],
-        ['title' => 'Ongoing Support', 'text' => 'We stay with you post-purchase'],
+    $pillarItems = !empty($advPillarsBlk['items']) && is_array($advPillarsBlk['items']) ? $advPillarsBlk['items'] : [
+        ['title' => 'No Sales Pressure', 'description' => 'We advise, we don’t push'],
+        ['title' => 'Verified Listings Only', 'description' => 'Every property is checked'],
+        ['title' => 'Ongoing Support', 'description' => 'We stay with you post-purchase'],
     ];
 
     // Section 6: Gold Consultation Banner
-    $bannerSec = $advSections['banner'] ?? [];
-    $bannerHeading = $bannerSec['heading'] ?? 'Ready to make your next property move?';
-    $bannerSubtitle = $bannerSec['subtitle'] ?? 'Book a one-on-one strategy session with our advisory team.';
-    $bannerBtnText = $bannerSec['buttonText'] ?? 'Book Strategy Session';
-    $rawBannerImg = trim((string) ($bannerSec['image'] ?? ''));
+    $bannerHeading = trim(strip_tags($advBannerBlk['heading'] ?? $advBannerBlk['title'] ?? 'Ready to make your next property move?'));
+    $bannerSubtitle = trim(strip_tags($advBannerBlk['subtitle'] ?? $advBannerBlk['body'] ?? 'Book a one-on-one strategy session with our property advisory team.'));
+    $bannerBtnText = trim(strip_tags($advBannerBlk['buttonText'] ?? 'Book Strategy Session'));
+    $rawBannerImg = trim((string) ($advBannerBlk['image'] ?? ($advBannerBlk['images'][0]['url'] ?? '')));
     $bannerImgSrc = $rawBannerImg !== '' ? (str_starts_with($rawBannerImg, 'http') ? $rawBannerImg : asset(ltrim($rawBannerImg, '/'))) : '';
 @endphp
 
+@if($showAdvProcess)
 <!-- 2. OUR PROCESS (4 NUMBERED STEP CARDS - PDF UI) -->
 <section class="w-full bg-white py-16 sm:py-20 lg:py-24 border-b border-[#E8E3DA]">
     <div class="max-w-[1440px] mx-auto px-6 sm:px-12 lg:px-16 xl:px-20 space-y-12">
@@ -335,7 +349,7 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
             @foreach($processSteps as $sIdx => $step)
                 @php
-                    $stepNum = $step['step'] ?? sprintf('%02d', $sIdx + 1);
+                    $stepNum = $step['badge'] ?? $step['step'] ?? sprintf('%02d', $sIdx + 1);
                 @endphp
                 <div class="group rounded-[6px] p-7 sm:p-8 border bg-white border-[#E8E3DA] hover:bg-[#B89562] hover:border-[#B89562] hover:shadow-md transition-all duration-300 flex flex-col justify-between min-h-[230px]">
                     <div class="space-y-5">
@@ -353,7 +367,7 @@
                             {{ $step['title'] ?? '' }}
                         </h3>
                         <p class="font-inter text-xs leading-relaxed text-[#666461] group-hover:text-white/90 transition-colors">
-                            {{ $step['text'] ?? '' }}
+                            {{ $step['description'] ?? $step['text'] ?? '' }}
                         </p>
                     </div>
                 </div>
@@ -361,7 +375,9 @@
         </div>
     </div>
 </section>
+@endif
 
+@if($showAdvCoverage)
 <!-- 3. WHAT WE COVER (4 SERVICE SCOPE CARDS - PDF UI) -->
 <section class="w-full bg-[#FAF8F5] py-16 sm:py-20 lg:py-24 border-b border-[#E8E3DA]">
     <div class="max-w-[1440px] mx-auto px-6 sm:px-12 lg:px-16 xl:px-20 space-y-12">
@@ -391,14 +407,16 @@
                         {{ $cov['title'] ?? '' }}
                     </h3>
                     <p class="font-inter text-xs text-[#666461] leading-relaxed">
-                        {{ $cov['text'] ?? '' }}
+                        {{ $cov['description'] ?? $cov['text'] ?? '' }}
                     </p>
                 </div>
             @endforeach
         </div>
     </div>
 </section>
+@endif
 
+@if($showAdvTrust)
 <!-- 4. WHY PROPERTY OWNERS TRUST US (SPLIT STATS + IMAGE FRAME - PDF UI) -->
 <section class="w-full bg-white py-16 sm:py-20 lg:py-24 border-b border-[#E8E3DA]">
     <div class="max-w-[1440px] mx-auto px-6 sm:px-12 lg:px-16 xl:px-20">
@@ -443,10 +461,10 @@
                     @foreach($trustStats as $st)
                         <div>
                             <div class="font-playfair text-2xl sm:text-3xl font-normal text-[#B89562]">
-                                {{ $st['figure'] ?? '' }}
+                                {{ $st['title'] ?? $st['figure'] ?? '' }}
                             </div>
                             <div class="font-inter text-[11px] text-[#88857F] mt-1">
-                                {{ $st['label'] ?? '' }}
+                                {{ $st['description'] ?? $st['label'] ?? '' }}
                             </div>
                         </div>
                     @endforeach
@@ -470,7 +488,9 @@
         </div>
     </div>
 </section>
+@endif
 
+@if($showAdvPillars)
 <!-- 5. THREE TRUST PILLARS STRIP (PDF UI) -->
 <section class="w-full bg-white py-14 sm:py-16 border-b border-[#E8E3DA]">
     <div class="max-w-[1440px] mx-auto px-6 sm:px-12 lg:px-16 xl:px-20">
@@ -490,14 +510,16 @@
                         {{ $pil['title'] ?? '' }}
                     </h3>
                     <p class="font-inter text-xs text-[#88857F]">
-                        {{ $pil['text'] ?? '' }}
+                        {{ $pil['description'] ?? $pil['text'] ?? '' }}
                     </p>
                 </div>
             @endforeach
         </div>
     </div>
 </section>
+@endif
 
+@if($showAdvBanner)
 <!-- 6. GOLD CONSULTATION BANNER (PDF UI) -->
 <section class="relative w-full py-16 sm:py-20 bg-[#9E8250] text-white overflow-hidden">
     @if($bannerImgSrc !== '')
@@ -520,6 +542,7 @@
         </button>
     </div>
 </section>
+@endif
 
 @include('partials.global_sections.render', ['selectedSections' => $page->global_sections ?? [], 'slot' => 'before:FullContentSection'])
 

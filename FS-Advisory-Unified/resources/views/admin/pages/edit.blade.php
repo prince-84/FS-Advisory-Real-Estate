@@ -291,9 +291,18 @@
             <!-- Tab Buttons List -->
             <div class="p-2 space-y-1 max-h-[calc(100vh-270px)] overflow-y-auto">
 
+                @php
+                    $hasNewAdvisorySections = ($page->id === 'core-advisory') && $page->blocks->contains(function ($b) {
+                        return $b->id === 'advisory-process' || $b->section_key === 'AdvisoryProcessSection';
+                    });
+                @endphp
+
                 <!-- Tabs 1 to N: Section Blocks -->
                 @foreach($page->blocks as $idx => $block)
                     @php
+                        if ($hasNewAdvisorySections && (in_array($block->id, ['advisory-framework', 'advisory-clients']) || in_array($block->section_key, ['AdvisoryFrameworkSection', 'WhoWeWorkWithSection']))) {
+                            continue;
+                        }
                         $content = $block->content ?? [];
                         $blockName = $content['sectionName'] ?? $block->section_key ?? $block->type ?? ('Section ' . ($idx + 1));
                         $isFaqTab = ($block->type === 'FaqSection' || $block->section_key === 'FaqSection' || in_array($block->section_key, ['home-buyerguide', 'BuyerGuideHomeSection']) || stripos($blockName, 'FAQ') !== false);
@@ -439,6 +448,9 @@
             <!-- PANELS 1 TO N: EACH SECTION BLOCK -->
             @foreach($page->blocks as $idx => $block)
                 @php
+                    if ($hasNewAdvisorySections && (in_array($block->id, ['advisory-framework', 'advisory-clients']) || in_array($block->section_key, ['AdvisoryFrameworkSection', 'WhoWeWorkWithSection']))) {
+                        continue;
+                    }
                     $content = $block->content ?? [];
                     $blockName = $content['sectionName'] ?? $block->section_key ?? $block->type ?? ('Section ' . ($idx + 1));
                     $friendlyName = str_replace(['Section', 'core-', 'serv-', 'ins-'], '', $blockName);
@@ -499,6 +511,16 @@
                         || in_array($block->section_key, ['VisitOfficeSection']));
                     $isPromptConsultationBlock = ($block->id === 'home-prompt-consultation'
                         || in_array($block->section_key, ['PromptConsultationSection']));
+                    $isAdvProcessBlock = ($block->id === 'advisory-process'
+                        || in_array($block->section_key, ['AdvisoryProcessSection']));
+                    $isAdvCoverageBlock = ($block->id === 'advisory-coverage'
+                        || in_array($block->section_key, ['AdvisoryCoverageSection']));
+                    $isAdvTrustBlock = ($block->id === 'advisory-trust'
+                        || in_array($block->section_key, ['AdvisoryTrustSection']));
+                    $isAdvPillarsBlock = ($block->id === 'advisory-pillars'
+                        || in_array($block->section_key, ['AdvisoryPillarsSection']));
+                    $isAdvBannerBlock = ($block->id === 'advisory-banner'
+                        || in_array($block->section_key, ['AdvisoryBannerSection']));
                     $isInsightsCardsBlock = ($block->id === 'ins-cards'
                         || in_array($block->section_key, ['InsightsCardsSection'])
                         || ($page->slug === 'insights' && ($block->order === 2 || strpos($block->id, 'cards') !== false)));
@@ -811,7 +833,7 @@
                                 </div>
                             </div>
                         @else
-                            @if(!$isContactFormBlock)
+                            @if(!$isContactFormBlock && !$isAdvPillarsBlock)
                             <!-- Section Heading -->
                             <div class="admin-form-row">
                                 <div class="admin-form-col-12">
@@ -829,7 +851,7 @@
                                 </div>
                             </div>
                             @endif
-                            @if(!$isWhoWeWorkWithBlock && !$isAdvisoryFrameworkBlock && !$isOpportunitiesPillarsBlock && !$isContactInfoBlock && !$isContactFormBlock && !$isVisitOfficeBlock)
+                            @if(!$isWhoWeWorkWithBlock && !$isAdvisoryFrameworkBlock && !$isOpportunitiesPillarsBlock && !$isContactInfoBlock && !$isContactFormBlock && !$isVisitOfficeBlock && !$isAdvPillarsBlock)
                             <!-- Tagline / Subtitle -->
                             <div class="admin-form-row">
                                 <div class="admin-form-col-12">
@@ -1034,7 +1056,7 @@
                                 </div>
                             @endif
 
-                            @if(!$isOpportunitiesBlock && !$isMarketsBlock && !$isFaqBlock && !$isDisciplinesBlock && !$isAdvisoryFrameworkBlock && !$isWhoWeWorkWithBlock && !$isOpportunitiesPillarsBlock && !$isContactInfoBlock && !$isContactFormBlock && !$isServicesDiffBlock && !$isVisitOfficeBlock && !$isLuxuryPropsBlock && !$isPromptConsultationBlock)
+                            @if(!$isOpportunitiesBlock && !$isMarketsBlock && !$isFaqBlock && !$isDisciplinesBlock && !$isAdvisoryFrameworkBlock && !$isWhoWeWorkWithBlock && !$isOpportunitiesPillarsBlock && !$isContactInfoBlock && !$isContactFormBlock && !$isServicesDiffBlock && !$isVisitOfficeBlock && !$isLuxuryPropsBlock && !$isPromptConsultationBlock && !$isAdvPillarsBlock && !$isAdvBannerBlock)
                                 <!-- Description (Summernote WYSIWYG Editor) -->
                                 <div class="admin-form-row">
                                     <div class="admin-form-col-12">
@@ -2935,7 +2957,192 @@
                                 </div>
                             @endif
 
-                            @if(!$isFaqBlock && !$isHeroBlock && !$isOpportunitiesBlock && !$isAdvisoryFrameworkBlock && !$isWhoWeWorkWithBlock && !$isOpportunitiesPillarsBlock && !$isContactInfoBlock && !$isContactFormBlock && !$isOppCategoriesBlock)
+                            @if($isAdvProcessBlock)
+                                @php
+                                    $advProcItems = !empty($content['items']) && is_array($content['items']) ? $content['items'] : [
+                                        ['badge' => '01', 'title' => 'Consultation', 'description' => 'We understand your budget, purpose and preferred locations.'],
+                                        ['badge' => '02', 'title' => 'Property Search', 'description' => 'We shortlist verified properties that match your criteria.'],
+                                        ['badge' => '03', 'title' => 'Due Diligence', 'description' => 'We check title, developer track record and true market value.'],
+                                        ['badge' => '04', 'title' => 'Closing & Handover', 'description' => 'We coordinate DLD transfers, contracts and ongoing support.'],
+                                    ];
+                                @endphp
+                                <div class="bg-[#FAF8F5] border border-[#E8E4DC] rounded-[10px] p-5 sm:p-6 space-y-4 mb-5">
+                                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#EAE6DF] pb-3">
+                                        <div>
+                                            <h4 class="text-xs font-semibold uppercase tracking-wider text-[#1C1B1A]">Process Step Cards (4 Numbered Cards)</h4>
+                                            <p class="text-[11px] text-[#8C877F] mt-0.5">Edit the numbered steps shown on the Advisory page.</p>
+                                        </div>
+                                        <span class="text-[10px] uppercase font-semibold text-[#9E7B3B] bg-[#FAF5EC] px-2.5 py-1 rounded border border-[#EADBCA]">{{ count($advProcItems) }} Steps</span>
+                                    </div>
+                                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                        @foreach($advProcItems as $apIdx => $apItem)
+                                            <div class="bg-white border border-[#E8E4DC] rounded-[8px] p-4 space-y-3 shadow-xs">
+                                                <div class="flex items-center gap-3 border-b border-[#EAE6DF] pb-2">
+                                                    <input type="text" name="blocks[{{ $block->id }}][items][{{ $apIdx }}][badge]" value="{{ $apItem['badge'] ?? $apItem['step'] ?? sprintf('%02d', $apIdx + 1) }}" class="w-16 px-2.5 py-1 rounded-[5px] bg-[#FAF8F5] border border-[#DCD6CC] text-xs font-bold text-[#9E7B3B] text-center">
+                                                    <span class="text-xs font-semibold text-[#1C1B1A]">Step #{{ $apIdx + 1 }}</span>
+                                                </div>
+                                                <div>
+                                                    <label class="block text-[10px] font-semibold text-[#4B4845] uppercase tracking-wider mb-1">Title *</label>
+                                                    <input type="text" name="blocks[{{ $block->id }}][items][{{ $apIdx }}][title]" value="{{ $apItem['title'] ?? '' }}" required class="w-full px-3 py-1.5 rounded-[5px] bg-[#FAF8F5] border border-[#DCD6CC] text-xs font-semibold text-[#1C1B1A]">
+                                                </div>
+                                                <div>
+                                                    <label class="block text-[10px] font-semibold text-[#4B4845] uppercase tracking-wider mb-1">Description *</label>
+                                                    <textarea name="blocks[{{ $block->id }}][items][{{ $apIdx }}][description]" rows="2" required class="w-full px-3 py-1.5 rounded-[5px] bg-[#FAF8F5] border border-[#DCD6CC] text-xs text-[#1C1B1A]">{{ $apItem['description'] ?? $apItem['text'] ?? '' }}</textarea>
+                                                </div>
+                                            </div>
+                                        @endforeach
+                                    </div>
+                                </div>
+                            @endif
+
+                            @if($isAdvCoverageBlock)
+                                @php
+                                    $advCovItems = !empty($content['items']) && is_array($content['items']) ? $content['items'] : [
+                                        ['title' => 'Buying Advisory', 'description' => 'Finding and securing the right property at the right price.'],
+                                        ['title' => 'Selling Advisory', 'description' => 'Positioning and pricing your property for the best outcome.'],
+                                        ['title' => 'Leasing Advisory', 'description' => 'Sourcing tenants or rental homes on fair, secure terms.'],
+                                        ['title' => 'Due Diligence', 'description' => 'Verifying title, ownership and documentation before you commit.'],
+                                    ];
+                                @endphp
+                                <div class="bg-[#FAF8F5] border border-[#E8E4DC] rounded-[10px] p-5 sm:p-6 space-y-4 mb-5">
+                                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#EAE6DF] pb-3">
+                                        <div>
+                                            <h4 class="text-xs font-semibold uppercase tracking-wider text-[#1C1B1A]">What We Cover (4 Scope Cards)</h4>
+                                            <p class="text-[11px] text-[#8C877F] mt-0.5">Edit the 4 advisory service scope cards displayed on the Advisory page.</p>
+                                        </div>
+                                        <span class="text-[10px] uppercase font-semibold text-[#9E7B3B] bg-[#FAF5EC] px-2.5 py-1 rounded border border-[#EADBCA]">{{ count($advCovItems) }} Cards</span>
+                                    </div>
+                                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                        @foreach($advCovItems as $acIdx => $acItem)
+                                            <div class="bg-white border border-[#E8E4DC] rounded-[8px] p-4 space-y-3 shadow-xs">
+                                                <div class="border-b border-[#EAE6DF] pb-2">
+                                                    <span class="text-xs font-bold text-[#9E7B3B] uppercase tracking-wider">Scope Card #{{ $acIdx + 1 }}</span>
+                                                </div>
+                                                <div>
+                                                    <label class="block text-[10px] font-semibold text-[#4B4845] uppercase tracking-wider mb-1">Title *</label>
+                                                    <input type="text" name="blocks[{{ $block->id }}][items][{{ $acIdx }}][title]" value="{{ $acItem['title'] ?? '' }}" required class="w-full px-3 py-1.5 rounded-[5px] bg-[#FAF8F5] border border-[#DCD6CC] text-xs font-semibold text-[#1C1B1A]">
+                                                </div>
+                                                <div>
+                                                    <label class="block text-[10px] font-semibold text-[#4B4845] uppercase tracking-wider mb-1">Description *</label>
+                                                    <textarea name="blocks[{{ $block->id }}][items][{{ $acIdx }}][description]" rows="2" required class="w-full px-3 py-1.5 rounded-[5px] bg-[#FAF8F5] border border-[#DCD6CC] text-xs text-[#1C1B1A]">{{ $acItem['description'] ?? $acItem['text'] ?? '' }}</textarea>
+                                                </div>
+                                            </div>
+                                        @endforeach
+                                    </div>
+                                </div>
+                            @endif
+
+                            @if($isAdvTrustBlock)
+                                @php
+                                    $advTrustImg = trim((string) ($content['image'] ?? ($content['images'][0]['url'] ?? '')));
+                                    $advTrustPreviewId = 'preview-adv-trust-' . $block->id;
+                                    $advTrustStats = !empty($content['items']) && is_array($content['items']) ? $content['items'] : [
+                                        ['title' => '250+', 'description' => 'Properties Advised'],
+                                        ['title' => '98%', 'description' => 'Client Satisfaction'],
+                                        ['title' => '12+', 'description' => 'Combined Experience'],
+                                    ];
+                                @endphp
+                                <div class="bg-[#FAF8F5] border border-[#E8E4DC] rounded-[10px] p-5 sm:p-6 space-y-5 mb-5">
+                                    <div class="border-b border-[#EAE6DF] pb-3">
+                                        <h4 class="text-xs font-semibold uppercase tracking-wider text-[#1C1B1A]">Trust Section Image &amp; 3 Key Statistics</h4>
+                                        <p class="text-[11px] text-[#8C877F] mt-0.5">Upload the right-side showcase image and customize the 3 trust metrics.</p>
+                                    </div>
+                                    <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-center bg-white p-4 rounded-[8px] border border-[#E8E4DC]">
+                                        <div class="md:col-span-4 h-32 rounded-[6px] overflow-hidden border border-[#DCD6CC] bg-[#FAF8F5] flex items-center justify-center">
+                                            @if($advTrustImg !== '')
+                                                <img id="{{ $advTrustPreviewId }}" src="{{ str_starts_with($advTrustImg, 'http') ? $advTrustImg : asset(ltrim($advTrustImg, '/')) }}" alt="Trust Image" class="w-full h-full object-cover">
+                                            @else
+                                                <img id="{{ $advTrustPreviewId }}" src="" alt="Preview" class="w-full h-full object-cover hidden">
+                                                <span class="text-[10px] text-[#8C877F]">No Image</span>
+                                            @endif
+                                        </div>
+                                        <div class="md:col-span-8 space-y-2">
+                                            <label class="block text-[11px] font-semibold text-[#4B4845] uppercase tracking-wider">Upload Right-Side Image</label>
+                                            <input type="file" name="blocks[{{ $block->id }}][image_file]" accept="image/*" class="w-full text-xs text-[#4B4845] border border-[#DCD6CC] rounded-[6px] bg-white p-1.5" onchange="updateOppImagePreview(this, '{{ $advTrustPreviewId }}')">
+                                            <input type="text" name="blocks[{{ $block->id }}][hero_image]" value="{{ $advTrustImg }}" placeholder="/uploads/..." class="w-full px-3 py-1.5 rounded-[6px] bg-[#FAF8F5] border border-[#DCD6CC] text-xs font-mono text-[#1C1B1A]">
+                                        </div>
+                                    </div>
+                                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                        @foreach($advTrustStats as $atIdx => $atItem)
+                                            <div class="bg-white border border-[#E8E4DC] rounded-[8px] p-4 space-y-2.5 shadow-xs">
+                                                <span class="text-[10px] font-bold text-[#9E7B3B] uppercase tracking-wider block">Stat #{{ $atIdx + 1 }}</span>
+                                                <div>
+                                                    <label class="block text-[10px] font-semibold text-[#4B4845] uppercase tracking-wider mb-1">Figure *</label>
+                                                    <input type="text" name="blocks[{{ $block->id }}][items][{{ $atIdx }}][title]" value="{{ $atItem['title'] ?? $atItem['figure'] ?? '' }}" required class="w-full px-3 py-1.5 rounded-[5px] bg-[#FAF8F5] border border-[#DCD6CC] text-xs font-semibold text-[#1C1B1A]">
+                                                </div>
+                                                <div>
+                                                    <label class="block text-[10px] font-semibold text-[#4B4845] uppercase tracking-wider mb-1">Label *</label>
+                                                    <input type="text" name="blocks[{{ $block->id }}][items][{{ $atIdx }}][description]" value="{{ $atItem['description'] ?? $atItem['label'] ?? '' }}" required class="w-full px-3 py-1.5 rounded-[5px] bg-[#FAF8F5] border border-[#DCD6CC] text-xs text-[#1C1B1A]">
+                                                </div>
+                                            </div>
+                                        @endforeach
+                                    </div>
+                                </div>
+                            @endif
+
+                            @if($isAdvPillarsBlock)
+                                @php
+                                    $advPillarItems = !empty($content['items']) && is_array($content['items']) ? $content['items'] : [
+                                        ['title' => 'No Sales Pressure', 'description' => 'We advise, we don’t push'],
+                                        ['title' => 'Verified Listings Only', 'description' => 'Every property is checked'],
+                                        ['title' => 'Ongoing Support', 'description' => 'We stay with you post-purchase'],
+                                    ];
+                                @endphp
+                                <div class="bg-[#FAF8F5] border border-[#E8E4DC] rounded-[10px] p-5 sm:p-6 space-y-4 mb-5">
+                                    <div class="flex items-center justify-between border-b border-[#EAE6DF] pb-3">
+                                        <div>
+                                            <h4 class="text-xs font-semibold uppercase tracking-wider text-[#1C1B1A]">Three Trust Pillars Strip</h4>
+                                            <p class="text-[11px] text-[#8C877F] mt-0.5">Edit the 3 centered trust pillars displayed above the Gold Consultation Banner.</p>
+                                        </div>
+                                        <span class="text-[10px] uppercase font-semibold text-[#9E7B3B] bg-[#FAF5EC] px-2.5 py-1 rounded border border-[#EADBCA]">3 Pillars</span>
+                                    </div>
+                                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                        @foreach($advPillarItems as $plIdx => $plItem)
+                                            <div class="bg-white border border-[#E8E4DC] rounded-[8px] p-4 space-y-2.5 shadow-xs">
+                                                <span class="text-[10px] font-bold text-[#9E7B3B] uppercase tracking-wider block">Pillar #{{ $plIdx + 1 }}</span>
+                                                <div>
+                                                    <label class="block text-[10px] font-semibold text-[#4B4845] uppercase tracking-wider mb-1">Heading *</label>
+                                                    <input type="text" name="blocks[{{ $block->id }}][items][{{ $plIdx }}][title]" value="{{ $plItem['title'] ?? '' }}" required class="w-full px-3 py-1.5 rounded-[5px] bg-[#FAF8F5] border border-[#DCD6CC] text-xs font-semibold text-[#1C1B1A]">
+                                                </div>
+                                                <div>
+                                                    <label class="block text-[10px] font-semibold text-[#4B4845] uppercase tracking-wider mb-1">Subtitle *</label>
+                                                    <input type="text" name="blocks[{{ $block->id }}][items][{{ $plIdx }}][description]" value="{{ $plItem['description'] ?? $plItem['text'] ?? '' }}" required class="w-full px-3 py-1.5 rounded-[5px] bg-[#FAF8F5] border border-[#DCD6CC] text-xs text-[#1C1B1A]">
+                                                </div>
+                                            </div>
+                                        @endforeach
+                                    </div>
+                                </div>
+                            @endif
+
+                            @if($isAdvBannerBlock)
+                                @php
+                                    $advBannerImg = trim((string) ($content['image'] ?? ($content['images'][0]['url'] ?? '')));
+                                    $advBannerPreviewId = 'preview-adv-banner-' . $block->id;
+                                @endphp
+                                <div class="bg-[#FAF8F5] border border-[#E8E4DC] rounded-[10px] p-5 sm:p-6 space-y-4 mb-5">
+                                    <div class="border-b border-[#EAE6DF] pb-3">
+                                        <h4 class="text-xs font-semibold uppercase tracking-wider text-[#1C1B1A]">Gold Consultation Banner Background Image</h4>
+                                        <p class="text-[11px] text-[#8C877F] mt-0.5">Optional background image shown with the gold tint behind the banner text.</p>
+                                    </div>
+                                    <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-center bg-white p-4 rounded-[8px] border border-[#E8E4DC]">
+                                        <div class="md:col-span-4 h-28 rounded-[6px] overflow-hidden border border-[#DCD6CC] bg-[#9E8250]/20 flex items-center justify-center">
+                                            @if($advBannerImg !== '')
+                                                <img id="{{ $advBannerPreviewId }}" src="{{ str_starts_with($advBannerImg, 'http') ? $advBannerImg : asset(ltrim($advBannerImg, '/')) }}" alt="Banner Image" class="w-full h-full object-cover">
+                                            @else
+                                                <img id="{{ $advBannerPreviewId }}" src="" alt="Preview" class="w-full h-full object-cover hidden">
+                                                <span class="text-[10px] text-[#8C877F]">No Image (Solid Gold)</span>
+                                            @endif
+                                        </div>
+                                        <div class="md:col-span-8 space-y-2">
+                                            <label class="block text-[11px] font-semibold text-[#4B4845] uppercase tracking-wider">Upload Banner Background Image</label>
+                                            <input type="file" name="blocks[{{ $block->id }}][image_file]" accept="image/*" class="w-full text-xs text-[#4B4845] border border-[#DCD6CC] rounded-[6px] bg-white p-1.5" onchange="updateOppImagePreview(this, '{{ $advBannerPreviewId }}')">
+                                            <input type="text" name="blocks[{{ $block->id }}][hero_image]" value="{{ $advBannerImg }}" placeholder="/uploads/..." class="w-full px-3 py-1.5 rounded-[6px] bg-[#FAF8F5] border border-[#DCD6CC] text-xs font-mono text-[#1C1B1A]">
+                                        </div>
+                                    </div>
+                                </div>
+                            @endif
+
+                            @if(!$isFaqBlock && !$isHeroBlock && !$isOpportunitiesBlock && !$isAdvisoryFrameworkBlock && !$isWhoWeWorkWithBlock && !$isOpportunitiesPillarsBlock && !$isContactInfoBlock && !$isContactFormBlock && !$isOppCategoriesBlock && !$isAdvProcessBlock && !$isAdvCoverageBlock && !$isAdvPillarsBlock)
                                 <!-- Button Text & Button URL -->
                                 <div class="admin-form-row">
                                     <div class="admin-form-col-6">
