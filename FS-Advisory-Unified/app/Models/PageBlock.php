@@ -13,15 +13,6 @@ class PageBlock extends Model
     public $incrementing = false;
     protected $keyType = 'string';
 
-    protected static function booted(): void
-    {
-        static::creating(function (PageBlock $block) {
-            if (empty($block->id)) {
-                $block->id = (string) Str::uuid();
-            }
-        });
-    }
-
     protected $fillable = [
         'id',
         'page_id',
