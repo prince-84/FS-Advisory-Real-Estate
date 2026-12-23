@@ -6,7 +6,7 @@
     $heroContent = $hero['content'] ?? $hero ?? [];
     $contentData = $contentBlock['content'] ?? $contentBlock ?? [];
 
-    $heroImgUrl = $heroContent['image'] ?? ($heroContent['images'][0]['url'] ?? 'insight_hero.png');
+    $heroImgUrl = $heroContent['image'] ?? ($heroContent['images'][0]['url'] ?? 'insight_hero.webp');
     $cleanHeroImg = ltrim($heroImgUrl, '/');
     $heroImgSrc = str_starts_with($heroImgUrl, 'http') ? $heroImgUrl : asset($cleanHeroImg);
 
@@ -16,7 +16,7 @@
     $heroBody = $heroContent['body'] ?? '';
     $readTime = $heroContent['read_time'] ?? '5 MIN READ';
     $publishedDate = $heroContent['published_date'] ?? ($page->created_at ? $page->created_at->format('F Y') : 'October 2024');
-    $authorName = $page->author ?: 'FS Advisory Research Desk';
+    $authorName = $page->author ?: 'Faraz Shafi';
 
     $primaryBtnText = $heroContent['buttonText'] ?? 'BOOK STRATEGY SESSION';
     $primaryBtnUrl = $heroContent['buttonUrl'] ?? '#booking-modal';
@@ -37,8 +37,8 @@
             src="{{ $heroImgSrc }}"
             alt="{{ $pageTitle }}"
             class="w-full h-full object-cover object-center"
-            onerror="this.src='{{ asset('insight_hero.png') }}'"
-        >
+            onerror="this.src='{{ asset('insight_hero.webp') }}'"
+         width="1600" height="900">
         <!-- Right Arrow Accent Drop Shadow -->
         <div class="absolute right-4 sm:right-6 lg:right-10 top-1/2 -translate-y-1/2 z-20 text-white/90 hover:text-white transition-all cursor-pointer drop-shadow-lg hover:scale-110">
             <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -81,10 +81,15 @@
                     {{ $heroTitle }}
                 </h1>
 
-                <!-- Author Tag -->
-                <div class="flex items-center gap-2 text-xs text-[#6F6B64] font-inter">
+                <!-- Author & Last Updated Date -->
+                @php
+                    $lastUpdatedDisplay = $page->updated_at ? $page->updated_at->format('F j, Y') : $publishedDate;
+                @endphp
+                <div class="flex flex-wrap items-center gap-2 text-xs text-[#6F6B64] font-inter">
                     <span>By</span>
                     <strong class="text-[#1C1B1A] font-semibold">{{ $authorName }}</strong>
+                    <span class="w-1 h-1 rounded-full bg-[#C5A47E]"></span>
+                    <span>Last updated: <strong class="text-[#1C1B1A] font-medium">{{ $lastUpdatedDisplay }}</strong></span>
                 </div>
             </div>
 
@@ -516,6 +521,169 @@
             }
         });
     });
+</script>
+
+@php
+    $at = chr(64);
+    $slug = ltrim((string) ($page->slug ?? ''), '/');
+    $exact14Schemas = [
+        'dubai-property-market-in-2027' => [
+            'headline' => 'Dubai Property Market Forecast 2027: Buy Now or Wait?',
+            'description' => 'Dubai property market forecast 2027 explained: Forecasts about prices, supply and rates, and whether to buy now or wait.',
+            'image' => ['https://fsadvisory.ae/uploads/hero/1797596284_dubai-property-market-forecast-2027.jpg'],
+            'datePublished' => '2026-12-18T12:21:53.000000+00:00',
+            'dateModified' => '2026-12-18T12:21:53.000000+00:00',
+        ],
+        'aldar-vs-modon-vs-eagle-hills-2027' => [
+            'headline' => 'Aldar vs Modon vs Eagle Hills in 2027: Which to Choose',
+            'description' => 'Aldar, Modon or Eagle Hills in 2027? Compare prices, payment plans, locations and delivery records, and choose the right Abu Dhabi developer.',
+            'image' => ['https://fsadvisory.ae/uploads/hero/1796900422_7a72c374-9fbc-4bec-ba2e-8e0df7514913.webp'],
+            'datePublished' => '2026-12-10T11:00:22.000000+00:00',
+            'dateModified' => '2026-12-10T11:00:22.000000+00:00',
+        ],
+        'best-areas-to-buy-property-in-dubai-in-2027' => [
+            'headline' => 'Best Areas to Buy Property in Dubai in 2027: A Practical Guide for Investors',
+            'description' => 'Looking for the best areas to buy property in Dubai in 2027? Compare prices, rental yields and risks across top communities before you invest.',
+            'image' => ['https://fsadvisory.ae/uploads/hero/1796970581_best-areas-to-buy-property-in-dubai-in-2027.webp'],
+            'datePublished' => '2026-12-11T06:35:26.000000+00:00',
+            'dateModified' => '2026-12-11T06:35:26.000000+00:00',
+        ],
+        'buying-property-in-abu-dhabi-for-foreigners' => [
+            'headline' => 'Buying Property in Abu Dhabi for Foreigners: Freehold Zones, Costs and Steps (2027)',
+            'description' => 'Buying property in Abu Dhabi for foreigners made simple: freehold zones, step-by-step process, registration costs and the AED 2 million Golden Visa.',
+            'image' => ['https://fsadvisory.ae/uploads/hero/1797326250_buying-property-in-abu-dhabi-for-foreigners.jpg'],
+            'datePublished' => '2026-12-15T09:17:30.000000+00:00',
+            'dateModified' => '2026-12-15T09:17:30.000000+00:00',
+        ],
+        'dubai-property-market-outlook-2027' => [
+            'headline' => 'Dubai Property Market Outlook 2027 for Buyers: Prices, Supply and Whether to Buy',
+            'description' => 'Dubai property market outlook 2027 for buyers: 2026 sales recap, supply, labelled price forecasts, off-plan vs ready, costs, risks and who should buy.',
+            'image' => ['https://fsadvisory.ae/uploads/hero/1797321417_dubai-property-market-outlook-2027-for-buyers.webp'],
+            'datePublished' => '2026-12-15T07:57:22.000000+00:00',
+            'dateModified' => '2026-12-15T07:57:22.000000+00:00',
+        ],
+        'golden-visa-through-dubai-property-in-2027-the-aed-2-million-rule' => [
+            'headline' => 'Golden Visa Through Dubai Property in 2027: The AED 2 Million Rule',
+            'description' => 'Golden Visa through Dubai property in 2027: the AED 2 million threshold, mortgage and off-plan rules, fees and family sponsorship, explained.',
+            'image' => ['https://fsadvisory.ae/uploads/hero/1796284123_golden-visa-through-dubai-property-in-2027-the-aed-2-million-rule.webp'],
+            'datePublished' => '2026-12-04T14:28:31.000000+00:00',
+            'dateModified' => '2026-12-04T14:28:31.000000+00:00',
+        ],
+        'how-long-to-sell-property-in-dubai-2027' => [
+            'headline' => 'How Long Does It Take to Sell Property in Dubai in 2027?',
+            'description' => 'How long does it take to sell property in Dubai in 2027? Week by week timelines for cash and mortgaged sales, fees, Form F and the trustee transfer.',
+            'image' => ['https://fsadvisory.ae/uploads/hero/1796902364_7c1361f6-8474-41cc-9f77-a53109dfba34.webp'],
+            'datePublished' => '2026-12-10T11:32:44.000000+00:00',
+            'dateModified' => '2026-12-10T11:32:44.000000+00:00',
+        ],
+        'how-to-get-a-mortgage-in-dubai-in-2027' => [
+            'headline' => 'How to Get a Mortgage in Dubai in 2027: Can You Borrow, How Much and What It Costs',
+            'description' => 'How to get a mortgage in Dubai in 2027: how much you can borrow, what it costs, rules for non-residents and off-plan buyers, and the steps to approval.',
+            'image' => ['https://fsadvisory.ae/uploads/hero/1796968479_how-to-get-a-mortgage-in-dubai-in-2027.webp'],
+            'datePublished' => '2026-12-11T05:54:39.000000+00:00',
+            'dateModified' => '2026-12-11T05:54:39.000000+00:00',
+        ],
+        'how-to-sell-property-in-dubai-in-2027' => [
+            'headline' => 'How to Sell Property in Dubai in 2027',
+            'description' => 'Selling a property in Dubai in 2027 is a clear process once you know the order of events, the costs, and the documents.',
+            'image' => ['https://fsadvisory.ae/uploads/hero/1796883869_9f1ce9c0-5007-441d-9319-764fc69a.jpg'],
+            'datePublished' => '2026-12-10T06:24:29.000000+00:00',
+            'dateModified' => '2026-12-10T06:24:29.000000+00:00',
+        ],
+        'off-plan-vs-ready-property-in-dubai-2027-which-should-you-buy' => [
+            'headline' => 'Off-Plan vs Ready Property in Dubai 2027: Which Should You Buy?',
+            'description' => 'Off-plan or ready in Dubai in 2027? Prices, payment plans, rental income, delay risk and resale, compared so you can choose by your goal and timeline.',
+            'image' => ['https://fsadvisory.ae/uploads/hero/1796282368_off-plan-vs-ready-property-in-dubai-2027-which-should-you-buy.webp'],
+            'datePublished' => '2026-12-03T07:20:22.000000+00:00',
+            'dateModified' => '2026-12-03T07:20:22.000000+00:00',
+        ],
+        'property-management-dubai-costs-and-services' => [
+            'headline' => 'Property Management Dubai Costs and Services: What You Pay and What You Get',
+            'description' => 'Property management Dubai costs explained: management fees, tenant placement, renewals, Ejari and maintenance, plus what to check before you sign.',
+            'image' => ['https://fsadvisory.ae/uploads/hero/1797229972_sa-31-1024x576.webp'],
+            'datePublished' => '2026-12-14T06:32:52.000000+00:00',
+            'dateModified' => '2026-12-14T06:32:52.000000+00:00',
+        ],
+        'rent-vs-buy-in-dubai-2027' => [
+            'headline' => 'Rent vs Buy in Dubai 2027: Which Is Better?',
+            'description' => 'Rent vs buy Dubai 2027: compare real costs, mortgage rates, rental yields and break-even years to decide whether renting or buying suits you.',
+            'image' => ['https://fsadvisory.ae/uploads/hero/1796968999_rent-vs-buy-in-dubai-2027-which-is-better.webp'],
+            'datePublished' => '2026-12-11T06:03:19.000000+00:00',
+            'dateModified' => '2026-12-11T06:03:19.000000+00:00',
+        ],
+        'the-full-cost-of-buying-property-in-dubai-in-2027' => [
+            'headline' => 'The Full Cost of Buying Property in Dubai in 2027',
+            'description' => 'Buying property in Dubai in 2027? The price is not the total. Every fee, DLD 4 percent, trustee, agency and mortgage, with two worked examples.',
+            'image' => ['https://fsadvisory.ae/uploads/hero/1796281413_the-full-cost-of-buying-property-in-dubai-in-2027.webp'],
+            'datePublished' => '2026-12-03T07:03:33.000000+00:00',
+            'dateModified' => '2026-12-03T07:03:33.000000+00:00',
+        ],
+        'villa-vs-apartment-dubai-2027' => [
+            'headline' => 'Villa vs Apartment in Dubai in 2027: Investment Guide',
+            'description' => 'Villa vs apartment in Dubai in 2027? Compare prices, yields, service charges and resale with Q3 2026 figures, and choose the right property for your budget.',
+            'image' => ['https://fsadvisory.ae/uploads/hero/1796898124_35d9a54c-bfaf-4cd3-ba46-09ccb8a5259a.webp'],
+            'datePublished' => '2026-12-10T10:22:04.000000+00:00',
+            'dateModified' => '2026-12-10T10:22:04.000000+00:00',
+        ],
+    ];
+
+    $matched = $exact14Schemas[$slug] ?? null;
+    $blogUrl = $matched ? ('https://fsadvisory.ae/insights/' . $slug) : url('/insights/' . $slug);
+
+    if ($matched) {
+        $isoPublished = $matched['datePublished'];
+        $isoModified = $matched['dateModified'];
+        $schemaHeadline = $matched['headline'];
+        $schemaDesc = $matched['description'];
+        $schemaImages = $matched['image'];
+    } else {
+        try {
+            $isoPublished = !empty($heroContent['published_date'])
+                ? \Carbon\Carbon::parse($heroContent['published_date'])->toIso8601String()
+                : ($page->created_at ? $page->created_at->toIso8601String() : now()->toIso8601String());
+        } catch (\Throwable $e) {
+            $isoPublished = $page->created_at ? $page->created_at->toIso8601String() : now()->toIso8601String();
+        }
+        $isoModified = $page->updated_at ? $page->updated_at->toIso8601String() : $isoPublished;
+        $schemaHeadline = $heroTitle;
+        $schemaDesc = trim(strip_tags($page->meta_description ?: ($heroBody ?: $heroTitle)));
+        $schemaImages = !empty($heroImgSrc) ? [$heroImgSrc] : [];
+    }
+
+    $blogSchema = [
+        $at . 'context' => 'https://schema.org',
+        $at . 'type' => 'Article',
+        $at . 'id' => $blogUrl . '#article',
+        'headline' => $schemaHeadline,
+        'description' => $schemaDesc,
+    ];
+    if (!empty($schemaImages)) {
+        $blogSchema['image'] = $schemaImages;
+    }
+    $blogSchema['datePublished'] = $isoPublished;
+    $blogSchema['dateModified'] = $isoModified;
+    $blogSchema['author'] = [
+        $at . 'type' => 'Person',
+        'name' => $authorName,
+        'jobTitle' => 'Founder and Managing Director',
+        'worksFor' => [
+            $at . 'id' => 'https://fsadvisory.ae/#organization',
+        ],
+    ];
+    $blogSchema['publisher'] = [
+        $at . 'id' => 'https://fsadvisory.ae/#organization',
+    ];
+    $blogSchema['mainEntityOfPage'] = [
+        $at . 'type' => 'WebPage',
+        $at . 'id' => $blogUrl,
+    ];
+    $blogSchema['inLanguage'] = 'en';
+    $blogSchema['isPartOf'] = [
+        $at . 'id' => 'https://fsadvisory.ae/#website',
+    ];
+@endphp
+<script type="application/ld+json">
+{!! json_encode($blogSchema, JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT) !!}
 </script>
 
 @endsection

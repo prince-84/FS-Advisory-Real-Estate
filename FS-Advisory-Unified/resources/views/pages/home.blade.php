@@ -28,11 +28,11 @@
                 class="absolute inset-0 z-10 pointer-events-none bg-gradient-to-r from-[#F9F7F2] via-[#F9F7F2]/60 to-transparent w-full lg:w-1/2">
             </div>
             @php
-                $homeHeroImg = $hero['images'][0]['url'] ?? $hero['image'] ?? 'home_hero.png';
+                $homeHeroImg = $hero['images'][0]['url'] ?? $hero['image'] ?? 'home_hero.webp';
                 $cleanHomeHeroImg = ltrim($homeHeroImg, '/');
             @endphp
             <img src="{{ str_starts_with($homeHeroImg, 'http') ? $homeHeroImg : asset($cleanHomeHeroImg) }}" alt="Luxury Villa Showcase Dubai"
-                class="w-full h-full object-cover object-center">
+                class="w-full h-full object-cover object-center" width="1600" height="900">
         </div>
 
         <!-- Content Container -->
@@ -221,7 +221,7 @@
                         @endphp
                         <div class="space-y-1.5">
                             <div class="flex items-center gap-2">
-                                <img src="{{ asset($wIcon) }}" alt="{{ $wTitle }}" class="w-5 h-5 object-contain shrink-0">
+                                <img src="{{ asset($wIcon) }}" alt="{{ $wTitle }}" class="w-5 h-5 object-contain shrink-0" width="64" height="64" loading="lazy">
                                 <h3 class="font-poppins font-semibold text-xs sm:text-sm lg:text-[15px] xl:text-[16px] text-[#1C1B1A] leading-tight">
                                     {{ $wTitle }}
                                 </h3>
@@ -243,8 +243,8 @@
 
             <div
                 class="w-full lg:w-[45%] xl:w-[48%] h-[380px] sm:h-[460px] lg:h-[520px] rounded-l-2xl overflow-hidden shadow-lg border-y border-l border-[#E8E3DA]">
-                <img src="{{ asset('whoweare.png') }}" alt="FS Real Estate Advisory Team"
-                    class="w-full h-full object-cover object-center">
+                <img src="{{ asset('whoweare.webp') }}" alt="FS Real Estate Advisory Team"
+                    class="w-full h-full object-cover object-center" width="800" height="600" loading="lazy">
             </div>
         </div>
     </section>
@@ -261,7 +261,7 @@
                 'badge' => 'FAMILY LIVING',
                 'score' => '92',
                 'description' => 'A master-planned community designed for modern families.',
-                'image' => 'the vally.png',
+                'image' => 'the vally.webp',
                 'link' => route('opportunities')
             ],
             [
@@ -271,7 +271,7 @@
                 'badge' => 'LIFESTYLE',
                 'score' => '89',
                 'description' => 'Inspired by equestrian living and crafted for exceptional lifestyles.',
-                'image' => 'grndpolo.png',
+                'image' => 'grndpolo.webp',
                 'link' => route('opportunities')
             ],
             [
@@ -281,7 +281,7 @@
                 'badge' => 'FAMILY LIVING',
                 'score' => '87',
                 'description' => 'Green spaces, great schools and connected living.',
-                'image' => 'dubaihill.png',
+                'image' => 'dubaihill.webp',
                 'link' => route('opportunities')
             ]
         ];
@@ -620,7 +620,7 @@
                             <div>
                                 <div class="flex items-center gap-3.5 mb-5">
                                     <img src="{{ $avatarUrl }}"
-                                        alt="{{ $item->client_name }}"
+                                        alt="{{ $item- width="800" height="600" loading="lazy">client_name }}"
                                         class="w-11 h-11 rounded-full object-cover border border-[#939393]/40 shrink-0"
                                         loading="lazy" />
                                     <div class="min-w-0">

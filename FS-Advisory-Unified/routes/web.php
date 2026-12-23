@@ -72,6 +72,8 @@ Route::prefix('admin')->group(function () {
         Route::get('/', [AdminDashboardController::class, 'dashboard'])->name('admin.dashboard');
         Route::get('/dashboard', [AdminDashboardController::class, 'dashboard']);
         Route::get('/pages', [AdminDashboardController::class, 'pages'])->name('admin.pages.index');
+        Route::get('/footer', [AdminDashboardController::class, 'footer'])->name('admin.footer.index');
+        Route::post('/footer', [AdminDashboardController::class, 'updateFooter'])->name('admin.footer.update');
         Route::get('/pages/create', [AdminDashboardController::class, 'createPage'])->name('admin.pages.create');
         Route::post('/pages', [AdminDashboardController::class, 'storePage'])->name('admin.pages.store');
         Route::get('/pages/{id}/edit', [AdminDashboardController::class, 'editPage'])->name('admin.pages.edit');

@@ -51,7 +51,7 @@
                     @endphp
                     <div class="space-y-1.5">
                         <div class="flex items-center gap-2">
-                            <img src="{{ asset($wIcon) }}" alt="{{ $wTitle }}" class="w-5 h-5 object-contain shrink-0">
+                            <img src="{{ asset($wIcon) }}" alt="{{ $wTitle }}" class="w-5 h-5 object-contain shrink-0" width="64" height="64" loading="lazy">
                             <h3 class="font-poppins font-semibold text-xs sm:text-sm lg:text-[15px] xl:text-[16px] text-[#1C1B1A] leading-tight">
                                 {{ $wTitle }}
                             </h3>
@@ -70,13 +70,13 @@
         </div>
 
         @php
-            $whoImg = !empty($globalSection?->content['image']) ? $globalSection->content['image'] : 'whoweare.png';
+            $whoImg = !empty($globalSection?->content['image']) ? $globalSection->content['image'] : 'whoweare.webp';
             $whoImgUrl = str_starts_with($whoImg, 'http') ? $whoImg : asset(ltrim($whoImg, '/'));
         @endphp
         <div
             class="w-full lg:w-[45%] xl:w-[48%] h-[380px] sm:h-[460px] lg:h-[520px] rounded-l-2xl overflow-hidden shadow-lg border-y border-l border-[#E8E3DA]">
             <img src="{{ $whoImgUrl }}" alt="FS Real Estate Advisory Team"
-                class="w-full h-full object-cover object-center">
+                class="w-full h-full object-cover object-center" width="800" height="600" loading="lazy">
         </div>
     </div>
 </section>

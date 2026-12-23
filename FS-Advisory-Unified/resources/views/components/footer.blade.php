@@ -1,3 +1,19 @@
+@php
+    $footerDefaults = \App\Http\Controllers\Web\AdminDashboardController::defaultFooterSettings();
+    try {
+        $rawFooter = \App\Models\SiteSetting::where('key', 'footer_settings')->value('value');
+        $savedFooter = is_string($rawFooter) ? (json_decode($rawFooter, true) ?: []) : (is_array($rawFooter) ? $rawFooter : []);
+    } catch (\Throwable $e) {
+        $savedFooter = [];
+    }
+    $footerCfg = array_replace_recursive($footerDefaults, $savedFooter);
+    if (isset($savedFooter['columns']) && is_array($savedFooter['columns'])) {
+        $footerCfg['columns'] = $savedFooter['columns'];
+    }
+    if (isset($savedFooter['legal_links']) && is_array($savedFooter['legal_links'])) {
+        $footerCfg['legal_links'] = $savedFooter['legal_links'];
+    }
+@endphp
 <footer class="w-full bg-[#141312] text-white pt-12 sm:pt-16 pb-8 border-t border-[#262422]">
     <div class="max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-16 xl:px-20">
         
@@ -8,84 +24,53 @@
                     src="{{ asset('footer-logo.svg') }}"
                     alt="FS Real Estate Advisory"
                     class="h-9 sm:h-11 md:h-12 w-auto object-contain block"
-                >
+                 width="200" height="56">
             </a>
 
             <a
                 href="{{ route('contact') }}"
                 class="font-poppins font-normal text-xl sm:text-2xl md:text-[28px] text-white tracking-[0.25em] hover:text-[#BFA16A] transition-colors uppercase"
             >
-                CONTACT
+                {{ $footerCfg['contact_heading'] ?? 'CONTACT' }}
             </a>
         </div>
 
         <!-- Row 2: Navigation Columns + Right Info Area -->
         <div class="pt-10 sm:pt-12 pb-8 sm:pb-10 grid grid-cols-2 md:grid-cols-4 lg:grid-cols-12 gap-8 lg:gap-6">
             
-            <!-- Column 1: COMPANY -->
-            <div class="lg:col-span-2 space-y-4">
-                <h4 class="font-poppins font-medium text-xs sm:text-[13px] tracking-[0.18em] text-[#BFA16A] uppercase">
-                    COMPANY
-                </h4>
-                <ul class="space-y-3 font-poppins font-normal text-xs sm:text-[13.5px] text-white">
-                    <li><a href="{{ route('opportunities') }}" class="hover:text-[#BFA16A] transition-colors">Buy</a></li>
-                    <li><a href="{{ route('opportunities') }}" class="hover:text-[#BFA16A] transition-colors">Communities</a></li>
-                    <li><a href="{{ route('opportunities') }}" class="hover:text-[#BFA16A] transition-colors">Developers</a></li>
-                    <li><a href="{{ route('insights') }}" class="hover:text-[#BFA16A] transition-colors">Insights</a></li>
-                    <li><a href="{{ route('about') }}" class="hover:text-[#BFA16A] transition-colors">About Us</a></li>
-                </ul>
-            </div>
+            <!-- Dynamic 4 Navigation Columns -->
+            @foreach(($footerCfg['columns'] ?? []) as $col)
+                <div class="lg:col-span-2 space-y-4">
+                    <h4 class="font-poppins font-medium text-xs sm:text-[13px] tracking-[0.18em] text-[#BFA16A] uppercase">
+                        {{ $col['heading'] ?? '' }}
+                    </h4>
+                    <ul class="space-y-3 font-poppins font-normal text-xs sm:text-[13.5px] text-white">
+                        @foreach(($col['links'] ?? []) as $lnk)
+                            @php
+                                $lnkUrl = trim((string) ($lnk['url'] ?? '#'));
+                                $href = str_starts_with($lnkUrl, 'http') || str_starts_with($lnkUrl, '#') ? $lnkUrl : url($lnkUrl);
+                            @endphp
+                            <li><a href="{{ $href }}" class="hover:text-[#BFA16A] transition-colors">{{ $lnk['label'] ?? '' }}</a></li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endforeach
 
-            <!-- Column 2: OPPORTUNITIES -->
-            <div class="lg:col-span-2 space-y-4">
-                <h4 class="font-poppins font-medium text-xs sm:text-[13px] tracking-[0.18em] text-[#BFA16A] uppercase">
-                    OPPORTUNITIES
-                </h4>
-                <ul class="space-y-3 font-poppins font-normal text-xs sm:text-[13.5px] text-white">
-                    <li><a href="{{ route('opportunities') }}" class="hover:text-[#BFA16A] transition-colors">All Opportunities</a></li>
-                    <li><a href="{{ route('opportunities') }}" class="hover:text-[#BFA16A] transition-colors">Off-Plan</a></li>
-                    <li><a href="{{ route('opportunities') }}" class="hover:text-[#BFA16A] transition-colors">Ready Properties</a></li>
-                    <li><a href="{{ route('opportunities') }}" class="hover:text-[#BFA16A] transition-colors">Communities</a></li>
-                </ul>
-            </div>
-
-            <!-- Column 3: INSIGHTS -->
-            <div class="lg:col-span-2 space-y-4">
-                <h4 class="font-poppins font-medium text-xs sm:text-[13px] tracking-[0.18em] text-[#BFA16A] uppercase">
-                    INSIGHTS
-                </h4>
-                <ul class="space-y-3 font-poppins font-normal text-xs sm:text-[13.5px] text-white">
-                    <li><a href="{{ route('insights') }}" class="hover:text-[#BFA16A] transition-colors">Market Outlook</a></li>
-                    <li><a href="{{ route('insights') }}" class="hover:text-[#BFA16A] transition-colors">Investment Guides</a></li>
-                    <li><a href="{{ route('insights') }}" class="hover:text-[#BFA16A] transition-colors">Community Insights</a></li>
-                    <li><a href="{{ route('insights') }}" class="hover:text-[#BFA16A] transition-colors">News & Updates</a></li>
-                </ul>
-            </div>
-
-            <!-- Column 4: SERVICES -->
-            <div class="lg:col-span-2 space-y-4">
-                <h4 class="font-poppins font-medium text-xs sm:text-[13px] tracking-[0.18em] text-[#BFA16A] uppercase">
-                    SERVICES
-                </h4>
-                <ul class="space-y-3 font-poppins font-normal text-xs sm:text-[13.5px] text-white">
-                    <li><a href="{{ route('services') }}" class="hover:text-[#BFA16A] transition-colors">Property Advisory</a></li>
-                    <li><a href="{{ route('services') }}" class="hover:text-[#BFA16A] transition-colors">Property Management</a></li>
-                    <li><a href="{{ route('services') }}" class="hover:text-[#BFA16A] transition-colors">Visa Assistance</a></li>
-                    <li><a href="{{ route('services') }}" class="hover:text-[#BFA16A] transition-colors">Legal Services</a></li>
-                </ul>
-            </div>
-
-            <!-- Column 5: Right Info Block (Dubai, UAE + Tagline + Social Icons) -->
+            <!-- Column 5: Right Info Block (Location + Tagline + Social Icons) -->
             <div class="col-span-2 md:col-span-4 lg:col-span-4 flex flex-col lg:items-end lg:text-right space-y-2.5 pt-4 lg:pt-0">
                 <h3 class="font-poppins font-semibold text-2xl sm:text-[26px] text-white leading-tight">
-                    Dubai, UAE
+                    {{ $footerCfg['location_heading'] ?? 'Dubai, UAE' }}
                 </h3>
-                <p class="font-poppins font-normal text-xs sm:text-sm text-[#E0E0E0] leading-snug">
-                    we don't sell properties.
-                </p>
-                <p class="font-poppins font-normal text-xs sm:text-sm text-[#E0E0E0] leading-snug">
-                    we build strategies.
-                </p>
+                @if(!empty($footerCfg['tagline_line1']))
+                    <p class="font-poppins font-normal text-xs sm:text-sm text-[#E0E0E0] leading-snug">
+                        {{ $footerCfg['tagline_line1'] }}
+                    </p>
+                @endif
+                @if(!empty($footerCfg['tagline_line2']))
+                    <p class="font-poppins font-normal text-xs sm:text-sm text-[#E0E0E0] leading-snug">
+                        {{ $footerCfg['tagline_line2'] }}
+                    </p>
+                @endif
 
                 @php
                     $cleanSetting = function($key, $default) {
@@ -193,7 +178,7 @@
                     <svg class="w-4 h-4 stroke-[1.75] stroke-current group-hover:text-white transition-colors" fill="none" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/>
                     </svg>
-                    <span>Schedule Consultation</span>
+                    <span>{{ $footerCfg['cta_text'] ?? 'Schedule Consultation' }}</span>
                 </button>
             </div>
         </div>
@@ -204,24 +189,25 @@
             <!-- Left: Copyright & DED License -->
             <div class="flex flex-col items-center sm:items-start text-center sm:text-left space-y-1">
                 <span>
-                    &copy; 2026 FS Advisory for Real Estate L.L.C. (trading as FS Real Estate Advisory). All rights reserved.
+                    {{ $footerCfg['copyright_text'] ?? '© 2026 FS Advisory for Real Estate L.L.C. (trading as FS Real Estate Advisory). All rights reserved.' }}
                 </span>
-                <span class="text-[#88857F]">
-                    DED License No: 1589638
-                </span>
+                @if(!empty($footerCfg['license_text']))
+                    <span class="text-[#88857F]">
+                        {{ $footerCfg['license_text'] }}
+                    </span>
+                @endif
             </div>
 
             <!-- Right: Legal Policies -->
             <div class="flex flex-wrap items-center justify-center gap-3 sm:gap-5 text-xs text-[#88857F]">
-                <a href="{{ route('page.dynamic', 'privacy-policy') }}" class="hover:text-[#BFA16A] transition-colors">Privacy Policy</a>
-                <span class="text-[#444]">&middot;</span>
-                <a href="{{ route('page.dynamic', 'terms-conditions') }}" class="hover:text-[#BFA16A] transition-colors">Terms &amp; Conditions</a>
-                <span class="text-[#444]">&middot;</span>
-                <a href="{{ route('page.dynamic', 'disclaimer') }}" class="hover:text-[#BFA16A] transition-colors">Disclaimer</a>
-                <span class="text-[#444]">&middot;</span>
-                <a href="{{ route('page.dynamic', 'cookie-policy') }}" class="hover:text-[#BFA16A] transition-colors">Cookie Policy</a>
-                <span class="text-[#444]">&middot;</span>
-                <a href="{{ route('kyc') }}" class="hover:text-[#BFA16A] transition-colors">KYC Form</a>
+                @foreach(($footerCfg['legal_links'] ?? []) as $lgIdx => $lg)
+                    @php
+                        $lgUrl = trim((string) ($lg['url'] ?? '#'));
+                        $lgHref = str_starts_with($lgUrl, 'http') || str_starts_with($lgUrl, '#') ? $lgUrl : url($lgUrl);
+                    @endphp
+                    @if($lgIdx > 0)<span class="text-[#444]">&middot;</span>@endif
+                    <a href="{{ $lgHref }}" class="hover:text-[#BFA16A] transition-colors">{{ $lg['label'] ?? '' }}</a>
+                @endforeach
             </div>
 
         </div>

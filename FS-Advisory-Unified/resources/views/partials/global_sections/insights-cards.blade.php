@@ -1,28 +1,28 @@
 @php
     $defaultArticles = [
         [
-            'image' => 'outlook.png',
+            'image' => 'outlook.webp',
             'category' => 'MARKET OUTLOOK',
             'line1' => 'DUBAI REAL ESTATE',
             'line2' => 'MARKET OUTLOOK 2024',
             'link' => url('/insights/dubai-real-estate-market-outlook-2024'),
         ],
         [
-            'image' => 'invest.png',
+            'image' => 'invest.webp',
             'category' => 'INVESTMENT GUIDE',
             'line1' => 'VILLA VS APARTMENT:',
             'line2' => 'WHICH IS RIGHT FOR YOU?',
             'link' => url('/insights/villa-vs-apartment-which-is-right-for-you'),
         ],
         [
-            'image' => 'buyer.png',
+            'image' => 'buyer.webp',
             'category' => 'BUYER GUIDE',
             'line1' => 'UNDERSTANDING PAYMENT',
             'line2' => 'PLANS IN DUBAI',
             'link' => url('/insights/understanding-payment-plans-in-dubai'),
         ],
         [
-            'image' => 'spotlight.png',
+            'image' => 'spotlight.webp',
             'category' => 'COMMUNITY SPOTLIGHT',
             'line1' => 'WHY FAMILY LIVING',
             'line2' => 'COMMUNITIES ARE IN DEMAND',
@@ -38,7 +38,7 @@
             $defFallback = $defaultArticles[$idx % 4] ?? $defaultArticles[0];
             $rawTitle = $ci['title'] ?? $ci['label'] ?? ($defFallback['line1'] ?? '');
             $rawText = $ci['text'] ?? $ci['description'] ?? ($defFallback['line2'] ?? '');
-            $img = !empty($ci['image']) ? $ci['image'] : ($defFallback['image'] ?? 'outlook.png');
+            $img = !empty($ci['image']) ? $ci['image'] : ($defFallback['image'] ?? 'outlook.webp');
             $cat = $ci['subtitle'] ?? $ci['badge'] ?? $ci['category'] ?? ($defFallback['category'] ?? 'MARKET INSIGHT');
             
             $l1 = $rawTitle;
@@ -137,7 +137,7 @@
                     <!-- Image Container -->
                     <div class="relative w-full h-[225px] overflow-hidden bg-[#F9F7F2]">
                         <img src="{{ $art['image_url'] }}" alt="{{ $art['line1'] }} {{ $art['line2'] }}"
-                            class="w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-[1.03]">
+                            class="w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-[1.03]" width="800" height="600" loading="lazy">
                     </div>
 
                     <!-- Text Card Area -->

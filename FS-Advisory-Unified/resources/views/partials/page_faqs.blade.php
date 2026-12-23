@@ -215,7 +215,7 @@
             ];
         }, $faqItemsList ?? [])));
     @endphp
-    @if(!empty($schemaEntities))
+    @if(!empty($schemaEntities) && !in_array(trim(request()->path(), '/'), ['privacy-policy', 'terms-conditions', 'disclaimer', 'cookie-policy', 'contact']))
         <script type="application/ld+json">
         {!! json_encode([
             chr(64) . 'context' => 'https://schema.org',

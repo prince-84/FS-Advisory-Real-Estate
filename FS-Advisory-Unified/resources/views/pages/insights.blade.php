@@ -8,28 +8,28 @@
 
         $defaultArticles = [
             [
-                'image' => 'outlook.png',
+                'image' => 'outlook.webp',
                 'category' => 'MARKET OUTLOOK',
                 'line1' => 'DUBAI REAL ESTATE',
                 'line2' => 'MARKET OUTLOOK 2024',
                 'link' => url('/insights/dubai-real-estate-market-outlook-2024'),
             ],
             [
-                'image' => 'invest.png',
+                'image' => 'invest.webp',
                 'category' => 'INVESTMENT GUIDE',
                 'line1' => 'VILLA VS APARTMENT:',
                 'line2' => 'WHICH IS RIGHT FOR YOU?',
                 'link' => url('/insights/villa-vs-apartment-which-is-right-for-you'),
             ],
             [
-                'image' => 'buyer.png',
+                'image' => 'buyer.webp',
                 'category' => 'BUYER GUIDE',
                 'line1' => 'UNDERSTANDING PAYMENT',
                 'line2' => 'PLANS IN DUBAI',
                 'link' => url('/insights/understanding-payment-plans-in-dubai'),
             ],
             [
-                'image' => 'spotlight.png',
+                'image' => 'spotlight.webp',
                 'category' => 'COMMUNITY SPOTLIGHT',
                 'line1' => 'WHY FAMILY LIVING',
                 'line2' => 'COMMUNITIES ARE IN DEMAND',
@@ -44,7 +44,7 @@
                     ?? $art->blocks->firstWhere('section_key', 'ins-hero')
                     ?? $art->blocks->first();
                 $heroData = $artHero ? ($artHero->content ?? []) : [];
-                $img = $heroData['image'] ?? ($heroData['images'][0]['url'] ?? 'outlook.png');
+                $img = $heroData['image'] ?? ($heroData['images'][0]['url'] ?? 'outlook.webp');
                 $cat = $heroData['subtitle'] ?? ($heroData['category'] ?? 'MARKET OUTLOOK');
                 $title = $art->page_name ?: $art->title;
 
@@ -86,7 +86,7 @@
                     }
                 }
                 $articles[] = [
-                    'image' => !empty($it['image']) ? ltrim($it['image'], '/') : ($defaultArticles[$idx]['image'] ?? 'outlook.png'),
+                    'image' => !empty($it['image']) ? ltrim($it['image'], '/') : ($defaultArticles[$idx]['image'] ?? 'outlook.webp'),
                     'category' => strtoupper($cat),
                     'line1' => strtoupper($l1 ?: ($defaultArticles[$idx]['line1'] ?? '')),
                     'line2' => strtoupper($l2 ?: ($defaultArticles[$idx]['line2'] ?? '')),
@@ -105,11 +105,11 @@
                 class="absolute inset-0 z-10 pointer-events-none bg-gradient-to-r from-[#F9F7F2] via-[#F9F7F2]/60 to-transparent w-full lg:w-1/2">
             </div>
             @php
-                $insightsHeroImg = $hero['images'][0]['url'] ?? $hero['image'] ?? 'insight_hero.png';
+                $insightsHeroImg = $hero['images'][0]['url'] ?? $hero['image'] ?? 'insight_hero.webp';
                 $cleanInsightsHeroImg = ltrim($insightsHeroImg, '/');
             @endphp
             <img src="{{ str_starts_with($insightsHeroImg, 'http') ? $insightsHeroImg : asset($cleanInsightsHeroImg) }}"
-                alt="FS Real Estate Market Insights" class="w-full h-full object-cover object-center">
+                alt="FS Real Estate Market Insights" class="w-full h-full object-cover object-center" width="1600" height="900">
             <!-- Right Arrow - Icon only with drop-shadow -->
             <div
                 class="absolute right-4 sm:right-6 lg:right-10 top-1/2 -translate-y-1/2 z-20 text-white/90 hover:text-white transition-all cursor-pointer drop-shadow-lg hover:scale-110">
@@ -167,7 +167,7 @@
                         <!-- Image Container - Aspect fit -->
                         <div class="relative w-full h-[225px] overflow-hidden bg-[#F9F7F2]">
                             <img src="{{ str_starts_with($item['image'], 'http') ? $item['image'] : asset($item['image']) }}" alt="{{ $item['line1'] }} {{ $item['line2'] }}"
-                                class="w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-[1.03]">
+                                class="w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-[1.03]" width="800" height="600" loading="lazy">
                         </div>
 
                         <!-- Text Card Area -->

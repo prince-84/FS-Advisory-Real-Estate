@@ -20,7 +20,7 @@
             'baths' => '3',
             'area' => '1368 sq.ft',
             'price' => 'AED 1,510,000',
-            'image' => 'the vally.png',
+            'image' => 'the vally.webp',
             'link' => '/opportunities',
         ],
         [
@@ -32,7 +32,7 @@
             'baths' => '2',
             'area' => '1133 sq.ft',
             'price' => 'AED 6,500,000',
-            'image' => 'grndpolo.png',
+            'image' => 'grndpolo.webp',
             'link' => '/opportunities',
         ],
         [
@@ -44,7 +44,7 @@
             'baths' => '2',
             'area' => '818 sq.ft',
             'price' => 'AED 1,400,000',
-            'image' => 'dubaihill.png',
+            'image' => 'dubaihill.webp',
             'link' => '/opportunities',
         ],
         [
@@ -56,7 +56,7 @@
             'baths' => '5',
             'area' => '5420 sq.ft',
             'price' => 'AED 24,500,000',
-            'image' => 'luxury.png',
+            'image' => 'luxury.webp',
             'link' => '/opportunities',
         ],
         [
@@ -68,7 +68,7 @@
             'baths' => '4',
             'area' => '2450 sq.ft',
             'price' => 'AED 2,890,000',
-            'image' => 'fam_livin.png',
+            'image' => 'fam_livin.webp',
             'link' => '/opportunities',
         ],
         [
@@ -80,7 +80,7 @@
             'baths' => '7',
             'area' => '9800 sq.ft',
             'price' => 'AED 38,000,000',
-            'image' => 'investment.png',
+            'image' => 'investment.webp',
             'link' => '/opportunities',
         ],
     ];
@@ -153,7 +153,7 @@
                     <!-- Top Property Image -->
                     <a href="{{ $card['link'] }}" class="relative block w-full h-[230px] overflow-hidden bg-[#F0EDE8]">
                         <img src="{{ $card['image_url'] }}" alt="{{ $card['title'] }}"
-                            class="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-700">
+                            class="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-700" width="800" height="600" loading="lazy">
                     </a>
 
                     <!-- Card Details -->

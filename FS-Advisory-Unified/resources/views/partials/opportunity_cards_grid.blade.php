@@ -6,7 +6,7 @@
             $cSubtitle = $cItem['subtitle'] ?? $cItem['developer'] ?? '';
             $cBadge = $cItem['badge'] ?? $cItem['category'] ?? '';
             $cScore = $cItem['score'] ?? '';
-            $cRawImage = ltrim($cItem['image'] ?? (['the vally.png', 'grndpolo.png', 'dubaihill.png'][$cIdx % 3] ?? 'the vally.png'), '/');
+            $cRawImage = ltrim($cItem['image'] ?? (['the vally.webp', 'grndpolo.webp', 'dubaihill.webp'][$cIdx % 3] ?? 'the vally.webp'), '/');
             $cImgUrl = str_starts_with($cRawImage, 'http') ? $cRawImage : asset($cRawImage);
             $cLink = !empty($cItem['link']) ? url($cItem['link']) : route('opportunities');
         @endphp
@@ -14,7 +14,7 @@
             class="relative block w-full h-[400px] sm:h-[440px] lg:h-[460px] rounded-[6px] overflow-hidden border border-[#E8E3DA] shadow-sm hover:shadow-xl transition-all duration-500 group">
             <!-- Full-Bleed Property Image -->
             <img src="{{ $cImgUrl }}" alt="{{ $cTitle }}"
-                class="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-700">
+                class="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-700" width="800" height="600" loading="lazy">
 
             <!-- Subtle Top-to-Bottom Gradient for Readability -->
             <div class="absolute inset-0 bg-gradient-to-t from-[#1C1B1A]/75 via-transparent to-black/15 pointer-events-none"></div>

@@ -1,7 +1,7 @@
 @php
     $secContent = !empty($globalSection?->content) ? $globalSection->content : (!empty($globalSection?->effective_content) ? $globalSection->effective_content : null);
     $heroBlock = $hero ?? ($secContent ?: (\App\Models\PageBlock::where('page_id', 'core-insights')->where('section_key', 'hero')->first()?->content ?? []));
-    $insightsHeroImg = $heroBlock['images'][0]['url'] ?? $heroBlock['image'] ?? 'insight_hero.png';
+    $insightsHeroImg = $heroBlock['images'][0]['url'] ?? $heroBlock['image'] ?? 'insight_hero.webp';
     $cleanInsightsHeroImg = ltrim($insightsHeroImg, '/');
     $subtitle = $heroBlock['subtitle'] ?? 'MARKET INSIGHTS';
 @endphp
@@ -10,7 +10,7 @@
     <div class="absolute inset-y-0 right-0 w-full lg:w-[56%] xl:w-[60%] z-0 h-full">
         <div class="absolute inset-0 z-10 pointer-events-none bg-gradient-to-r from-[#F9F7F2] via-[#F9F7F2]/60 to-transparent w-full lg:w-1/2"></div>
         <img src="{{ str_starts_with($insightsHeroImg, 'http') ? $insightsHeroImg : asset($cleanInsightsHeroImg) }}"
-            alt="FS Real Estate Market Insights" class="w-full h-full object-cover object-center">
+            alt="FS Real Estate Market Insights" class="w-full h-full object-cover object-center" width="1600" height="900">
     </div>
 
     <div class="relative z-10 w-full max-w-[1440px] mx-auto px-8 sm:px-12 lg:px-16 xl:px-20 py-16 lg:py-24">

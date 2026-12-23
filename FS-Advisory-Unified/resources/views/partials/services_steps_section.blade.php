@@ -69,7 +69,7 @@
                         data-svc-step-btn="{{ $sIdx }}"
                         class="svc-step-tab group relative pb-5 pt-2 flex flex-col items-center text-center gap-2.5 cursor-pointer transition-all duration-200">
                         <span class="svc-step-icon transition-all duration-200 {{ $isFirstStep ? 'opacity-100 scale-105' : 'opacity-80 group-hover:opacity-100' }}">
-                            <img src="{{ $step['icon_url'] }}" alt="{{ $step['label'] }}" class="w-8 h-8 object-contain">
+                            <img src="{{ $step['icon_url'] }}" alt="{{ $step['label'] }}" class="w-8 h-8 object-contain" width="64" height="64" loading="lazy">
                         </span>
                         <span class="svc-step-label font-inter text-xs tracking-wide transition-colors duration-200 {{ $isFirstStep ? 'text-[#1C1B1A] font-semibold' : 'text-[#666461] group-hover:text-[#1C1B1A]' }}">
                             {{ $step['label'] }}
@@ -92,7 +92,7 @@
                     <div class="lg:col-span-6">
                         <div class="w-full h-[260px] sm:h-[340px] lg:h-[380px] rounded-[6px] overflow-hidden border border-[#E8E3DA] bg-white flex items-center justify-center shadow-xs">
                             @if(!empty($step['image_url']))
-                                <img src="{{ $step['image_url'] }}" alt="{{ $step['title'] }}" class="w-full h-full object-cover object-center">
+                                <img src="{{ $step['image_url'] }}" alt="{{ $step['title'] }}" class="w-full h-full object-cover object-center" width="800" height="600" loading="lazy">
                             @else
                                 <span class="font-inter text-xs text-[#A8A298] tracking-wider uppercase">Image Placeholder</span>
                             @endif

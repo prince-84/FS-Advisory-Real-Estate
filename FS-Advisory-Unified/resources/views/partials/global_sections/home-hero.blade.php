@@ -1,7 +1,7 @@
 @php
     $secContent = !empty($globalSection?->content) ? $globalSection->content : (!empty($globalSection?->effective_content) ? $globalSection->effective_content : null);
     $heroBlock = $hero ?? ($secContent ?: (\App\Models\PageBlock::where('page_id', 'core-home')->where('section_key', 'hero')->first()?->content ?? []));
-    $homeHeroImg = $heroBlock['images'][0]['url'] ?? $heroBlock['image'] ?? 'home_hero.png';
+    $homeHeroImg = $heroBlock['images'][0]['url'] ?? $heroBlock['image'] ?? 'home_hero.webp';
     $cleanHomeHeroImg = ltrim($homeHeroImg, '/');
     $heroSubtitle = $heroBlock['subtitle'] ?? 'ADVISORY FIRST. ALWAYS.';
     $rawHeroTitle = $heroBlock['heading'] ?? $heroBlock['title'] ?? 'BETTER ADVICE. STRONGER DECISIONS. LASTING VALUE.';
@@ -18,7 +18,7 @@
     <div class="absolute inset-y-0 right-0 w-full lg:w-[56%] xl:w-[60%] z-0 h-full">
         <div class="absolute inset-0 z-10 pointer-events-none bg-gradient-to-r from-[#F9F7F2] via-[#F9F7F2]/60 to-transparent w-full lg:w-1/2"></div>
         <img src="{{ str_starts_with($homeHeroImg, 'http') ? $homeHeroImg : asset($cleanHomeHeroImg) }}" alt="Luxury Villa Showcase Dubai"
-            class="w-full h-full object-cover object-center">
+            class="w-full h-full object-cover object-center" width="1600" height="900">
     </div>
 
     <!-- Content Container -->

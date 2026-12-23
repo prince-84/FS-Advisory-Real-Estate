@@ -12,19 +12,19 @@
             [
                 'title' => 'Family Living',
                 'description' => 'Communities designed for families and long-term happiness.',
-                'image' => 'fam_livin.png',
+                'image' => 'fam_livin.webp',
                 'logo' => 'Layer_1.png',
             ],
             [
                 'title' => 'Investment',
                 'description' => 'High-potential opportunities focused on capital growth and rental returns.',
-                'image' => 'investment.png',
+                'image' => 'investment.webp',
                 'logo' => 'Layer_1 (1).png',
             ],
             [
                 'title' => 'Luxury',
                 'description' => 'Exceptional properties for those who seek the finest in lifestyle and design.',
-                'image' => 'luxury.png',
+                'image' => 'luxury.webp',
                 'logo' => 'Layer_1 (2).png',
             ],
         ];
@@ -35,7 +35,7 @@
                 $categoryCards[] = [
                     'title' => $it['label'] ?? $it['title'] ?? ($defaultCategoryCards[$idx]['title'] ?? ''),
                     'description' => $it['value'] ?? $it['description'] ?? ($defaultCategoryCards[$idx]['description'] ?? ''),
-                    'image' => !empty($it['image']) ? ltrim($it['image'], '/') : ($defaultCategoryCards[$idx]['image'] ?? 'fam_livin.png'),
+                    'image' => !empty($it['image']) ? ltrim($it['image'], '/') : ($defaultCategoryCards[$idx]['image'] ?? 'fam_livin.webp'),
                     'logo' => !empty($it['icon']) ? ltrim($it['icon'], '/') : ($defaultCategoryCards[$idx]['logo'] ?? 'Layer_1.png'),
                 ];
             }
@@ -87,11 +87,11 @@
                 class="absolute inset-0 z-10 pointer-events-none bg-gradient-to-r from-[#F9F7F2] via-[#F9F7F2]/60 to-transparent w-full lg:w-1/2">
             </div>
             @php
-                $oppHeroImg = $hero['images'][0]['url'] ?? $hero['image'] ?? 'opportunityhero.png';
+                $oppHeroImg = $hero['images'][0]['url'] ?? $hero['image'] ?? 'opportunityhero.webp';
                 $cleanOppHeroImg = ltrim($oppHeroImg, '/');
             @endphp
             <img src="{{ str_starts_with($oppHeroImg, 'http') ? $oppHeroImg : asset($cleanOppHeroImg) }}"
-                alt="Curated Real Estate Opportunities" class="w-full h-full object-cover object-center">
+                alt="Curated Real Estate Opportunities" class="w-full h-full object-cover object-center" width="1600" height="900">
             <!-- Right Arrow - Icon only with drop-shadow -->
             <div
                 class="absolute right-4 sm:right-6 lg:right-10 top-1/2 -translate-y-1/2 z-20 text-white/90 hover:text-white transition-all cursor-pointer drop-shadow-lg hover:scale-110">
@@ -178,7 +178,7 @@
                         <!-- Card Image Container -->
                         <div class="relative w-full h-[260px] sm:h-[280px] lg:h-[300px] overflow-hidden">
                             <img src="{{ str_starts_with($card['image'], 'http') ? $card['image'] : asset($card['image']) }}" alt="{{ $card['title'] }}"
-                                class="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500">
+                                class="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500" width="800" height="600" loading="lazy">
                         </div>
 
                         <!-- Overlapping Center Icon Badge -->
@@ -186,7 +186,7 @@
                             <div
                                 class="w-12 h-12 rounded-[6px] bg-white border border-[#E8E3DA] shadow-md flex items-center justify-center p-2.5 bg-white/95 backdrop-blur-sm group-hover:border-[#BFA16A] transition-colors">
                                 <img src="{{ str_starts_with($card['logo'], 'http') ? $card['logo'] : asset($card['logo']) }}" alt="{{ $card['title'] }} icon"
-                                    class="w-6 h-6 object-contain" onerror="this.style.display='none'">
+                                    class="w-6 h-6 object-contain" onerror="this.style.display='none'" width="200" height="56" loading="lazy">
                             </div>
                         </div>
 
@@ -214,7 +214,7 @@
         $rawPlatBody = trim(strip_tags($platform['body'] ?? 'ON OUR DEDICATED PLATFORM.'));
         $platBtnUrl = $platform['buttonUrl'] ?? 'https://properties.fsadvisory.ae';
         $platBtnText = $platform['buttonText'] ?? 'visit properties.fsadvisory.ae';
-        $platformScreenshot = $platform['images'][0]['url'] ?? $platform['image'] ?? 'laptop_Ss.png';
+        $platformScreenshot = $platform['images'][0]['url'] ?? $platform['image'] ?? 'laptop_Ss.webp';
         $cleanPlatformSs = ltrim($platformScreenshot, '/');
     @endphp
     <section class="w-full bg-white py-16 sm:py-20 lg:py-24 overflow-hidden">
@@ -265,12 +265,12 @@
                         <div
                             class="absolute top-[11.8%] left-[12.2%] right-[12.2%] bottom-[13.6%] overflow-hidden bg-white">
                             <img src="{{ str_starts_with($platformScreenshot, 'http') ? $platformScreenshot : asset($cleanPlatformSs) }}" alt="FS Advisory Platform Screenshot"
-                                class="w-full h-full object-cover object-top">
+                                class="w-full h-full object-cover object-top" width="800" height="600" loading="lazy">
                         </div>
 
                         <!-- Laptop frame overlay -->
                         <img src="{{ asset('laptopimg.png') }}" alt="Laptop Mockup"
-                            class="relative z-10 w-full h-full object-contain pointer-events-none drop-shadow-2xl">
+                            class="relative z-10 w-full h-full object-contain pointer-events-none drop-shadow-2xl" width="800" height="600" loading="lazy">
                     </div>
                 </div>
 
@@ -290,7 +290,7 @@
                         <div
                             class="w-14 h-14 sm:w-16 sm:h-16 rounded-[8px] bg-white border border-[#E8E3DA] flex items-center justify-center shrink-0 p-3.5 shadow-[0_1px_4px_rgba(0,0,0,0.04)] transition-transform duration-300 group-hover:scale-105">
                             <img src="{{ asset($feature['icon']) }}" alt="{{ $feature['title'] }}"
-                                class="w-8 h-8 object-contain" onerror="this.style.display='none'">
+                                class="w-8 h-8 object-contain" onerror="this.style.display='none'" width="64" height="64" loading="lazy">
                         </div>
 
                         <!-- Feature Content -->

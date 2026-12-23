@@ -92,7 +92,7 @@
     <div class="absolute inset-y-0 right-0 w-full lg:w-[54%] xl:w-[58%] z-0 h-full bg-[#EFECE5]">
         <div class="absolute inset-0 z-10 pointer-events-none bg-gradient-to-r from-[#F9F7F2] via-[#F9F7F2]/75 to-transparent w-full lg:w-3/5"></div>
         @if($heroImgSrc !== '')
-            <img src="{{ $heroImgSrc }}" alt="{{ $pageTitle }}" class="w-full h-full object-cover object-center">
+            <img src="{{ $heroImgSrc }}" alt="{{ $pageTitle }}" class="w-full h-full object-cover object-center" width="1600" height="900">
         @endif
     </div>
 
@@ -318,7 +318,7 @@
             <div class="lg:col-span-6">
                 <div class="w-full h-[340px] sm:h-[400px] lg:h-[440px] rounded-[8px] overflow-hidden border border-[#E8E3DA] bg-[#F9F7F2] flex items-center justify-center">
                     @if($trustImgSrc !== '')
-                        <img src="{{ $trustImgSrc }}" alt="{{ $pageTitle }}" class="w-full h-full object-cover object-center">
+                        <img src="{{ $trustImgSrc }}" alt="{{ $pageTitle }}" class="w-full h-full object-cover object-center" width="800" height="600" loading="lazy">
                     @endif
                 </div>
             </div>
@@ -356,7 +356,7 @@
 <!-- 6. GOLD CONSULTATION BANNER (WITH BACKGROUND IMAGE & GOLD TINT) -->
 <section class="relative w-full py-16 sm:py-20 bg-[#9E8250] text-white overflow-hidden">
     @if($bannerImgSrc !== '')
-        <img src="{{ $bannerImgSrc }}" alt="{{ $bannerHeading }}" class="absolute inset-0 w-full h-full object-cover object-center">
+        <img src="{{ $bannerImgSrc }}" alt="{{ $bannerHeading }}" class="absolute inset-0 w-full h-full object-cover object-center" width="800" height="600" loading="lazy">
     @endif
     <div class="absolute inset-0 bg-gradient-to-r from-[#9E8250]/90 via-[#A88C59]/80 to-[#9E8250]/75 pointer-events-none"></div>
 
@@ -746,5 +746,169 @@
         });
     });
 </script>
+
+@if(($page->slug ?? '') === 'property-advisory')
+@verbatim
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Service",
+  "@id": "https://fsadvisory.ae/services/property-advisory#service",
+  "name": "Property Advisory in Dubai",
+  "serviceType": "Property investment advisory",
+  "description": "Independent property advisory in Dubai for buyers, sellers and landlords: property shortlisting, price checks against Dubai Land Department transaction data, developer and escrow checks, negotiation, and closing and handover support.",
+  "url": "https://fsadvisory.ae/services/property-advisory",
+  "provider": { "@id": "https://fsadvisory.ae/#localbusiness" },
+  "areaServed": [
+    { "@type": "City", "name": "Dubai" },
+    { "@type": "Country", "name": "United Arab Emirates" }
+  ],
+  "audience": {
+    "@type": "Audience",
+    "audienceType": "Property buyers, sellers, landlords and investors"
+  },
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "https://fsadvisory.ae/services/property-advisory"
+  }
+}
+</script>
+@endverbatim
+@elseif(($page->slug ?? '') === 'property-management')
+@verbatim
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Service",
+  "@id": "https://fsadvisory.ae/services/property-management#service",
+  "name": "Property Management in Dubai",
+  "serviceType": "Property management",
+  "description": "Property management in Dubai for landlords: tenant sourcing, Ejari registration, rent collection, maintenance coordination, renewals and net yield reporting.",
+  "url": "https://fsadvisory.ae/services/property-management",
+  "provider": { "@id": "https://fsadvisory.ae/#localbusiness" },
+  "areaServed": [
+    { "@type": "City", "name": "Dubai" },
+    { "@type": "Country", "name": "United Arab Emirates" }
+  ],
+  "audience": {
+    "@type": "Audience",
+    "audienceType": "Property landlords and investors"
+  },
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "https://fsadvisory.ae/services/property-management"
+  }
+}
+</script>
+@endverbatim
+@elseif(($page->slug ?? '') === 'golden-visa-assistance')
+@verbatim
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Service",
+  "@id": "https://fsadvisory.ae/services/golden-visa-assistance#service",
+  "name": "Golden Visa Assistance in Dubai",
+  "serviceType": "Golden Visa assistance",
+  "description": "Golden Visa assistance in Dubai through property investment of AED 2 million or more: eligibility checks, property and Oqood checks, document preparation and application support.",
+  "url": "https://fsadvisory.ae/services/golden-visa-assistance",
+  "provider": { "@id": "https://fsadvisory.ae/#localbusiness" },
+  "areaServed": [
+    { "@type": "City", "name": "Dubai" },
+    { "@type": "Country", "name": "United Arab Emirates" }
+  ],
+  "audience": {
+    "@type": "Audience",
+    "audienceType": "Property investors and their families"
+  },
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "https://fsadvisory.ae/services/golden-visa-assistance"
+  }
+}
+</script>
+@endverbatim
+@elseif(($page->slug ?? '') === 'investor-visa-assistance')
+@verbatim
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Service",
+  "@id": "https://fsadvisory.ae/services/investor-visa-assistance#service",
+  "name": "Investor Visa Assistance in Dubai",
+  "serviceType": "Property investor visa assistance",
+  "description": "Two-year Dubai property investor visa assistance for property owners: eligibility checks, title deed checks, document preparation and application support.",
+  "url": "https://fsadvisory.ae/services/investor-visa-assistance",
+  "provider": { "@id": "https://fsadvisory.ae/#localbusiness" },
+  "areaServed": [
+    { "@type": "City", "name": "Dubai" },
+    { "@type": "Country", "name": "United Arab Emirates" }
+  ],
+  "audience": {
+    "@type": "Audience",
+    "audienceType": "Dubai property owners and investors"
+  },
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "https://fsadvisory.ae/services/investor-visa-assistance"
+  }
+}
+</script>
+@endverbatim
+@elseif(($page->slug ?? '') === 'power-of-attorney')
+@verbatim
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Service",
+  "@id": "https://fsadvisory.ae/services/power-of-attorney#service",
+  "name": "Power of Attorney in Dubai",
+  "serviceType": "Power of Attorney services",
+  "description": "Power of Attorney services in Dubai for buying, selling or taking handover of property from overseas: drafting, notarisation, attestation guidance and transfer support.",
+  "url": "https://fsadvisory.ae/services/power-of-attorney",
+  "provider": { "@id": "https://fsadvisory.ae/#localbusiness" },
+  "areaServed": [
+    { "@type": "City", "name": "Dubai" },
+    { "@type": "Country", "name": "United Arab Emirates" }
+  ],
+  "audience": {
+    "@type": "Audience",
+    "audienceType": "Overseas property buyers, sellers and owners"
+  },
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "https://fsadvisory.ae/services/power-of-attorney"
+  }
+}
+</script>
+@endverbatim
+@elseif(($page->slug ?? '') === 'estate-succession-planning')
+@verbatim
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Service",
+  "@id": "https://fsadvisory.ae/services/estate-succession-planning#service",
+  "name": "Estate and Succession Planning in Dubai",
+  "serviceType": "Estate and succession planning",
+  "description": "Estate and succession planning in Dubai for property owners: UAE wills, DIFC wills guidance, inheritance planning and property transfer support for families.",
+  "url": "https://fsadvisory.ae/services/estate-succession-planning",
+  "provider": { "@id": "https://fsadvisory.ae/#localbusiness" },
+  "areaServed": [
+    { "@type": "City", "name": "Dubai" },
+    { "@type": "Country", "name": "United Arab Emirates" }
+  ],
+  "audience": {
+    "@type": "Audience",
+    "audienceType": "Dubai property owners and their families"
+  },
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "https://fsadvisory.ae/services/estate-succession-planning"
+  }
+}
+</script>
+@endverbatim
+@endif
 
 @endsection

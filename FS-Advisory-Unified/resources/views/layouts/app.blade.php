@@ -119,65 +119,186 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Cormorant+Garamond:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 
-    <!-- Schema.org Organization & RealEstateAgent Rich Snippets -->
+    <!-- Schema.org Organization, RealEstateAgent & WebSite Rich Snippets -->
+    @verbatim
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "Organization",
+          "@id": "https://fsadvisory.ae/#organization",
+          "name": "FS Real Estate Advisory",
+          "legalName": "FS Advisory for Real Estate L.L.C.",
+          "alternateName": "FS Advisory",
+          "url": "https://fsadvisory.ae/",
+          "logo": {
+            "@type": "ImageObject",
+            "@id": "https://fsadvisory.ae/#logo",
+            "url": "https://fsadvisory.ae/logo.svg",
+            "contentUrl": "https://fsadvisory.ae/logo.svg",
+            "caption": "FS Real Estate Advisory"
+          },
+          "image": { "@id": "https://fsadvisory.ae/#logo" },
+          "description": "Independent real estate advisory in Dubai, UAE. FS Advisory helps buyers, sellers and landlords with property search, price checks against Dubai Land Department data, due diligence, Golden Visa and investor visa assistance, property management and estate planning.",
+          "email": "faraz@fsadvisory.ae",
+          "telephone": "+971524474422",
+          "address": {
+            "@type": "PostalAddress",
+            "streetAddress": "Office 3802, HDS Business Centre, Cluster M, Jumeirah Lake Towers",
+            "addressLocality": "Dubai",
+            "addressRegion": "Dubai",
+            "addressCountry": "AE"
+          },
+          "areaServed": [
+            { "@type": "City", "name": "Dubai" },
+            { "@type": "Country", "name": "United Arab Emirates" }
+          ],
+          "founder": {
+            "@type": "Person",
+            "name": "Faraz Shafi",
+            "jobTitle": "Founder and Managing Director"
+          },
+          "identifier": {
+            "@type": "PropertyValue",
+            "propertyID": "DED Licence",
+            "value": "1589638"
+          },
+          "contactPoint": {
+            "@type": "ContactPoint",
+            "telephone": "+971524474422",
+            "email": "faraz@fsadvisory.ae",
+            "contactType": "customer service",
+            "areaServed": "AE",
+            "availableLanguage": ["English"]
+          },
+          "sameAs": [
+            "https://www.linkedin.com/company/fsrealestateadvisory/",
+            "https://www.instagram.com/fsrealestateadvisoryuae/",
+            "https://www.facebook.com/fsrealestateadvisory",
+            "https://www.tiktok.com/@fsrealestateadvisory"
+          ]
+        },
+        {
+          "@type": "RealEstateAgent",
+          "@id": "https://fsadvisory.ae/#localbusiness",
+          "name": "FS Real Estate Advisory",
+          "legalName": "FS Advisory for Real Estate L.L.C.",
+          "alternateName": "FS Advisory",
+          "url": "https://fsadvisory.ae/",
+          "logo": { "@id": "https://fsadvisory.ae/#logo" },
+          "image": "https://fsadvisory.ae/home_hero.png",
+          "description": "Independent real estate advisory in Dubai, UAE, for homebuyers, property investors and landlords. Advice on buying, selling and leasing Dubai property, checked against Dubai Land Department transaction data.",
+          "email": "faraz@fsadvisory.ae",
+          "telephone": "+971524474422",
+          "currenciesAccepted": "AED",
+          "address": {
+            "@type": "PostalAddress",
+            "streetAddress": "Office 3802, HDS Business Centre, Cluster M, Jumeirah Lake Towers",
+            "addressLocality": "Dubai",
+            "addressRegion": "Dubai",
+            "addressCountry": "AE"
+          },
+          "geo": {
+            "@type": "GeoCoordinates",
+            "latitude": 25.064193,
+            "longitude": 55.138057
+          },
+          "hasMap": "https://www.google.com/maps/search/?api=1&query=HDS+Business+Centre+Cluster+M+Jumeirah+Lake+Towers+Dubai",
+          "openingHoursSpecification": {
+            "@type": "OpeningHoursSpecification",
+            "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
+            "opens": "09:00",
+            "closes": "18:00"
+          },
+          "areaServed": [
+            { "@type": "City", "name": "Dubai" },
+            { "@type": "Country", "name": "United Arab Emirates" }
+          ],
+          "parentOrganization": { "@id": "https://fsadvisory.ae/#organization" },
+          "sameAs": [
+            "https://www.linkedin.com/company/fsrealestateadvisory/",
+            "https://www.instagram.com/fsrealestateadvisoryuae/",
+            "https://www.facebook.com/fsrealestateadvisory",
+            "https://www.tiktok.com/@fsrealestateadvisory"
+          ]
+        },
+        {
+          "@type": "WebSite",
+          "@id": "https://fsadvisory.ae/#website",
+          "url": "https://fsadvisory.ae/",
+          "name": "FS Real Estate Advisory",
+          "alternateName": "FS Advisory",
+          "publisher": { "@id": "https://fsadvisory.ae/#organization" },
+          "inLanguage": "en"
+        }
+      ]
+    }
+    </script>
+    @endverbatim
+
     @php
-        $at = chr(64);
-        $orgSchema = [
-            $at . 'context' => 'https://schema.org',
-            $at . 'type' => 'Organization',
-            $at . 'id' => 'https://fsadvisory.ae/#organization',
-            'name' => 'FS Real Estate Advisory',
-            'alternateName' => 'FS Advisory',
-            'url' => 'https://fsadvisory.ae',
-            'logo' => [
-                $at . 'type' => 'ImageObject',
-                'url' => 'https://fsadvisory.ae/logo.svg',
-            ],
-            'description' => 'Independent luxury real estate advisory and property investment strategies in Dubai and UAE.',
-            'email' => 'faraz@fsadvisory.ae',
-            'telephone' => '+971 52 447 4422',
-            'address' => [
-                $at . 'type' => 'PostalAddress',
-                'streetAddress' => '3802, HDS Business Center, Cluster M, JLT',
-                'addressLocality' => 'Dubai',
-                'addressCountry' => 'AE',
-            ],
-            'contactPoint' => [
-                [
-                    $at . 'type' => 'ContactPoint',
-                    'telephone' => '+971 52 447 4422',
-                    'email' => 'faraz@fsadvisory.ae',
-                    'contactType' => 'customer service',
-                    'areaServed' => 'AE',
-                    'availableLanguage' => ['English'],
-                ],
-            ],
-        ];
-        $localBusinessSchema = [
-            $at . 'context' => 'https://schema.org',
-            $at . 'type' => 'RealEstateAgent',
-            $at . 'id' => 'https://fsadvisory.ae/#localbusiness',
-            'name' => 'FS Real Estate Advisory',
-            'url' => 'https://fsadvisory.ae',
-            'image' => 'https://fsadvisory.ae/home_hero.png',
-            'logo' => 'https://fsadvisory.ae/logo.svg',
-            'description' => 'Independent luxury real estate advisory and property investment strategies in Dubai and UAE.',
-            'telephone' => '+971 52 447 4422',
-            'email' => 'faraz@fsadvisory.ae',
-            'address' => [
-                $at . 'type' => 'PostalAddress',
-                'streetAddress' => '3802, HDS Business Center, Cluster M, JLT',
-                'addressLocality' => 'Dubai',
-                'addressCountry' => 'AE',
-            ],
-        ];
+        $bcPath = trim(request()->path(), '/');
+        if ($bcPath !== '' && $bcPath !== '/') {
+            $bcAt = chr(64);
+            $bcMap = [
+                'about' => [['Home', 'https://fsadvisory.ae/'], ['About', 'https://fsadvisory.ae/about']],
+                'advisory' => [['Home', 'https://fsadvisory.ae/'], ['Advisory', 'https://fsadvisory.ae/advisory']],
+                'opportunities' => [['Home', 'https://fsadvisory.ae/'], ['Opportunities', 'https://fsadvisory.ae/opportunities']],
+                'services' => [['Home', 'https://fsadvisory.ae/'], ['Services', 'https://fsadvisory.ae/services']],
+                'insights' => [['Home', 'https://fsadvisory.ae/'], ['Insights', 'https://fsadvisory.ae/insights']],
+                'contact' => [['Home', 'https://fsadvisory.ae/'], ['Contact', 'https://fsadvisory.ae/contact']],
+                'kyc' => [['Home', 'https://fsadvisory.ae/'], ['KYC Form', 'https://fsadvisory.ae/kyc']],
+                'privacy-policy' => [['Home', 'https://fsadvisory.ae/'], ['Privacy Policy', 'https://fsadvisory.ae/privacy-policy']],
+                'terms-conditions' => [['Home', 'https://fsadvisory.ae/'], ['Terms & Conditions', 'https://fsadvisory.ae/terms-conditions']],
+                'disclaimer' => [['Home', 'https://fsadvisory.ae/'], ['Disclaimer', 'https://fsadvisory.ae/disclaimer']],
+                'cookie-policy' => [['Home', 'https://fsadvisory.ae/'], ['Cookie Policy', 'https://fsadvisory.ae/cookie-policy']],
+                'services/estate-succession-planning' => [['Home', 'https://fsadvisory.ae/'], ['Services', 'https://fsadvisory.ae/services'], ['Estate and Succession Planning in Dubai', 'https://fsadvisory.ae/services/estate-succession-planning']],
+                'services/golden-visa-assistance' => [['Home', 'https://fsadvisory.ae/'], ['Services', 'https://fsadvisory.ae/services'], ['Golden Visa Assistance in Dubai', 'https://fsadvisory.ae/services/golden-visa-assistance']],
+                'services/investor-visa-assistance' => [['Home', 'https://fsadvisory.ae/'], ['Services', 'https://fsadvisory.ae/services'], ['Investor Visa Assistance in Dubai', 'https://fsadvisory.ae/services/investor-visa-assistance']],
+                'services/power-of-attorney' => [['Home', 'https://fsadvisory.ae/'], ['Services', 'https://fsadvisory.ae/services'], ['Power of Attorney in Dubai', 'https://fsadvisory.ae/services/power-of-attorney']],
+                'services/property-advisory' => [['Home', 'https://fsadvisory.ae/'], ['Services', 'https://fsadvisory.ae/services'], ['Property Advisory in Dubai', 'https://fsadvisory.ae/services/property-advisory']],
+                'services/property-management' => [['Home', 'https://fsadvisory.ae/'], ['Services', 'https://fsadvisory.ae/services'], ['Property Management in Dubai', 'https://fsadvisory.ae/services/property-management']],
+                'insights/dubai-property-market-in-2027' => [['Home', 'https://fsadvisory.ae/'], ['Insights', 'https://fsadvisory.ae/insights'], ['Dubai Property Market Forecast 2027: Buy Now or Wait?', 'https://fsadvisory.ae/insights/dubai-property-market-in-2027']],
+                'insights/aldar-vs-modon-vs-eagle-hills-2027' => [['Home', 'https://fsadvisory.ae/'], ['Insights', 'https://fsadvisory.ae/insights'], ['Aldar vs Modon vs Eagle Hills: Which to Choose in 2027', 'https://fsadvisory.ae/insights/aldar-vs-modon-vs-eagle-hills-2027']],
+                'insights/best-areas-to-buy-property-in-dubai-in-2027' => [['Home', 'https://fsadvisory.ae/'], ['Insights', 'https://fsadvisory.ae/insights'], ['Best Areas to Buy Property in Dubai 2027: Prices & Yields', 'https://fsadvisory.ae/insights/best-areas-to-buy-property-in-dubai-in-2027']],
+                'insights/buying-property-in-abu-dhabi-for-foreigners' => [['Home', 'https://fsadvisory.ae/'], ['Insights', 'https://fsadvisory.ae/insights'], ['Buying Property in Abu Dhabi for Foreigners (2027 Guide)', 'https://fsadvisory.ae/insights/buying-property-in-abu-dhabi-for-foreigners']],
+                'insights/dubai-property-market-outlook-2027' => [['Home', 'https://fsadvisory.ae/'], ['Insights', 'https://fsadvisory.ae/insights'], ['Dubai Property Market Outlook 2027 for Buyers', 'https://fsadvisory.ae/insights/dubai-property-market-outlook-2027']],
+                'insights/golden-visa-through-dubai-property-in-2027-the-aed-2-million-rule' => [['Home', 'https://fsadvisory.ae/'], ['Insights', 'https://fsadvisory.ae/insights'], ['Golden Visa Through Dubai Property in 2027: The AED 2 Million Rule', 'https://fsadvisory.ae/insights/golden-visa-through-dubai-property-in-2027-the-aed-2-million-rule']],
+                'insights/how-long-to-sell-property-in-dubai-2027' => [['Home', 'https://fsadvisory.ae/'], ['Insights', 'https://fsadvisory.ae/insights'], ['How Long Does It Take to Sell Property in Dubai in 2027?', 'https://fsadvisory.ae/insights/how-long-to-sell-property-in-dubai-2027']],
+                'insights/how-to-get-a-mortgage-in-dubai-in-2027' => [['Home', 'https://fsadvisory.ae/'], ['Insights', 'https://fsadvisory.ae/insights'], ['Mortgage in Dubai 2027: How to Get a Home Loan', 'https://fsadvisory.ae/insights/how-to-get-a-mortgage-in-dubai-in-2027']],
+                'insights/how-to-sell-property-in-dubai-in-2027' => [['Home', 'https://fsadvisory.ae/'], ['Insights', 'https://fsadvisory.ae/insights'], ['How to Sell Property in Dubai in 2027 | FS Advisory Dubai Insights', 'https://fsadvisory.ae/insights/how-to-sell-property-in-dubai-in-2027']],
+                'insights/off-plan-vs-ready-property-in-dubai-2027-which-should-you-buy' => [['Home', 'https://fsadvisory.ae/'], ['Insights', 'https://fsadvisory.ae/insights'], ['Off-Plan vs Ready Property in Dubai 2027: Which Should You Buy?', 'https://fsadvisory.ae/insights/off-plan-vs-ready-property-in-dubai-2027-which-should-you-buy']],
+                'insights/property-management-dubai-costs-and-services' => [['Home', 'https://fsadvisory.ae/'], ['Insights', 'https://fsadvisory.ae/insights'], ['Property Management Dubai Costs: Fees and Services', 'https://fsadvisory.ae/insights/property-management-dubai-costs-and-services']],
+                'insights/rent-vs-buy-in-dubai-2027' => [['Home', 'https://fsadvisory.ae/'], ['Insights', 'https://fsadvisory.ae/insights'], ['Rent vs Buy Dubai 2027:What Should You Choose?', 'https://fsadvisory.ae/insights/rent-vs-buy-in-dubai-2027']],
+                'insights/the-full-cost-of-buying-property-in-dubai-in-2027' => [['Home', 'https://fsadvisory.ae/'], ['Insights', 'https://fsadvisory.ae/insights'], ['Cost of Buying Property in Dubai 2027: Every Fee Explained', 'https://fsadvisory.ae/insights/the-full-cost-of-buying-property-in-dubai-in-2027']],
+                'insights/villa-vs-apartment-dubai-2027' => [['Home', 'https://fsadvisory.ae/'], ['Insights', 'https://fsadvisory.ae/insights'], ['Villa vs Apartment in Dubai in 2027: Investment Guide', 'https://fsadvisory.ae/insights/villa-vs-apartment-dubai-2027']],
+            ];
+            $bcItems = $bcMap[$bcPath] ?? null;
+            if ($bcItems) {
+                $bcElements = [];
+                foreach ($bcItems as $i => $pair) {
+                    $bcElements[] = [
+                        $bcAt . 'type' => 'ListItem',
+                        'position' => $i + 1,
+                        'name' => $pair[0],
+                        'item' => $pair[1],
+                    ];
+                }
+                $bcSchema = [
+                    $bcAt . 'context' => 'https://schema.org',
+                    $bcAt . 'type' => 'BreadcrumbList',
+                    $bcAt . 'id' => 'https://fsadvisory.ae/' . $bcPath . '#breadcrumb',
+                    'itemListElement' => $bcElements,
+                ];
+            }
+        }
     @endphp
+    @if(!empty($bcSchema))
     <script type="application/ld+json">
-    {!! json_encode($orgSchema, JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT) !!}
+    {!! json_encode($bcSchema, JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT) !!}
     </script>
-    <script type="application/ld+json">
-    {!! json_encode($localBusinessSchema, JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT) !!}
-    </script>
+    @endif
 
     <!-- International Telephone Input (Country Flag & Dialing Codes with Validation) -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/intl-tel-input@24.6.0/build/css/intlTelInput.min.css">

@@ -34,7 +34,7 @@
                 @endphp
                 <div class="bg-white hover:bg-[#F9F7F2] transition-colors duration-300 border border-[#E8E3DA] p-6 sm:p-7 lg:p-8 rounded-[8px] cursor-pointer flex flex-col justify-start h-full group shadow-[0_2px_15px_rgba(0,0,0,0.02)]">
                     <div class="w-14 h-14 rounded-[8px] bg-[#F5F1E8] flex items-center justify-center mb-6 shrink-0">
-                        <img src="{{ asset($vIcon) }}" alt="{{ $vTitle }}" class="w-7 h-7 object-contain">
+                        <img src="{{ asset($vIcon) }}" alt="{{ $vTitle }}" class="w-7 h-7 object-contain" width="64" height="64" loading="lazy">
                     </div>
                     <h3 class="font-cinzel text-lg sm:text-xl lg:text-[20px] font-normal text-[#BFA16A] mb-2.5 leading-tight uppercase">
                         {{ $vTitle }}

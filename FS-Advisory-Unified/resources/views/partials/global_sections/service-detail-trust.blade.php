@@ -66,7 +66,7 @@
             <div class="lg:col-span-6">
                 <div class="w-full h-[340px] sm:h-[400px] lg:h-[440px] rounded-[8px] overflow-hidden border border-[#E8E3DA] bg-[#F9F7F2] flex items-center justify-center">
                     @if($trustImgSrc !== '')
-                        <img src="{{ $trustImgSrc }}" alt="{{ $trustEyebrow }}" class="w-full h-full object-cover object-center">
+                        <img src="{{ $trustImgSrc }}" alt="{{ $trustEyebrow }}" class="w-full h-full object-cover object-center" width="800" height="600" loading="lazy">
                     @endif
                 </div>
             </div>

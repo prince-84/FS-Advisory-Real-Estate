@@ -461,6 +461,15 @@
                             </div>
                         </a>
 
+                        <!-- Footer -->
+                        <a href="{{ route('admin.footer.index') }}"
+                            class="admin-nav-item {{ request()->routeIs('admin.footer.*') ? 'active' : '' }}">
+                            <div class="flex items-center gap-3">
+                                <svg class="w-4 h-4 {{ request()->routeIs('admin.footer.*') ? 'text-[#BFA16A]' : 'text-gray-400' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 5a1 1 0 011-1h14a1 1 0 011 1v2a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM4 13a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H5a1 1 0 01-1-1v-6zM16 13a1 1 0 011-1h2a1 1 0 011 1v6a1 1 0 01-1 1h-2a1 1 0 01-1-1v-6z"/></svg>
+                                <span>Footer</span>
+                            </div>
+                        </a>
+
                         <!-- Site Settings -->
                         <a href="{{ route('admin.settings.index') }}" 
                             class="admin-nav-item {{ request()->routeIs('admin.settings.*') ? 'active' : '' }}">

@@ -6,7 +6,7 @@
     $rawBody = trim(strip_tags($platformBlock['body'] ?? 'ON OUR DEDICATED PLATFORM.'));
     $btnText = $platformBlock['buttonText'] ?? 'visit properties.fsadvisory.ae';
     $btnUrl = $platformBlock['buttonUrl'] ?? 'https://properties.fsadvisory.ae';
-    $platformScreenshot = $platformBlock['images'][0]['url'] ?? $platformBlock['image'] ?? 'laptop_Ss.png';
+    $platformScreenshot = $platformBlock['images'][0]['url'] ?? $platformBlock['image'] ?? 'laptop_Ss.webp';
     $cleanPlatformSs = ltrim($platformScreenshot, '/');
 @endphp
 
@@ -42,9 +42,9 @@
             <div class="relative z-10 w-full lg:w-[46%] flex justify-center lg:justify-end px-6 sm:px-10 lg:px-0 lg:pr-8 xl:pr-12 pb-8 lg:pb-0">
                 <div class="relative w-full max-w-[500px] xl:max-w-[540px] aspect-[1.66/1]">
                     <div class="absolute top-[11.8%] left-[12.2%] right-[12.2%] bottom-[13.6%] overflow-hidden bg-white">
-                        <img src="{{ str_starts_with($platformScreenshot, 'http') ? $platformScreenshot : asset($cleanPlatformSs) }}" alt="FS Advisory Platform Screenshot" class="w-full h-full object-cover object-top">
+                        <img src="{{ str_starts_with($platformScreenshot, 'http') ? $platformScreenshot : asset($cleanPlatformSs) }}" alt="FS Advisory Platform Screenshot" class="w-full h-full object-cover object-top" width="800" height="600" loading="lazy">
                     </div>
-                    <img src="{{ asset('laptopimg.png') }}" alt="Laptop Mockup" class="relative z-10 w-full h-full object-contain pointer-events-none drop-shadow-2xl">
+                    <img src="{{ asset('laptopimg.png') }}" alt="Laptop Mockup" class="relative z-10 w-full h-full object-contain pointer-events-none drop-shadow-2xl" width="800" height="600" loading="lazy">
                 </div>
             </div>
         </div>

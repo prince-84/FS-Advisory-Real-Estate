@@ -2,7 +2,7 @@
     <div class="max-w-[1440px] mx-auto px-8 sm:px-12 lg:px-16 xl:px-20 h-20 flex items-center justify-between">
         <!-- Logo -->
         <a href="{{ route('home') }}" class="flex items-center group py-1 shrink-0">
-            <img src="{{ asset('logo.svg') }}" alt="FS Real Estate Advisory" class="h-10 sm:h-[48px] w-auto object-contain transition-transform duration-300 group-hover:scale-[1.02]">
+            <img src="{{ asset('logo.svg') }}" alt="FS Real Estate Advisory" class="h-10 sm:h-[48px] w-auto object-contain transition-transform duration-300 group-hover:scale-[1.02]" width="200" height="56">
         </a>
 
         <!-- Desktop Navigation -->

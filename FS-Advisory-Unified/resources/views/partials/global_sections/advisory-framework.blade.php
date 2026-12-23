@@ -63,7 +63,7 @@
                                 alt="{{ $step['title'] ?? '' }}"
                                 class="w-6 h-6 object-contain"
                                 onerror="this.style.display='none'"
-                            >
+                             width="64" height="64" loading="lazy">
                         </div>
                     </div>
 

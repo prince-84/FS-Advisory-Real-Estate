@@ -9,9 +9,9 @@
     $heroSubtitle = $heroContent['subtitle'] ?? 'EXCLUSIVE REAL ESTATE ADVISORY';
     $heroBody = $heroContent['body'] ?? 'Strategic, independent property advisory and market intelligence across Dubai and the UAE.';
 
-    $heroImgUrl = $heroContent['image'] ?? ($heroContent['images'][0]['url'] ?? 'servicehero.png');
+    $heroImgUrl = $heroContent['image'] ?? ($heroContent['images'][0]['url'] ?? 'servicehero.webp');
     $cleanHeroImg = ltrim($heroImgUrl, '/');
-    $heroImgSrc = str_starts_with($heroImgUrl, 'http') ? $heroImgUrl : asset($cleanHeroImg ?: 'servicehero.png');
+    $heroImgSrc = str_starts_with($heroImgUrl, 'http') ? $heroImgUrl : asset($cleanHeroImg ?: 'servicehero.webp');
 
     $primaryBtnText = $heroContent['buttonText'] ?? 'BOOK STRATEGY SESSION';
     $primaryBtnUrl = $heroContent['buttonUrl'] ?? '#booking-modal';
@@ -34,8 +34,8 @@
             src="{{ $heroImgSrc }}"
             alt="{{ $pageTitle }}"
             class="w-full h-full object-cover object-center"
-            onerror="this.src='{{ asset('servicehero.png') }}'"
-        >
+            onerror="this.src='{{ asset('servicehero.webp') }}'"
+         width="1600" height="900">
         <!-- Right Arrow - Accent Drop Shadow -->
         <div class="absolute right-4 sm:right-6 lg:right-10 top-1/2 -translate-y-1/2 z-20 text-white/90 hover:text-white transition-all cursor-pointer drop-shadow-lg hover:scale-110">
             <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -178,7 +178,7 @@
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-6 pt-4">
                         @foreach($block['images'] as $img)
                             <div class="rounded-xl overflow-hidden border border-[#E8E4DC]">
-                                <img src="{{ asset($img['url'] ?? '') }}" alt="{{ $img['alt'] ?? 'Page Image' }}" class="w-full h-auto object-cover">
+                                <img src="{{ asset($img['url'] ?? '') }}" alt="{{ $img['alt'] ?? 'Page Image' }}" class="w-full h-auto object-cover" width="800" height="600" loading="lazy">
                             </div>
                         @endforeach
                     </div>

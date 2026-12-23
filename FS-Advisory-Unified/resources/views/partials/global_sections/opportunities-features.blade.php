@@ -27,7 +27,7 @@
             @foreach($features as $feature)
                 <div class="flex items-center gap-4 sm:gap-5 group">
                     <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-[8px] bg-white border border-[#E8E3DA] flex items-center justify-center shrink-0 p-3.5 shadow-[0_1px_4px_rgba(0,0,0,0.04)] transition-transform duration-300 group-hover:scale-105">
-                        <img src="{{ asset($feature['icon']) }}" alt="{{ $feature['title'] }}" class="w-8 h-8 object-contain" onerror="this.style.display='none'">
+                        <img src="{{ asset($feature['icon']) }}" alt="{{ $feature['title'] }}" class="w-8 h-8 object-contain" onerror="this.style.display='none'" width="64" height="64" loading="lazy">
                     </div>
 
                     <div class="space-y-1">

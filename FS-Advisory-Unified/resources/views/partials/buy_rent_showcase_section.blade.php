@@ -1,8 +1,8 @@
 @php
     $brContent = $buyRentBlock ?? [];
     $defaultBuyRentItems = [
-        ['title' => 'BUY', 'link' => '/opportunities?type=buy', 'image' => 'the vally.png'],
-        ['title' => 'RENT', 'link' => '/opportunities?type=rent', 'image' => 'grndpolo.png'],
+        ['title' => 'BUY', 'link' => '/opportunities?type=buy', 'image' => 'the vally.webp'],
+        ['title' => 'RENT', 'link' => '/opportunities?type=rent', 'image' => 'grndpolo.webp'],
     ];
     $buyRentItems = !empty($brContent['items']) && is_array($brContent['items']) ? $brContent['items'] : $defaultBuyRentItems;
     $buyRentSubtitle = trim(strip_tags($brContent['subtitle'] ?? ''));
@@ -65,13 +65,13 @@
                 <div class="lg:col-span-6 lg:-ml-16 mt-6 lg:mt-0 relative z-20 h-[300px] sm:h-[380px] lg:h-[430px] rounded-[6px] overflow-hidden shadow-lg border border-[#E8E3DA] bg-[#F0EDE8]">
                     @foreach($buyRentItems as $brIdx => $brItem)
                         @php
-                            $brImg = ltrim($brItem['image'] ?? ($brIdx === 0 ? 'the vally.png' : 'grndpolo.png'), '/');
+                            $brImg = ltrim($brItem['image'] ?? ($brIdx === 0 ? 'the vally.webp' : 'grndpolo.webp'), '/');
                             $brImgUrl = str_starts_with($brImg, 'http') ? $brImg : asset($brImg);
                         @endphp
                         <img src="{{ $brImgUrl }}"
                             alt="{{ $brItem['title'] ?? 'Property Showcase' }}"
                             data-buy-rent-image="{{ $brIdx }}"
-                            class="absolute inset-0 w-full h-full object-cover object-center transition-opacity duration-500 {{ $brIdx === 0 ? 'opacity-100' : 'opacity-0 pointer-events-none' }}">
+                            class="absolute inset-0 w-full h-full object-cover object-center transition-opacity duration-500 {{ $brIdx === 0 ? 'opacity-100' : 'opacity-0 pointer-events-none' }}" width="800" height="600" loading="lazy">
                     @endforeach
                 </div>
             </div>

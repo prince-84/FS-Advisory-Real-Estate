@@ -11,14 +11,14 @@
     <div class="absolute inset-y-0 right-0 w-full lg:w-[56%] xl:w-[60%] z-0 h-full">
         <div class="absolute inset-0 z-10 pointer-events-none bg-gradient-to-r from-[#F9F7F2] via-[#F9F7F2]/60 to-transparent w-full lg:w-1/2"></div>
         @php
-            $marketHeroImg = $hero['images'][0]['url'] ?? $hero['image'] ?? 'marketinsight_hero.png';
+            $marketHeroImg = $hero['images'][0]['url'] ?? $hero['image'] ?? 'marketinsight_hero.webp';
             $cleanMarketHeroImg = ltrim($marketHeroImg, '/');
         @endphp
         <img
             src="{{ str_starts_with($marketHeroImg, 'http') ? $marketHeroImg : asset($cleanMarketHeroImg) }}"
             alt="Dubai Real Estate Market Insights"
             class="w-full h-full object-cover object-center"
-        >
+         width="1600" height="900">
         <!-- Right Arrow - Icon only with drop-shadow -->
         <div class="absolute right-4 sm:right-6 lg:right-10 top-1/2 -translate-y-1/2 z-20 text-white/90 hover:text-white transition-all cursor-pointer drop-shadow-lg hover:scale-110">
             <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -131,7 +131,7 @@
             <div data-category="market-outlook" class="insight-card bg-white rounded-[6px] border border-[#E8E3DA] shadow-sm hover:shadow-md transition-all duration-300 flex flex-col justify-between overflow-hidden group">
                 <!-- Image Container -->
                 <div class="relative w-full h-[225px] overflow-hidden bg-[#F9F7F2]">
-                    <img src="{{ asset('marketoutlook2.png') }}" alt="Dubai Real Estate Market Outlook 2026" class="w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-105">
+                    <img src="{{ asset('marketoutlook2.webp') }}" alt="Dubai Real Estate Market Outlook 2026" class="w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-105" width="800" height="600" loading="lazy">
                     <span class="absolute top-4 left-4 z-20 bg-white text-[#1C1B1A] font-poppins text-[10px] sm:text-[11px] font-semibold tracking-[0.08em] px-3 py-1.5 rounded-[4px] uppercase shadow-md border border-[#E8E3DA]/60" style="position: absolute; top: 14px; left: 14px; z-index: 20;">
                         MARKET OUTLOOK
                     </span>
@@ -163,7 +163,7 @@
             <div data-category="buyer-guides" class="insight-card bg-white rounded-[6px] border border-[#E8E3DA] shadow-sm hover:shadow-md transition-all duration-300 flex flex-col justify-between overflow-hidden group">
                 <!-- Image Container -->
                 <div class="relative w-full h-[225px] overflow-hidden bg-[#F9F7F2]">
-                    <img src="{{ asset('buyersguide2.png') }}" alt="Villa vs Apartment: Which Is Right For You?" class="w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-105">
+                    <img src="{{ asset('buyersguide2.webp') }}" alt="Villa vs Apartment: Which Is Right For You?" class="w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-105" width="800" height="600" loading="lazy">
                     <span class="absolute top-4 left-4 z-20 bg-white text-[#1C1B1A] font-poppins text-[10px] sm:text-[11px] font-semibold tracking-[0.08em] px-3 py-1.5 rounded-[4px] uppercase shadow-md border border-[#E8E3DA]/60" style="position: absolute; top: 14px; left: 14px; z-index: 20;">
                         BUYER GUIDES
                     </span>
@@ -195,7 +195,7 @@
             <div data-category="investment-guides" class="insight-card bg-white rounded-[6px] border border-[#E8E3DA] shadow-sm hover:shadow-md transition-all duration-300 flex flex-col justify-between overflow-hidden group">
                 <!-- Image Container -->
                 <div class="relative w-full h-[225px] overflow-hidden bg-[#F9F7F2]">
-                    <img src="{{ asset('investment guide.png') }}" alt="Understanding Payment Plans in Dubai" class="w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-105">
+                    <img src="{{ asset('investment guide.webp') }}" alt="Understanding Payment Plans in Dubai" class="w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-105" width="800" height="600" loading="lazy">
                     <span class="absolute top-4 left-4 z-20 bg-white text-[#1C1B1A] font-poppins text-[10px] sm:text-[11px] font-semibold tracking-[0.08em] px-3 py-1.5 rounded-[4px] uppercase shadow-md border border-[#E8E3DA]/60" style="position: absolute; top: 14px; left: 14px; z-index: 20;">
                         INVESTMENT GUIDES
                     </span>
@@ -227,7 +227,7 @@
             <div data-category="community-insights" class="insight-card bg-white rounded-[6px] border border-[#E8E3DA] shadow-sm hover:shadow-md transition-all duration-300 flex flex-col justify-between overflow-hidden group">
                 <!-- Image Container -->
                 <div class="relative w-full h-[225px] overflow-hidden bg-[#F9F7F2]">
-                    <img src="{{ asset('community spotlight.png') }}" alt="Family Living Communities" class="w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-105">
+                    <img src="{{ asset('community spotlight.webp') }}" alt="Family Living Communities" class="w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-105" width="800" height="600" loading="lazy">
                     <span class="absolute top-4 left-4 z-20 bg-white text-[#1C1B1A] font-poppins text-[10px] sm:text-[11px] font-semibold tracking-[0.08em] px-3 py-1.5 rounded-[4px] uppercase shadow-md border border-[#E8E3DA]/60" style="position: absolute; top: 14px; left: 14px; z-index: 20;">
                         COMMUNITY INSIGHT
                     </span>

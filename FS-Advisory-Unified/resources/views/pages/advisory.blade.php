@@ -91,14 +91,14 @@
     <div class="absolute inset-y-0 right-0 w-full lg:w-[56%] xl:w-[60%] z-0 h-full">
         <div class="absolute inset-0 z-10 pointer-events-none bg-gradient-to-r from-[#F9F7F2] via-[#F9F7F2]/60 to-transparent w-full lg:w-1/2"></div>
             @php
-                $heroImgUrl = $hero['images'][0]['url'] ?? $hero['image'] ?? 'advisoryhero.png';
+                $heroImgUrl = $hero['images'][0]['url'] ?? $hero['image'] ?? 'advisoryhero.webp';
                 $cleanHeroImg = ltrim($heroImgUrl, '/');
             @endphp
             <img
                 src="{{ str_starts_with($heroImgUrl, 'http') ? $heroImgUrl : asset($cleanHeroImg) }}"
                 alt="{{ $hero['title'] ?? 'Advisory Approach' }}"
                 class="w-full h-full object-cover object-center"
-            >
+             width="1600" height="900">
         <!-- Right Arrow - Icon only, drop-shadow -->
         <div class="absolute right-4 sm:right-6 lg:right-10 top-1/2 -translate-y-1/2 z-20 text-white/90 hover:text-white transition-all cursor-pointer drop-shadow-lg hover:scale-110">
             <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -176,7 +176,7 @@
                                 alt="{{ $step['title'] }}"
                                 class="w-6 h-6 object-contain"
                                 onerror="this.style.display='none'"
-                            >
+                             width="64" height="64" loading="lazy">
                         </div>
                     </div>
 
@@ -231,7 +231,7 @@
                             src="{{ asset($item['icon']) }}"
                             alt="{{ $item['title'] }}"
                             class="w-7 h-7 object-contain brightness-0 invert"
-                        >
+                         width="64" height="64" loading="lazy">
                     </div>
 
                     <!-- Title -->
@@ -487,7 +487,7 @@
             <div class="lg:col-span-6">
                 <div class="w-full h-[340px] sm:h-[400px] lg:h-[440px] rounded-[8px] overflow-hidden border border-[#E8E3DA] bg-[#F9F7F2] flex items-center justify-center">
                     @if($trustImgSrc !== '')
-                        <img src="{{ $trustImgSrc }}" alt="{{ $trustEyebrow }}" class="w-full h-full object-cover object-center">
+                        <img src="{{ $trustImgSrc }}" alt="{{ $trustEyebrow }}" class="w-full h-full object-cover object-center" width="800" height="600" loading="lazy">
                     @endif
                 </div>
             </div>
@@ -529,7 +529,7 @@
 <!-- 6. GOLD CONSULTATION BANNER (PDF UI) -->
 <section class="relative w-full py-16 sm:py-20 bg-[#9E8250] text-white overflow-hidden">
     @if($bannerImgSrc !== '')
-        <img src="{{ $bannerImgSrc }}" alt="{{ $bannerHeading }}" class="absolute inset-0 w-full h-full object-cover object-center">
+        <img src="{{ $bannerImgSrc }}" alt="{{ $bannerHeading }}" class="absolute inset-0 w-full h-full object-cover object-center" width="800" height="600" loading="lazy">
     @endif
     <div class="absolute inset-0 bg-gradient-to-r from-[#9E8250]/90 via-[#A88C59]/80 to-[#9E8250]/75 pointer-events-none"></div>
 
@@ -561,44 +561,202 @@
     }
     $advContentSubtitle = trim(strip_tags($advFullContent['subtitle'] ?? ''));
     $advContentHtml = $advFullContent['body'] ?? '';
+    $advSidebarTitle = 'Property Advisory';
+    $otherServices = \App\Models\Page::where('id', 'like', 'service-%')
+        ->where('status', 'published')
+        ->orderBy('title', 'asc')
+        ->get(['id', 'slug', 'title', 'page_name']);
 @endphp
 <section class="w-full bg-white py-16 sm:py-24 border-b border-[#E8E3DA]">
-    <div class="max-w-[960px] mx-auto px-6 sm:px-10 space-y-8">
-        <div class="text-center space-y-2 pb-4 border-b border-[#EAE6DF]">
-            @if(!empty($advContentSubtitle))
-                <span class="font-inter font-semibold text-xs tracking-[0.2em] text-[#C5A47E] uppercase block">
-                    {{ $advContentSubtitle }}
-                </span>
-            @endif
-            <h2 class="font-playfair text-2xl sm:text-3xl lg:text-4xl font-normal text-[#B89562] leading-tight">
-                {{ $advContentHeading }}
-            </h2>
-        </div>
+    <div class="max-w-[1440px] mx-auto px-6 sm:px-12 lg:px-16 xl:px-20">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
+            <!-- Left Column: Long-Form Rich Content -->
+            <div class="lg:col-span-8 space-y-8">
+                <div class="space-y-2 pb-4 border-b border-[#EAE6DF]">
+                    @if(!empty($advContentSubtitle))
+                        <span class="font-inter font-semibold text-xs tracking-[0.2em] text-[#C5A47E] uppercase block">
+                            {{ $advContentSubtitle }}
+                        </span>
+                    @endif
+                    <h2 class="font-playfair text-2xl sm:text-3xl lg:text-4xl font-normal text-[#B89562] leading-tight">
+                        {{ $advContentHeading }}
+                    </h2>
+                </div>
 
-        @if(!empty(trim(strip_tags($advContentHtml))))
-            <div class="rich-text-content advisory-rich-content font-inter text-[#4A4843] text-base leading-relaxed space-y-5">
-                {!! $advContentHtml !!}
+                @if(!empty(trim(strip_tags($advContentHtml))))
+                    <div class="rich-text-content advisory-rich-content font-inter text-[#4A4843] text-base leading-relaxed space-y-5">
+                        {!! $advContentHtml !!}
+                    </div>
+                @else
+                    <div class="rich-text-content advisory-rich-content font-inter text-[#4A4843] text-base leading-relaxed space-y-5">
+                        <p>
+                            Buying, selling or leasing property in the UAE involves far more than picking a unit off a floor plan. Prices move quickly, off-plan launches are frequent, and every developer, community and building carries its own track record. Our Property Advisory service exists to sit between you and that noise — reading the market on your behalf, checking what a listing doesn’t tell you, and giving you a recommendation that has nothing to do with who is paying commission.
+                        </p>
+                        <h3>How we evaluate a property</h3>
+                        <p>
+                            Before any property reaches your shortlist, it is checked against current DLD transaction data for its building and community, the developer’s delivery history, the underlying title and any existing liabilities, and realistic resale or rental demand.
+                        </p>
+                        <h3>Who this service is for</h3>
+                        <ul>
+                            <li>Individuals and families buying a home to live in, not just to invest in.</li>
+                            <li>Investors looking to build or rebalance a property portfolio across the UAE.</li>
+                            <li>Overseas buyers who need a trusted, on-ground advisor they can rely on remotely.</li>
+                            <li>Landlords and sellers who want a fair, data-backed valuation before listing.</li>
+                        </ul>
+                    </div>
+                @endif
             </div>
-        @else
-            <div class="rich-text-content advisory-rich-content font-inter text-[#4A4843] text-base leading-relaxed space-y-5">
-                <p>
-                    Buying, selling or leasing property in the UAE involves far more than picking a unit off a floor plan. Prices move quickly, off-plan launches are frequent, and every developer, community and building carries its own track record. Our Property Advisory service exists to sit between you and that noise — reading the market on your behalf, checking what a listing doesn’t tell you, and giving you a recommendation that has nothing to do with who is paying commission.
-                </p>
-                <h3>How we evaluate a property</h3>
-                <p>
-                    Before any property reaches your shortlist, it is checked against current DLD transaction data for its building and community, the developer’s delivery history, the underlying title and any existing liabilities, and realistic resale or rental demand.
-                </p>
-                <h3>Who this service is for</h3>
-                <ul>
-                    <li>Individuals and families buying a home to live in, not just to invest in.</li>
-                    <li>Investors looking to build or rebalance a property portfolio across the UAE.</li>
-                    <li>Overseas buyers who need a trusted, on-ground advisor they can rely on remotely.</li>
-                    <li>Landlords and sellers who want a fair, data-backed valuation before listing.</li>
-                </ul>
+
+            <!-- Right Column: Sticky Sidebar (Same as Service Detail Pages) -->
+            <div class="lg:col-span-4 space-y-6 lg:sticky lg:top-28">
+                <!-- Consultation Form Card -->
+                <div class="bg-[#FAF8F5] border border-[#E8E4DC] rounded-[10px] p-6 sm:p-8 space-y-6 shadow-[0_4px_20px_rgba(0,0,0,0.03)]">
+                    <div class="space-y-2 border-b border-[#EAE6DF] pb-5">
+                        <span class="text-[10px] font-bold tracking-[0.2em] text-[#9E7B3B] bg-[#FAF5EC] px-2.5 py-1 rounded border border-[#EADBCA] uppercase inline-block">
+                            Confidential Inquiry
+                        </span>
+                        <h3 class="font-playfair text-xl sm:text-[22px] font-normal text-[#1C1B1A] leading-snug">
+                            Consult On {{ $advSidebarTitle }}
+                        </h3>
+                        <p class="text-xs text-[#6F6B64] font-inter leading-relaxed">
+                            Speak directly with senior FS advisors regarding {{ $advSidebarTitle }} and tailored UAE advisory solutions.
+                        </p>
+                    </div>
+
+                    <form id="advisorySidebarForm" class="space-y-5">
+                        @csrf
+                        <input type="hidden" name="source" value="Advisory Page">
+
+                        <div class="space-y-5">
+                            <div>
+                                <label class="block text-xs font-semibold uppercase tracking-wider text-[#3D3A37] mb-2">
+                                    Full Name <span class="text-[#BFA16A]">*</span>
+                                </label>
+                                <input type="text" name="name" required placeholder="e.g. Alexander Wright"
+                                    class="w-full bg-white border border-[#D8CEBE] rounded-[6px] px-4 py-3 text-[13px] text-[#1C1B1A] placeholder-[#A5A096] focus:outline-none focus:border-[#BFA16A] transition-colors shadow-2xs">
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-semibold uppercase tracking-wider text-[#3D3A37] mb-2">
+                                    Email Address <span class="text-[#BFA16A]">*</span>
+                                </label>
+                                <input type="email" name="email" required placeholder="alexander@domain.com"
+                                    class="w-full bg-white border border-[#D8CEBE] rounded-[6px] px-4 py-3 text-[13px] text-[#1C1B1A] placeholder-[#A5A096] focus:outline-none focus:border-[#BFA16A] transition-colors shadow-2xs">
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-semibold uppercase tracking-wider text-[#3D3A37] mb-2">
+                                    Phone Number <span class="text-[#BFA16A]">*</span>
+                                </label>
+                                <input type="tel" name="phone" required placeholder="+971 52 447 4422"
+                                    class="w-full bg-white border border-[#D8CEBE] rounded-[6px] px-4 py-3 text-[13px] text-[#1C1B1A] placeholder-[#A5A096] focus:outline-none focus:border-[#BFA16A] transition-colors shadow-2xs">
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-semibold uppercase tracking-wider text-[#3D3A37] mb-2">
+                                    Service Focus
+                                </label>
+                                <select name="interest"
+                                    class="w-full bg-white border border-[#D8CEBE] rounded-[6px] px-4 py-3 text-[13px] text-[#1C1B1A] focus:outline-none focus:border-[#BFA16A] transition-colors cursor-pointer shadow-2xs">
+                                    <option value="Property Advisory" selected>Property Advisory</option>
+                                    <option value="Golden Visa Advisory">UAE Golden Visa Advisory</option>
+                                    <option value="Power of Attorney">Power of Attorney</option>
+                                    <option value="Portfolio Management">Portfolio &amp; Asset Management</option>
+                                </select>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-semibold uppercase tracking-wider text-[#3D3A37] mb-2">
+                                    Questions or Requirements (Optional)
+                                </label>
+                                <textarea name="message" rows="3" placeholder="Share your requirements, timeline, or specific questions..."
+                                    class="w-full bg-white border border-[#D8CEBE] rounded-[6px] px-4 py-3 text-[13px] text-[#1C1B1A] placeholder-[#A5A096] focus:outline-none focus:border-[#BFA16A] transition-colors resize-none shadow-2xs"></textarea>
+                            </div>
+
+                            <div class="pt-2">
+                                <button type="submit" id="advisorySidebarFormSubmitBtn"
+                                    class="w-full py-3.5 rounded-[6px] text-white text-xs font-poppins font-medium uppercase tracking-wider shadow-md hover:shadow-lg transition-all duration-300 transform hover:-translate-y-0.5 cursor-pointer flex items-center justify-center gap-2"
+                                    style="background: linear-gradient(135deg, #C5A47E 0%, #B89562 100%);">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                                    <span>Request Service Consultation</span>
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Other Advisory Services Links Card -->
+                @if(isset($otherServices) && $otherServices->count() > 0)
+                    <div class="bg-white border border-[#E8E4DC] rounded-[10px] p-6 space-y-4 shadow-sm">
+                        <div class="border-b border-[#EAE6DF] pb-3 flex items-center justify-between">
+                            <h4 class="font-playfair text-lg text-[#1C1B1A]">Other Advisory Services</h4>
+                            <a href="{{ route('services') }}" class="text-[11px] font-inter font-medium text-[#BFA16A] hover:underline uppercase tracking-wider">
+                                View All
+                            </a>
+                        </div>
+                        <ul class="space-y-3">
+                            @foreach($otherServices as $otherSvc)
+                                @php
+                                    $otherCleanSlug = preg_replace('#^services/#', '', ltrim($otherSvc->slug, '/'));
+                                @endphp
+                                <li>
+                                    <a href="{{ url('/services/' . $otherCleanSlug) }}" class="group flex items-start gap-3 text-xs font-inter text-[#4A4843] hover:text-[#BFA16A] transition-colors">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-[#BFA16A] mt-1.5 flex-shrink-0 group-hover:scale-125 transition-transform"></span>
+                                        <span class="leading-relaxed font-medium group-hover:underline">
+                                            {{ $otherSvc->page_name ?: $otherSvc->title }}
+                                        </span>
+                                    </a>
+                                </li>
+                            @endforeach
+                        </ul>
+                    </div>
+                @endif
+
+                <!-- Direct Private WhatsApp Advisory Card -->
+                <div class="bg-[#FAF8F5] border border-[#E8E4DC] rounded-[10px] p-6 text-center space-y-3 shadow-2xs">
+                    <span class="text-[11px] uppercase tracking-wider font-semibold text-[#8C877F] block">Direct Executive Desk</span>
+                    <h5 class="font-playfair text-base text-[#1C1B1A]">Prefer Immediate WhatsApp Communication?</h5>
+                    <p class="text-xs text-[#6F6B64] font-inter leading-relaxed">
+                        Connect with our Managing Director &amp; Senior Advisory Desk via encrypted WhatsApp.
+                    </p>
+                    <a href="https://wa.me/971524474422?text={{ urlencode('Hello FS Advisory, I am inquiring regarding Property Advisory.') }}"
+                        target="_blank" rel="noopener noreferrer"
+                        class="inline-flex items-center justify-center gap-2 w-full py-3 rounded-[6px] bg-[#25D366] hover:bg-[#20BD5A] text-white text-xs font-inter font-semibold uppercase tracking-wider shadow-sm hover:shadow-md transition-all duration-300">
+                        <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"/></svg>
+                        <span>Direct WhatsApp</span>
+                    </a>
+                </div>
             </div>
-        @endif
+        </div>
     </div>
 </section>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const form = document.getElementById('advisorySidebarForm');
+        if (!form) return;
+        const submitBtn = document.getElementById('advisorySidebarFormSubmitBtn');
+        form.addEventListener('submit', async function (e) {
+            e.preventDefault();
+            if (submitBtn) submitBtn.disabled = true;
+            const formData = new FormData(form);
+            const payload = {};
+            formData.forEach((v, k) => { payload[k] = v; });
+            try {
+                await fetch('/api/v1/public/consultations', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                    },
+                    body: JSON.stringify(payload)
+                });
+            } catch (err) {}
+            window.location.href = "{{ route('thank-you') }}";
+        });
+    });
+</script>
 
 <style>
     .advisory-rich-content h2 {

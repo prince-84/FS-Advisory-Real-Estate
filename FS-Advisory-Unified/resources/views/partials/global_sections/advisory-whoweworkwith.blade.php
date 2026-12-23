@@ -33,7 +33,7 @@
             @foreach($clientItems as $item)
                 <div class="bg-white border border-[#E8E3DA]/80 p-8 sm:p-10 lg:p-12 rounded-[6px] flex flex-col items-center text-center h-full hover:shadow-md hover:border-[#BFA16A]/50 transition-all duration-300 group cursor-pointer" onclick="window.openBookingModal()">
                     <div class="w-14 h-14 rounded-[6px] bg-[#BFA16A] flex items-center justify-center mb-6 shrink-0 transition-transform duration-300 group-hover:scale-105 shadow-sm">
-                        <img src="{{ asset($item['icon']) }}" alt="{{ $item['title'] }}" class="w-7 h-7 object-contain brightness-0 invert">
+                        <img src="{{ asset($item['icon']) }}" alt="{{ $item['title'] }}" class="w-7 h-7 object-contain brightness-0 invert" width="64" height="64" loading="lazy">
                     </div>
                     <h3 class="font-poppins font-bold text-lg sm:text-xl text-[#1C1B1A] mb-3">
                         {{ $item['title'] }}

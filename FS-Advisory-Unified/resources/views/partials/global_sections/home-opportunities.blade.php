@@ -25,7 +25,7 @@
             'badge' => 'FAMILY LIVING',
             'score' => '92',
             'description' => 'A master-planned community designed for modern families.',
-            'image' => 'the vally.png',
+            'image' => 'the vally.webp',
             'link' => route('opportunities')
         ],
         [
@@ -35,7 +35,7 @@
             'badge' => 'LIFESTYLE',
             'score' => '89',
             'description' => 'Inspired by equestrian living and crafted for exceptional lifestyles.',
-            'image' => 'grndpolo.png',
+            'image' => 'grndpolo.webp',
             'link' => route('opportunities')
         ],
         [
@@ -45,7 +45,7 @@
             'badge' => 'FAMILY LIVING',
             'score' => '87',
             'description' => 'Green spaces, great schools and connected living.',
-            'image' => 'dubaihill.png',
+            'image' => 'dubaihill.webp',
             'link' => route('opportunities')
         ]
     ];

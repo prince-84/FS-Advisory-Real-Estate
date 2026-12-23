@@ -8,19 +8,19 @@
         [
             'title' => 'START OF SALES: HILLSEDGE',
             'badge' => 'LAUNCHES',
-            'image' => 'the vally.png',
+            'image' => 'the vally.webp',
             'link' => '/insights',
         ],
         [
             'title' => 'PRELAUNCH: LIV MARITIME',
             'badge' => 'WATERFRONT',
-            'image' => 'grndpolo.png',
+            'image' => 'grndpolo.webp',
             'link' => '/insights',
         ],
         [
             'title' => 'DUBAI REAL ESTATE PROPERTY MARKET IN 2024',
             'badge' => 'MARKET REPORT',
-            'image' => 'dubaihill.png',
+            'image' => 'dubaihill.webp',
             'link' => '/insights',
         ],
     ];
@@ -73,7 +73,7 @@
                     class="lg:col-span-6 bg-white rounded-[6px] border border-[#E8E3DA] hover:border-[#C5A47E] shadow-sm hover:shadow-lg transition-all duration-300 flex flex-col overflow-hidden group">
                     <div class="relative w-full h-[260px] sm:h-[320px] lg:h-[340px] overflow-hidden bg-[#F0EDE8]">
                         <img src="{{ $featuredCard['image_url'] }}" alt="{{ $featuredCard['title'] }}"
-                            class="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-700">
+                            class="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-700" width="800" height="600" loading="lazy">
                     </div>
                     <div class="relative flex-1 px-6 sm:px-8 py-7 sm:py-8 flex flex-col items-center justify-center text-center bg-white">
                         @if(!empty($featuredCard['badge']))
@@ -100,7 +100,7 @@
                                 class="flex-1 bg-white rounded-[6px] border border-[#E8E3DA] hover:border-[#C5A47E] shadow-sm hover:shadow-lg transition-all duration-300 grid grid-cols-1 sm:grid-cols-12 overflow-hidden group min-h-[210px]">
                                 <div class="sm:col-span-5 relative h-[200px] sm:h-full overflow-hidden bg-[#F0EDE8]">
                                     <img src="{{ $sCard['image_url'] }}" alt="{{ $sCard['title'] }}"
-                                        class="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-700">
+                                        class="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-700" width="800" height="600" loading="lazy">
                                 </div>
                                 <div class="sm:col-span-7 relative p-6 sm:p-7 flex flex-col items-center justify-center text-center bg-white">
                                     @if(!empty($sCard['badge']))
@@ -132,7 +132,7 @@
                         class="bg-white rounded-[6px] border border-[#E8E3DA] hover:border-[#C5A47E] shadow-sm hover:shadow-lg transition-all duration-300 flex flex-col overflow-hidden group">
                         <div class="relative w-full h-[210px] overflow-hidden bg-[#F0EDE8]">
                             <img src="{{ $eCard['image_url'] }}" alt="{{ $eCard['title'] }}"
-                                class="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-700">
+                                class="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-700" width="800" height="600" loading="lazy">
                         </div>
                         <div class="relative flex-1 p-6 flex flex-col items-center justify-center text-center bg-white">
                             @if(!empty($eCard['badge']))

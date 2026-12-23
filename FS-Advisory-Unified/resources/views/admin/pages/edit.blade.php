@@ -1001,6 +1001,17 @@
                                                     class="w-full px-3.5 py-2 rounded-[6px] bg-white border border-[#DCD6CC] text-xs font-mono text-[#1C1B1A] focus:outline-none focus:border-[#BFA16A]"
                                                 >
                                             </div>
+
+                                            <div>
+                                                <label class="block text-[11px] font-semibold text-[#4B4845] uppercase tracking-wider mb-1">Image Alt Text (SEO)</label>
+                                                <input
+                                                    type="text"
+                                                    name="blocks[{{ $block->id }}][image_alt]"
+                                                    value="{{ $content['image_alt'] ?? ($content['images'][0]['alt'] ?? '') }}"
+                                                    placeholder="Descriptive alt text for this image"
+                                                    class="w-full px-3.5 py-2 rounded-[6px] bg-white border border-[#DCD6CC] text-xs text-[#1C1B1A] focus:outline-none focus:border-[#BFA16A]"
+                                                >
+                                            </div>
                                         </div>
                                     </div>
 

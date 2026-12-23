@@ -1,7 +1,7 @@
 @php
     $secContent = !empty($globalSection?->content) ? $globalSection->content : (!empty($globalSection?->effective_content) ? $globalSection->effective_content : null);
     $heroBlock = $hero ?? ($secContent ?: (\App\Models\PageBlock::where('page_id', 'core-opportunities')->where('section_key', 'hero')->first()?->content ?? []));
-    $oppHeroImg = $heroBlock['images'][0]['url'] ?? $heroBlock['image'] ?? 'opportunityhero.png';
+    $oppHeroImg = $heroBlock['images'][0]['url'] ?? $heroBlock['image'] ?? 'opportunityhero.webp';
     $cleanOppHeroImg = ltrim($oppHeroImg, '/');
     $title = $heroBlock['title'] ?? 'CURATED REAL ESTATE';
     $subtitle = $heroBlock['subtitle'] ?? 'OPPORTUNITIES';
@@ -14,7 +14,7 @@
         <div class="absolute inset-0 z-10 pointer-events-none bg-gradient-to-r from-[#F9F7F2] via-[#F9F7F2]/60 to-transparent w-full lg:w-1/2"></div>
         <img src="{{ str_starts_with($oppHeroImg, 'http') ? $oppHeroImg : asset($cleanOppHeroImg) }}"
             alt="Curated Real Estate Opportunities"
-            class="w-full h-full object-cover object-center">
+            class="w-full h-full object-cover object-center" width="1600" height="900">
     </div>
 
     <div class="relative z-10 w-full max-w-[1440px] mx-auto px-8 sm:px-12 lg:px-16 xl:px-20 py-16 lg:py-24">

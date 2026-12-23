@@ -18,11 +18,11 @@
 
             <!-- Hero Image -->
             @php
-                $servicesHeroImg = $hero['images'][0]['url'] ?? $hero['image'] ?? 'servicehero.png';
+                $servicesHeroImg = $hero['images'][0]['url'] ?? $hero['image'] ?? 'servicehero.webp';
                 $cleanServicesHeroImg = ltrim($servicesHeroImg, '/');
             @endphp
             <img src="{{ str_starts_with($servicesHeroImg, 'http') ? $servicesHeroImg : asset($cleanServicesHeroImg) }}"
-                alt="FS Real Estate Advisory Services" class="w-full h-full object-cover object-center">
+                alt="FS Real Estate Advisory Services" class="w-full h-full object-cover object-center" width="1600" height="900">
 
             <!-- Right Arrow -->
             <div

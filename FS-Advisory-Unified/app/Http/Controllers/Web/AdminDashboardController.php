@@ -690,6 +690,14 @@ class AdminDashboardController extends Controller
                         }
                     }
 
+                    if (array_key_exists('image_alt', $data)) {
+                        $imgAlt = trim(strip_tags((string) ($data['image_alt'] ?? '')));
+                        $content['image_alt'] = $imgAlt;
+                        if (isset($content['images']) && is_array($content['images']) && count($content['images']) > 0) {
+                            $content['images'][0]['alt'] = $imgAlt;
+                        }
+                    }
+
                     if (isset($data['filters']) && is_array($data['filters'])) {
                         $content['filters'] = array_values(array_filter(array_map(function ($f) {
                             return trim(strip_tags((string) $f));
@@ -1111,5 +1119,139 @@ class AdminDashboardController extends Controller
             'success' => false,
             'message' => 'Upload failed or file invalid.',
         ], 400);
+    }
+
+    /**
+     * Default global footer structure.
+     */
+    public static function defaultFooterSettings(): array
+    {
+        return [
+            'contact_heading' => 'CONTACT',
+            'location_heading' => 'Dubai, UAE',
+            'tagline_line1' => "we don't sell properties.",
+            'tagline_line2' => 'we build strategies.',
+            'cta_text' => 'Schedule Consultation',
+            'copyright_text' => '© 2026 FS Advisory for Real Estate L.L.C. (trading as FS Real Estate Advisory). All rights reserved.',
+            'license_text' => 'DED License No: 1589638',
+            'social_linkedin' => 'https://www.linkedin.com/company/fsrealestateadvisory/',
+            'social_instagram' => 'https://www.instagram.com/fsrealestateadvisoryuae/',
+            'social_facebook' => 'https://www.facebook.com/fsrealestateadvisory',
+            'social_tiktok' => 'https://www.tiktok.com/@fsrealestateadvisory',
+            'columns' => [
+                [
+                    'heading' => 'COMPANY',
+                    'links' => [
+                        ['label' => 'Buy', 'url' => '/opportunities'],
+                        ['label' => 'Communities', 'url' => '/opportunities'],
+                        ['label' => 'Developers', 'url' => '/opportunities'],
+                        ['label' => 'Insights', 'url' => '/insights'],
+                        ['label' => 'About Us', 'url' => '/about'],
+                    ],
+                ],
+                [
+                    'heading' => 'OPPORTUNITIES',
+                    'links' => [
+                        ['label' => 'All Opportunities', 'url' => '/opportunities'],
+                        ['label' => 'Off-Plan', 'url' => '/opportunities'],
+                        ['label' => 'Ready Properties', 'url' => '/opportunities'],
+                        ['label' => 'Communities', 'url' => '/opportunities'],
+                    ],
+                ],
+                [
+                    'heading' => 'INSIGHTS',
+                    'links' => [
+                        ['label' => 'Market Outlook', 'url' => '/insights'],
+                        ['label' => 'Investment Guides', 'url' => '/insights'],
+                        ['label' => 'Community Insights', 'url' => '/insights'],
+                        ['label' => 'News & Updates', 'url' => '/insights'],
+                    ],
+                ],
+                [
+                    'heading' => 'SERVICES',
+                    'links' => [
+                        ['label' => 'Property Advisory', 'url' => '/services'],
+                        ['label' => 'Property Management', 'url' => '/services'],
+                        ['label' => 'Visa Assistance', 'url' => '/services'],
+                        ['label' => 'Legal Services', 'url' => '/services'],
+                    ],
+                ],
+            ],
+            'legal_links' => [
+                ['label' => 'Privacy Policy', 'url' => '/privacy-policy'],
+                ['label' => 'Terms & Conditions', 'url' => '/terms-conditions'],
+                ['label' => 'Disclaimer', 'url' => '/disclaimer'],
+                ['label' => 'Cookie Policy', 'url' => '/cookie-policy'],
+                ['label' => 'KYC Form', 'url' => '/kyc'],
+            ],
+        ];
+    }
+
+    /**
+     * Global Footer CMS Editor.
+     */
+    public function footer()
+    {
+        $defaults = self::defaultFooterSettings();
+        $raw = SiteSetting::where('key', 'footer_settings')->value('value');
+        $saved = is_string($raw) ? (json_decode($raw, true) ?: []) : (is_array($raw) ? $raw : []);
+        $footer = array_replace_recursive($defaults, $saved);
+
+        return view('admin.footer.index', compact('footer'));
+    }
+
+    /**
+     * Save Global Footer Settings (applies across all pages).
+     */
+    public function updateFooter(Request $request)
+    {
+        $defaults = self::defaultFooterSettings();
+
+        $columns = [];
+        foreach ($request->input('columns', []) as $col) {
+            $heading = trim(strip_tags((string) ($col['heading'] ?? '')));
+            $links = [];
+            foreach (($col['links'] ?? []) as $lnk) {
+                $label = trim(strip_tags((string) ($lnk['label'] ?? '')));
+                $url = trim((string) ($lnk['url'] ?? ''));
+                if ($label !== '') {
+                    $links[] = ['label' => $label, 'url' => $url !== '' ? $url : '#'];
+                }
+            }
+            $columns[] = ['heading' => $heading, 'links' => $links];
+        }
+
+        $legalLinks = [];
+        foreach ($request->input('legal_links', []) as $lnk) {
+            $label = trim(strip_tags((string) ($lnk['label'] ?? '')));
+            $url = trim((string) ($lnk['url'] ?? ''));
+            if ($label !== '') {
+                $legalLinks[] = ['label' => $label, 'url' => $url !== '' ? $url : '#'];
+            }
+        }
+
+        $payload = [
+            'contact_heading' => trim(strip_tags((string) $request->input('contact_heading', $defaults['contact_heading']))),
+            'location_heading' => trim(strip_tags((string) $request->input('location_heading', $defaults['location_heading']))),
+            'tagline_line1' => trim(strip_tags((string) $request->input('tagline_line1', $defaults['tagline_line1']))),
+            'tagline_line2' => trim(strip_tags((string) $request->input('tagline_line2', $defaults['tagline_line2']))),
+            'cta_text' => trim(strip_tags((string) $request->input('cta_text', $defaults['cta_text']))),
+            'copyright_text' => trim(strip_tags((string) $request->input('copyright_text', $defaults['copyright_text']))),
+            'license_text' => trim(strip_tags((string) $request->input('license_text', $defaults['license_text']))),
+            'social_linkedin' => trim((string) $request->input('social_linkedin', $defaults['social_linkedin'])),
+            'social_instagram' => trim((string) $request->input('social_instagram', $defaults['social_instagram'])),
+            'social_facebook' => trim((string) $request->input('social_facebook', $defaults['social_facebook'])),
+            'social_tiktok' => trim((string) $request->input('social_tiktok', $defaults['social_tiktok'])),
+            'columns' => !empty($columns) ? $columns : $defaults['columns'],
+            'legal_links' => $legalLinks,
+        ];
+
+        SiteSetting::updateOrCreate(['key' => 'footer_settings'], ['value' => json_encode($payload)]);
+
+        foreach (['social_linkedin', 'social_instagram', 'social_facebook', 'social_tiktok'] as $sKey) {
+            SiteSetting::updateOrCreate(['key' => $sKey], ['value' => json_encode($payload[$sKey])]);
+        }
+
+        return redirect()->route('admin.footer.index')->with('success', 'Global Footer updated across all website pages.');
     }
 }

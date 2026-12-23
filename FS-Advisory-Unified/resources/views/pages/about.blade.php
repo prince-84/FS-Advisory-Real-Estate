@@ -16,11 +16,11 @@
                 class="absolute inset-0 z-10 pointer-events-none bg-gradient-to-r from-[#F9F7F2] via-[#F9F7F2]/60 to-transparent w-full lg:w-1/2">
             </div>
             @php
-                $aboutHeroImg = $hero['images'][0]['url'] ?? $hero['image'] ?? 'about_hero.png';
+                $aboutHeroImg = $hero['images'][0]['url'] ?? $hero['image'] ?? 'about_hero.webp';
                 $cleanAboutHeroImg = ltrim($aboutHeroImg, '/');
             @endphp
             <img src="{{ str_starts_with($aboutHeroImg, 'http') ? $aboutHeroImg : asset($cleanAboutHeroImg) }}" alt="About FS Real Estate Advisory"
-                class="w-full h-full object-cover object-center">
+                class="w-full h-full object-cover object-center" width="1600" height="900">
             <!-- Right Arrow - Icon only, no white circle -->
             <div
                 class="absolute right-4 sm:right-6 lg:right-10 top-1/2 -translate-y-1/2 z-20 text-white/90 hover:text-white transition-all cursor-pointer drop-shadow-lg hover:scale-110">
@@ -179,7 +179,7 @@
                     <div
                         class="bg-white hover:bg-[#F9F7F2] transition-colors duration-300 border border-[#E8E3DA] p-6 sm:p-7 lg:p-8 rounded-[8px] cursor-pointer flex flex-col justify-start h-full group shadow-[0_2px_15px_rgba(0,0,0,0.02)]">
                         <div class="w-14 h-14 rounded-[8px] bg-[#F5F1E8] flex items-center justify-center mb-6 shrink-0">
-                            <img src="{{ asset($vIcon) }}" alt="{{ $vTitle }}" class="w-7 h-7 object-contain">
+                            <img src="{{ asset($vIcon) }}" alt="{{ $vTitle }}" class="w-7 h-7 object-contain" width="64" height="64" loading="lazy">
                         </div>
                         <h3
                             class="font-cinzel text-lg sm:text-xl lg:text-[20px] font-normal text-[#BFA16A] mb-2.5 leading-tight uppercase">
@@ -197,9 +197,9 @@
     <!-- MARKETS SECTION (IMAGE 2 DESIGN) -->
     @php
         $defaultMarketCards = [
-            ['title' => 'Dubai, UAE', 'label' => 'Dubai, UAE', 'image' => 'dubai.png'],
-            ['title' => 'Karachi, Pakistan', 'label' => 'Karachi, Pakistan', 'image' => 'karachi.png'],
-            ['title' => 'Miami, USA', 'label' => 'Miami, USA', 'image' => 'miami.png'],
+            ['title' => 'Dubai, UAE', 'label' => 'Dubai, UAE', 'image' => 'dubai.webp'],
+            ['title' => 'Karachi, Pakistan', 'label' => 'Karachi, Pakistan', 'image' => 'karachi.webp'],
+            ['title' => 'Miami, USA', 'label' => 'Miami, USA', 'image' => 'miami.webp'],
         ];
         $marketCards = !empty($markets['items']) && is_array($markets['items']) ? $markets['items'] : $defaultMarketCards;
         $marketHeading = trim(strip_tags($markets['heading'] ?? $markets['title'] ?? 'OUR MARKETS'));
@@ -216,13 +216,13 @@
                 @foreach($marketCards as $mIdx => $mItem)
                     @php
                         $mTitle = trim(strip_tags($mItem['title'] ?? $mItem['label'] ?? ''));
-                        $mRawImage = ltrim($mItem['image'] ?? (['dubai.png', 'karachi.png', 'miami.png'][$mIdx] ?? 'dubai.png'), '/');
+                        $mRawImage = ltrim($mItem['image'] ?? (['dubai.webp', 'karachi.webp', 'miami.webp'][$mIdx] ?? 'dubai.webp'), '/');
                     @endphp
                     <div class="group cursor-pointer">
                         <div
                             class="w-full h-[240px] sm:h-[270px] lg:h-[300px] rounded-[8px] overflow-hidden mb-4 shadow-sm border border-[#E8E3DA]/60 bg-[#F9F7F2]">
                             <img src="{{ asset($mRawImage) }}" alt="{{ $mTitle }}"
-                                class="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500">
+                                class="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500" width="800" height="600" loading="lazy">
                         </div>
                         <div>
                             <h3 class="font-poppins text-base sm:text-lg font-medium text-[#1C1B1A]">
