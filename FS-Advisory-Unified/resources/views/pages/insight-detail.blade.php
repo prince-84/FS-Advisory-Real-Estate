@@ -250,7 +250,7 @@
                                     type="tel"
                                     name="phone"
                                     required
-                                    placeholder="+971 52 447 4422"
+                                    placeholder="52 447 4422"
                                     class="w-full bg-white border border-[#D8CEBE] rounded-[6px] px-4 py-3 text-[13px] text-[#1C1B1A] placeholder-[#A5A096] focus:outline-none focus:border-[#BFA16A] transition-colors shadow-2xs"
                                 >
                             </div>
@@ -490,6 +490,10 @@
             if (phoneInput && phoneInput._iti) {
                 payload.phone = phoneInput._iti.getNumber();
             }
+            payload.source = 'Website';
+            payload.sub_source = 'FS Real Estate Advisory AE';
+            payload.campaign_url = window.location.href;
+            payload.utm_campaign = new URLSearchParams(window.location.search).get('utm_campaign') || '';
 
             try {
                 const response = await fetch('/api/v1/public/consultations', {
@@ -502,13 +506,10 @@
                     body: JSON.stringify(payload)
                 });
 
-                document.getElementById('sidebarFormFields').classList.add('hidden');
-                document.getElementById('sidebarFormSuccess').classList.remove('hidden');
+                window.location.href = "{{ route('thank-you') }}";
             } catch (err) {
                 console.error('Submission error:', err);
-                // Graceful fallback to success message
-                document.getElementById('sidebarFormFields').classList.add('hidden');
-                document.getElementById('sidebarFormSuccess').classList.remove('hidden');
+                window.location.href = "{{ route('thank-you') }}";
             } finally {
                 submitBtn.disabled = false;
                 submitBtn.innerHTML = originalHtml;

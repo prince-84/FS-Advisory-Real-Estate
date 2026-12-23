@@ -67,28 +67,61 @@ class PublicConsultationController extends Controller
             'status' => 'pending',
         ]);
 
-        // 2. Prepare Lead CRM Webhook Payload (Message & Question Answer in key_requirement separated by |)
-        $keyRequirement = $request->input('key_requirement');
-        if (empty($keyRequirement)) {
-            $messagePart = trim($request->input('message') ?? '');
-            $questionPart = trim($interest !== 'Strategy Session' ? $interest : '');
-            $parts = array_values(array_filter([$messagePart, $questionPart]));
+        // 2. Prepare Lead CRM Webhook Payload (All extra fields besides name/email/phone joined with | in key_requirement)
+        $keyRequirement = trim((string) $request->input('key_requirement', ''));
+        if ($keyRequirement === '') {
+            $excludedKeys = [
+                '_token', '_method',
+                'name', 'full_name', 'fullName',
+                'email', 'phone',
+                'source', 'sub_source', 'utm_campaign', 'campaign_url',
+                'project', 'developer', 'community', 'property_type',
+                'key_requirement', 'activity_description',
+                'marketing_consent',
+            ];
+
+            $parts = [];
+            foreach ($request->all() as $fieldKey => $fieldVal) {
+                if (in_array($fieldKey, $excludedKeys, true)) {
+                    continue;
+                }
+                if (is_array($fieldVal)) {
+                    $fieldVal = implode(', ', array_filter(array_map('strval', $fieldVal)));
+                }
+                $cleanVal = trim((string) $fieldVal);
+                if ($cleanVal !== '') {
+                    $parts[] = $cleanVal;
+                }
+            }
+
             if ($request->boolean('marketing_consent')) {
                 $parts[] = 'Subscribed to Dubai property market updates & new launch alerts by email';
             }
+
+            $parts = array_values(array_unique($parts));
             $keyRequirement = !empty($parts) ? implode(' | ', $parts) : '';
         } elseif ($request->boolean('marketing_consent') && !str_contains($keyRequirement, 'market updates')) {
             $keyRequirement .= ' | Subscribed to Dubai property market updates & new launch alerts by email';
+        }
+
+        $referer = $request->headers->get('referer') ?: 'https://fsadvisory.ae';
+        $utmCampaign = trim((string) $request->input('utm_campaign', ''));
+        if ($utmCampaign === '' && $referer) {
+            $parsedQuery = parse_url($referer, PHP_URL_QUERY);
+            if ($parsedQuery) {
+                parse_str($parsedQuery, $queryParams);
+                $utmCampaign = trim((string) ($queryParams['utm_campaign'] ?? ''));
+            }
         }
 
         $crmPayload = [
             'name' => $name,
             'phone' => $validated['phone'],
             'email' => $validated['email'],
-            'source' => $request->input('source') ?: 'Website',
-            'sub_source' => $request->input('sub_source') ?: 'FS Real Estate Advisory',
-            'utm_campaign' => $request->input('utm_campaign') ?: '',
-            'campaign_url' => $request->input('campaign_url') ?: ($request->headers->get('referer') ?: 'https://fsadvisory.ae'),
+            'source' => 'Website',
+            'sub_source' => 'FS Real Estate Advisory AE',
+            'utm_campaign' => $utmCampaign,
+            'campaign_url' => $request->input('campaign_url') ?: $referer,
             'project' => $request->input('project') ?: '',
             'developer' => $request->input('developer') ?: '',
             'community' => $request->input('community') ?: '',
@@ -98,33 +131,33 @@ class PublicConsultationController extends Controller
         ];
 
         // 3. Dispatch to n8n Webhook
-        $webhookUrl = env('CRM_WEBHOOK_URL', 'https://n8n.srv1625508.hstgr.cloud/webhook/979a4b97-a515-4ee0-96e3-5d0ddb475e99');
-        $webhookToken = env('CRM_WEBHOOK_TOKEN', 'fsa_n8n_secret_token_2026_x99a');
-        $webhookUser = env('CRM_WEBHOOK_USER', null);
-        $webhookPass = env('CRM_WEBHOOK_PASSWORD', null);
+        $webhookUrl = config('services.crm_webhook.url');
+        $webhookHeaderName = config('services.crm_webhook.header_name') ?: 'Authorization';
+        $webhookToken = config('services.crm_webhook.token');
 
-        try {
-            $http = Http::timeout(6)->asJson();
-            if (!empty($webhookToken)) {
-                $http = $http->withHeaders(['Authorization' => $webhookToken]);
-            } elseif (!empty($webhookUser) && !empty($webhookPass)) {
-                $http = $http->withBasicAuth($webhookUser, $webhookPass);
+        if (!empty($webhookUrl)) {
+            try {
+                $http = Http::timeout(8)->asJson();
+                if (!empty($webhookToken)) {
+                    $http = $http->withHeaders([$webhookHeaderName => $webhookToken]);
+                }
+                $webhookResponse = $http->post($webhookUrl, $crmPayload);
+                Log::info('CRM Webhook dispatched', [
+                    'status' => $webhookResponse->status(),
+                    'body' => $webhookResponse->body(),
+                    'payload' => $crmPayload,
+                ]);
+            } catch (\Throwable $e) {
+                Log::error('CRM Webhook dispatch error: ' . $e->getMessage(), [
+                    'payload' => $crmPayload,
+                ]);
             }
-            $webhookResponse = $http->post($webhookUrl, $crmPayload);
-            Log::info('CRM Webhook dispatched', [
-                'status' => $webhookResponse->status(),
-                'body' => $webhookResponse->body(),
-                'payload' => $crmPayload,
-            ]);
-        } catch (\Throwable $e) {
-            Log::error('CRM Webhook dispatch error: ' . $e->getMessage(), [
-                'payload' => $crmPayload,
-            ]);
         }
 
         return response()->json([
             'success' => true,
             'message' => 'Consultation strategy session booked successfully!',
+            'redirect_url' => route('thank-you'),
             'data' => $consultation,
         ], 201);
     }

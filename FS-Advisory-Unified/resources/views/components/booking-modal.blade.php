@@ -70,7 +70,7 @@
                             id="bookingPhoneInput"
                             name="phone"
                             required
-                            placeholder="+971 52 447 4422"
+                            placeholder="52 447 4422"
                             class="w-full px-4 py-3 rounded-lg border border-[#D8CEBE] bg-white text-sm text-[#1C1B1A] focus:outline-none focus:border-[#B89562]"
                         >
                     </div>
@@ -213,6 +213,10 @@
             if (phoneInput && phoneInput._iti) {
                 payload.phone = phoneInput._iti.getNumber();
             }
+            payload.source = 'Website';
+            payload.sub_source = 'FS Real Estate Advisory AE';
+            payload.campaign_url = window.location.href;
+            payload.utm_campaign = new URLSearchParams(window.location.search).get('utm_campaign') || '';
 
             try {
                 const response = await fetch('/api/v1/public/consultations', {
@@ -225,13 +229,10 @@
                     body: JSON.stringify(payload)
                 });
 
-                document.getElementById('bookingModalContent').classList.add('hidden');
-                document.getElementById('bookingModalSuccess').classList.remove('hidden');
+                window.location.href = "{{ route('thank-you') }}";
             } catch (err) {
                 console.error(err);
-                // Fallback to success UI anyway to never block UX
-                document.getElementById('bookingModalContent').classList.add('hidden');
-                document.getElementById('bookingModalSuccess').classList.remove('hidden');
+                window.location.href = "{{ route('thank-you') }}";
             } finally {
                 btn.disabled = false;
                 btn.innerText = originalText;

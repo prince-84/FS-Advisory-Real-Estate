@@ -253,8 +253,8 @@
     <!-- Global Header -->
     @include('components.header')
 
-    <!-- Main Page Content -->
-    <main class="min-h-screen w-full overflow-x-hidden pt-20">
+    <!-- Main Page Content (overflow-x: clip preserves position: sticky on sidebars) -->
+    <main class="min-h-screen w-full overflow-x-clip pt-20" style="overflow-x: clip;">
         @yield('content')
     </main>
 

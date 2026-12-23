@@ -838,34 +838,10 @@ class FrontendController extends Controller
     }
 
     /**
-     * Store Consultation Inquiry
+     * Store Consultation Inquiry (delegates to PublicConsultationController so DB + n8n webhook always run)
      */
     public function storeConsultation(Request $request)
     {
-        $validated = $request->validate([
-            'name' => 'required|string|max:255',
-            'email' => 'required|email|max:255',
-            'phone' => 'required|string|max:100',
-            'interest' => 'nullable|string|max:255',
-            'message' => 'nullable|string',
-        ]);
-
-        \App\Models\Consultation::create([
-            'name' => $validated['name'],
-            'email' => $validated['email'],
-            'phone' => $validated['phone'],
-            'interest' => $validated['interest'] ?? 'General Consultation',
-            'message' => $validated['message'] ?? '',
-            'status' => 'Pending',
-        ]);
-
-        if ($request->wantsJson() || $request->ajax()) {
-            return response()->json([
-                'success' => true,
-                'message' => 'Consultation booking submitted successfully.'
-            ]);
-        }
-
-        return redirect()->route('thank-you');
+        return app(\App\Http\Controllers\Api\Public\PublicConsultationController::class)->store($request);
     }
 }

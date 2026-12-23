@@ -228,32 +228,14 @@ class AdminDashboardController extends Controller
             ],
         ]);
 
-        // 2. Full In-Depth Content Block (Order 2)
-        PageBlock::create([
-            'id' => 'block-' . $slug . '-fullcontent',
-            'page_id' => $page->id,
-            'type' => 'FullContentSection',
-            'section_key' => 'FullContentSection',
-            'is_visible' => true,
-            'order' => 2,
-            'content' => [
-                'sectionName' => 'Full In-Depth Content',
-                'heading' => $pageName,
-                'page_name' => $pageName,
-                'title' => $pageName,
-                'subtitle' => $validated['subtitle'] ?? 'IN-DEPTH OVERVIEW & INSIGHTS',
-                'body' => $validated['body'] ?? '',
-            ],
-        ]);
-
-        // 3. FAQs Block (Order 3)
+        // 2. FAQs Block (Order 2) - Dynamic pages only auto-create Hero + FAQs
         PageBlock::create([
             'id' => 'block-' . $slug . '-faqs',
             'page_id' => $page->id,
             'type' => 'FaqSection',
             'section_key' => 'FaqSection',
             'is_visible' => true,
-            'order' => 3,
+            'order' => 2,
             'content' => [
                 'sectionName' => 'FAQs',
                 'heading' => 'Frequently Asked Questions',
@@ -314,7 +296,7 @@ class AdminDashboardController extends Controller
                 $page->load(['blocks' => function ($q) {
                     $q->orderBy('order', 'asc');
                 }]);
-            } elseif ($contentBlocks->count() === 0) {
+            } elseif ($contentBlocks->count() === 0 && $page->is_fixed) {
                 $maxOrder = $page->blocks->max('order') ?? 0;
                 PageBlock::create([
                     'id' => 'block-' . $page->slug . '-fullcontent',
@@ -375,7 +357,127 @@ class AdminDashboardController extends Controller
             }]);
         }
 
+        if ($page->id === 'core-advisory') {
+            $this->ensureAdvisoryBlocks($page);
+        }
+
         return view('admin.pages.edit', compact('page'));
+    }
+
+    /**
+     * Ensure the 5 dedicated Advisory CMS blocks exist on core-advisory without touching any other page.
+     */
+    private function ensureAdvisoryBlocks(Page $page): void
+    {
+        $hasNew = $page->blocks->contains(fn($b) => $b->id === 'advisory-process' || $b->section_key === 'AdvisoryProcessSection');
+        if ($hasNew) {
+            return;
+        }
+
+        PageBlock::where('page_id', 'core-advisory')
+            ->whereIn('id', ['advisory-framework', 'advisory-clients'])
+            ->update(['is_visible' => false]);
+
+        PageBlock::where('page_id', 'core-advisory')->where('section_key', 'FullContentSection')->update(['order' => 7]);
+        PageBlock::where('page_id', 'core-advisory')->where('section_key', 'FaqSection')->update(['order' => 8]);
+
+        $defaults = [
+            [
+                'id' => 'advisory-process',
+                'section_key' => 'AdvisoryProcessSection',
+                'order' => 2,
+                'content' => [
+                    'sectionName' => '2. Our Property Advisory Process',
+                    'subtitle' => 'How We Help',
+                    'heading' => 'Our Property Advisory Process',
+                    'body' => 'A clear, structured path from your first enquiry to keys in hand and beyond.',
+                    'items' => [
+                        ['badge' => '01', 'title' => 'Consultation', 'description' => 'We understand your budget, purpose and preferred locations.'],
+                        ['badge' => '02', 'title' => 'Property Search', 'description' => 'We shortlist verified properties that match your criteria.'],
+                        ['badge' => '03', 'title' => 'Due Diligence', 'description' => 'We check title, developer track record and true market value.'],
+                        ['badge' => '04', 'title' => 'Closing & Handover', 'description' => 'We coordinate DLD transfers, contracts and ongoing support.'],
+                    ],
+                ],
+            ],
+            [
+                'id' => 'advisory-coverage',
+                'section_key' => 'AdvisoryCoverageSection',
+                'order' => 3,
+                'content' => [
+                    'sectionName' => '3. What We Cover',
+                    'subtitle' => 'What We Cover',
+                    'heading' => 'Our Property Advisory Services',
+                    'body' => 'Independent advice at every stage of buying, owning or selling a property.',
+                    'items' => [
+                        ['title' => 'Buying Advisory', 'description' => 'Finding and securing the right property at the right price.'],
+                        ['title' => 'Selling Advisory', 'description' => 'Positioning and pricing your property for the best outcome.'],
+                        ['title' => 'Leasing Advisory', 'description' => 'Sourcing tenants or rental homes on fair, secure terms.'],
+                        ['title' => 'Due Diligence', 'description' => 'Verifying title, ownership and documentation before you commit.'],
+                    ],
+                ],
+            ],
+            [
+                'id' => 'advisory-trust',
+                'section_key' => 'AdvisoryTrustSection',
+                'order' => 4,
+                'content' => [
+                    'sectionName' => '4. Why Property Owners Trust Us',
+                    'subtitle' => 'Why Property Owners Trust Us',
+                    'heading' => 'Every recommendation is independent, never commission driven.',
+                    'body' => 'We don’t work for a developer or a listing — we work for you. Every property we bring you has been checked against the market, not just the brochure.',
+                    'buttonText' => 'Book Strategy Session',
+                    'buttonUrl' => '#booking-modal',
+                    'image' => '',
+                    'items' => [
+                        ['title' => '250+', 'description' => 'Properties Advised'],
+                        ['title' => '98%', 'description' => 'Client Satisfaction'],
+                        ['title' => '12+', 'description' => 'Combined Experience'],
+                    ],
+                ],
+            ],
+            [
+                'id' => 'advisory-pillars',
+                'section_key' => 'AdvisoryPillarsSection',
+                'order' => 5,
+                'content' => [
+                    'sectionName' => '5. Three Trust Pillars',
+                    'items' => [
+                        ['title' => 'No Sales Pressure', 'description' => 'We advise, we don’t push'],
+                        ['title' => 'Verified Listings Only', 'description' => 'Every property is checked'],
+                        ['title' => 'Ongoing Support', 'description' => 'We stay with you post-purchase'],
+                    ],
+                ],
+            ],
+            [
+                'id' => 'advisory-banner',
+                'section_key' => 'AdvisoryBannerSection',
+                'order' => 6,
+                'content' => [
+                    'sectionName' => '6. Gold Consultation Banner',
+                    'heading' => 'Ready to make your next property move?',
+                    'subtitle' => 'Book a one-on-one strategy session with our property advisory team.',
+                    'buttonText' => 'Book Strategy Session',
+                    'buttonUrl' => '#booking-modal',
+                    'image' => '',
+                ],
+            ],
+        ];
+
+        foreach ($defaults as $def) {
+            PageBlock::updateOrCreate(
+                ['id' => $def['id']],
+                [
+                    'page_id' => 'core-advisory',
+                    'type' => 'SECTION',
+                    'section_key' => $def['section_key'],
+                    'is_visible' => true,
+                    'order' => $def['order'],
+                    'content' => $def['content'],
+                ]
+            );
+        }
+
+        $page->load(['blocks' => fn($q) => $q->orderBy('order', 'asc')]);
     }
 
     /**

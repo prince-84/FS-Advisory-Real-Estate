@@ -53,9 +53,9 @@ foreach ([
     Route::redirect($legacyHtml, $cleanTarget, 301);
 }
 
-// Consultation Booking Submissions (Both web and public API alias)
-Route::post('/consultation-booking', [FrontendController::class, 'storeConsultation'])->name('consultation.store');
-Route::post('/api/v1/public/consultations', [FrontendController::class, 'storeConsultation'])->withoutMiddleware([\Illuminate\Foundation\Http\Middleware\VerifyCsrfToken::class]);
+// Consultation Booking Submissions (Unified handler with DB save + n8n CRM Webhook)
+Route::post('/consultation-booking', [\App\Http\Controllers\Api\Public\PublicConsultationController::class, 'store'])->name('consultation.store');
+Route::post('/api/v1/public/consultations', [\App\Http\Controllers\Api\Public\PublicConsultationController::class, 'store'])->withoutMiddleware([\Illuminate\Foundation\Http\Middleware\VerifyCsrfToken::class]);
 
 // Admin Panel Web Routes (Blade CMS Dashboard)
 use App\Http\Controllers\Web\AdminDashboardController;

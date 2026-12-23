@@ -168,7 +168,7 @@
                                 <label class="font-inter text-xs font-semibold text-[#1C1B1A] mb-2 block">
                                     Phone Number *
                                 </label>
-                                <input type="tel" name="phone" required placeholder="+971 52 447 4422"
+                                <input type="tel" name="phone" required placeholder="52 447 4422"
                                     class="w-full bg-white border border-gray-300 rounded-[6px] px-4 py-3 text-sm text-[#1C1B1A] placeholder-[#C2C2C2] focus:outline-none focus:border-[#BFA16A] transition-colors">
                             </div>
 
@@ -271,6 +271,10 @@
                 if (phoneInput && phoneInput._iti) {
                     payload.phone = phoneInput._iti.getNumber();
                 }
+                payload.source = 'Website';
+                payload.sub_source = 'FS Real Estate Advisory AE';
+                payload.campaign_url = window.location.href;
+                payload.utm_campaign = new URLSearchParams(window.location.search).get('utm_campaign') || '';
 
                 try {
                     await fetch('/api/v1/public/consultations', {
@@ -283,11 +287,10 @@
                         body: JSON.stringify(payload)
                     });
 
-                    document.getElementById('contactFormSuccess').classList.remove('hidden');
-                    form.reset();
+                    window.location.href = "{{ route('thank-you') }}";
                 } catch (err) {
                     console.error(err);
-                    document.getElementById('contactFormSuccess').classList.remove('hidden');
+                    window.location.href = "{{ route('thank-you') }}";
                 } finally {
                     btn.disabled = false;
                     btn.innerText = 'Book my session';

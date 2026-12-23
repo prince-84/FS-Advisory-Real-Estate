@@ -73,7 +73,7 @@
                             <label class="block text-xs font-poppins font-semibold uppercase tracking-wider text-[#4A4843] mb-1">
                                 Phone / WhatsApp *
                             </label>
-                            <input type="tel" name="phone" required placeholder="+971 52 447 4422" class="w-full px-4 py-2.5 rounded-lg border border-[#D8CEBE] bg-white text-sm text-[#1C1B1A] focus:outline-none focus:border-[#B89562]">
+                            <input type="tel" name="phone" required placeholder="52 447 4422" class="w-full px-4 py-2.5 rounded-lg border border-[#D8CEBE] bg-white text-sm text-[#1C1B1A] focus:outline-none focus:border-[#B89562]">
                         </div>
                     </div>
                 </div>

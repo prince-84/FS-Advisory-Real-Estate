@@ -70,7 +70,7 @@
     elseif ($isFaqs) $repeaterLabel = 'FAQs Questions & Answers';
 @endphp
 
-<div class="bg-white rounded-[12px] shadow-2xl border border-[#E8E4DC] overflow-hidden w-full flex flex-col" style="display: flex; flex-direction: column; height: 80vh; max-height: 80vh; overflow: hidden;">
+<div class="bg-white rounded-[12px] shadow-2xl border border-[#E8E4DC] overflow-hidden w-full flex flex-col" style="display: flex; flex-direction: column; max-height: 70vh; overflow: hidden;">
     <!-- Modal Header -->
     <div class="px-5 py-3 border-b border-[#E8E4DC] bg-[#FAF8F5] flex items-center justify-between shrink-0" style="flex-shrink: 0;">
         <div class="flex items-center gap-2.5">

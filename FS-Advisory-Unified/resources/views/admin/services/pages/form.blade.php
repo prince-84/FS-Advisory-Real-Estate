@@ -878,11 +878,16 @@
                 ];
                 $trImg = trim((string) ($trSec['image'] ?? ''));
                 $pilSec = $svcSections['pillars'] ?? [];
-                $pilItems = !empty($pilSec['items']) ? $pilSec['items'] : [
+                $defaultPilItems = [
                     ['title' => 'No Sales Pressure', 'text' => 'We advise, we don’t push'],
                     ['title' => 'Verified Options Only', 'text' => 'Every detail is checked'],
                     ['title' => 'Ongoing Support', 'text' => 'We stay with you post-completion'],
                 ];
+                $rawPilItems = !empty($pilSec['items']) && is_array($pilSec['items']) ? array_values($pilSec['items']) : [];
+                $pilItems = [];
+                for ($pi = 0; $pi < 3; $pi++) {
+                    $pilItems[] = $rawPilItems[$pi] ?? $defaultPilItems[$pi];
+                }
                 $banSec = $svcSections['banner'] ?? [];
             @endphp
             <!-- PANEL 3: OUR PROCESS (4 STEP CARDS) -->

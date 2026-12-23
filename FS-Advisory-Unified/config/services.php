@@ -35,4 +35,10 @@ return [
         ],
     ],
 
+    'crm_webhook' => [
+        'url' => env('CRM_WEBHOOK_URL', 'https://n8n.srv1625508.hstgr.cloud/webhook/979a4b97-a515-4ee0-96e3-5d0ddb475e99'),
+        'header_name' => env('CRM_WEBHOOK_HEADER_NAME', 'Authorization'),
+        'token' => env('CRM_WEBHOOK_TOKEN'),
+    ],
+
 ];

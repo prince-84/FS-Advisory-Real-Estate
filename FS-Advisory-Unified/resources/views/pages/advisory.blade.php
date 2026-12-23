@@ -108,7 +108,8 @@
     </div>
 
     <div class="relative z-10 w-full max-w-[1440px] mx-auto px-8 sm:px-12 lg:px-16 xl:px-20 py-16 lg:py-24">
-        <div class="max-w-xl lg:max-w-2xl space-y-6 lg:space-y-7">
+        <div class="fs-hero-split">
+        <div class="fs-hero-split-left space-y-6 lg:space-y-7">
             <!-- Headline -->
             <h1 class="font-cinzel text-3xl sm:text-4xl lg:text-[42px] font-normal text-[#1C1B1A] leading-[1.18] tracking-normal uppercase">
                 <span class="block font-normal">{{ $hero['title'] ?? 'OUR ADVISORY' }}</span>
@@ -142,6 +143,11 @@
                     {{ $hero['secondaryButtonText'] ?? 'EXPLORE OPPORTUNITIES' }}
                 </a>
             </div>
+        </div>
+
+        <div class="fs-hero-split-right">
+            @include('partials.hero_lead_form', ['formId' => 'advisoryHeroLeadForm', 'interestLabel' => 'Property Advisory'])
+        </div>
         </div>
     </div>
 </section>

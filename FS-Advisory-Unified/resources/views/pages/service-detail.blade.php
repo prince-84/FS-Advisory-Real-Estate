@@ -59,11 +59,18 @@
 
     // Section 5: 3 Trust Pillars Strip
     $pillarsSec = $sections['pillars'] ?? [];
-    $pillarItems = !empty($pillarsSec['items']) && is_array($pillarsSec['items']) ? $pillarsSec['items'] : [
+    $defaultPillars = [
         ['title' => 'No Sales Pressure', 'text' => 'We advise, we don’t push'],
         ['title' => 'Verified Options Only', 'text' => 'Every detail is checked'],
         ['title' => 'Ongoing Support', 'text' => 'We stay with you post-completion'],
     ];
+    $rawPillars = !empty($pillarsSec['items']) && is_array($pillarsSec['items']) ? array_values($pillarsSec['items']) : [];
+    $pillarItems = [];
+    for ($pi = 0; $pi < 3; $pi++) {
+        $item = $rawPillars[$pi] ?? [];
+        $hasContent = !empty(trim((string) ($item['title'] ?? ''))) || !empty(trim((string) ($item['text'] ?? '')));
+        $pillarItems[] = $hasContent ? $item : $defaultPillars[$pi];
+    }
 
     // Section 6: Gold Consultation Banner
     $bannerSec = $sections['banner'] ?? [];
@@ -369,34 +376,213 @@
     </div>
 </section>
 
-<!-- 7. LONG-FORM RICH CONTENT (CMS WYSIWYG) -->
+<!-- 7. LONG-FORM RICH CONTENT & STICKY SIDEBAR (MATCHING INSIGHTS DETAIL) -->
 <section class="w-full bg-white py-16 sm:py-24 border-b border-[#E8E3DA]">
-    <div class="max-w-[960px] mx-auto px-6 sm:px-10 space-y-8">
-        <div class="text-center space-y-2 pb-4 border-b border-[#EAE6DF]">
-            @if(!empty($contentSubtitle))
-                <span class="font-inter font-semibold text-xs tracking-[0.2em] text-[#C5A47E] uppercase block">
-                    {{ $contentSubtitle }}
-                </span>
-            @endif
-            <h2 class="font-playfair text-2xl sm:text-3xl lg:text-4xl font-normal text-[#B89562] leading-tight">
-                {{ $contentHeading }}
-            </h2>
-        </div>
+    <div class="max-w-[1440px] mx-auto px-6 sm:px-12 lg:px-16 xl:px-20">
+        <div class="service-detail-container">
 
-        @if(!empty(trim(strip_tags($contentHtml))))
-            <div class="rich-text-content service-rich-content font-inter text-[#4A4843] text-base leading-relaxed space-y-5">
-                {!! $contentHtml !!}
+            <!-- Left / Main Content Column -->
+            <div class="service-detail-main-col space-y-8">
+                <div class="border-b border-[#EAE6DF] pb-6">
+                    @if(!empty($contentSubtitle))
+                        <span class="font-inter font-semibold text-xs tracking-[0.2em] text-[#C5A47E] uppercase block mb-2">
+                            {{ $contentSubtitle }}
+                        </span>
+                    @endif
+                    <h2 class="font-playfair text-2xl sm:text-3xl lg:text-4xl font-normal text-[#B89562] leading-tight">
+                        {{ $contentHeading }}
+                    </h2>
+                </div>
+
+                @if(!empty(trim(strip_tags($contentHtml))))
+                    <div class="rich-text-content service-rich-content font-inter text-[#4A4843] text-base leading-relaxed space-y-5">
+                        {!! $contentHtml !!}
+                    </div>
+                @else
+                    <div class="rich-text-content space-y-5 font-inter text-[#4A4843] leading-relaxed text-base">
+                        <p>
+                            FS Real Estate Advisory provides bespoke <strong>{{ $pageTitle }}</strong> solutions designed specifically for high-net-worth individuals, institutional investors, and international families acquiring and managing prime property in the UAE.
+                        </p>
+                        <p>
+                            Our advisory-first methodology ensures that every acquisition, structuring decision, and ongoing management workflow is executed with utmost discretion, legal precision, and alignment with your long-term wealth preservation goals.
+                        </p>
+                    </div>
+                @endif
+
+                <!-- Bottom Consultation Banner Block -->
+                <div class="pt-8 border-t border-[#EAE6DF] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <h4 class="font-playfair text-xl text-[#1C1B1A]">Need tailored guidance on {{ $pageTitle }}?</h4>
+                        <p class="text-xs text-[#858585] mt-1 font-inter">Book a private, 30-minute consultation with our senior real estate advisory team.</p>
+                    </div>
+                    <button type="button" onclick="window.openBookingModal()"
+                        class="px-7 py-3.5 rounded-[6px] bg-[#BFA16A] hover:bg-[#a88d58] text-white text-xs font-inter tracking-[0.15em] font-medium uppercase transition-all duration-300 shrink-0 cursor-pointer shadow-sm hover:shadow-md transform hover:-translate-y-0.5">
+                        BOOK CONSULTATION
+                    </button>
+                </div>
             </div>
-        @else
-            <div class="rich-text-content space-y-5 font-inter text-[#4A4843] leading-relaxed text-base">
-                <p>
-                    FS Real Estate Advisory provides bespoke <strong>{{ $pageTitle }}</strong> solutions designed specifically for high-net-worth individuals, institutional investors, and international families acquiring and managing prime property in the UAE.
-                </p>
-                <p>
-                    Our advisory-first methodology ensures that every acquisition, structuring decision, and ongoing management workflow is executed with utmost discretion, legal precision, and alignment with your long-term wealth preservation goals.
-                </p>
+
+            <!-- Right Column / Sticky Sidebar with Consultation Form & Links -->
+            <div class="service-detail-sidebar-col space-y-6">
+
+                <!-- Fixed Sticky Consultation Form Card -->
+                <div class="bg-[#FAF8F5] border border-[#E8E4DC] rounded-[10px] p-6 sm:p-8 space-y-6 shadow-[0_4px_20px_rgba(0,0,0,0.03)]">
+                    <div class="space-y-2 border-b border-[#EAE6DF] pb-5">
+                        <span class="text-[10px] font-bold tracking-[0.2em] text-[#9E7B3B] bg-[#FAF5EC] px-2.5 py-1 rounded border border-[#EADBCA] uppercase inline-block">
+                            Confidential Inquiry
+                        </span>
+                        <h3 class="font-playfair text-xl sm:text-[22px] font-normal text-[#1C1B1A] leading-snug">
+                            Consult On {{ $pageTitle }}
+                        </h3>
+                        <p class="text-xs text-[#6F6B64] font-inter leading-relaxed">
+                            Speak directly with senior FS advisors regarding {{ $pageTitle }} and tailored UAE advisory solutions.
+                        </p>
+                    </div>
+
+                    <form id="serviceDetailSidebarForm" class="space-y-5">
+                        @csrf
+                        <input type="hidden" name="source" value="Service Page: {{ $pageTitle }}">
+
+                        <div id="serviceSidebarFormFields" class="space-y-5">
+                            <div>
+                                <label class="block text-xs font-semibold uppercase tracking-wider text-[#3D3A37] mb-2">
+                                    Full Name <span class="text-[#BFA16A]">*</span>
+                                </label>
+                                <input
+                                    type="text"
+                                    name="name"
+                                    required
+                                    placeholder="e.g. Alexander Wright"
+                                    class="w-full bg-white border border-[#D8CEBE] rounded-[6px] px-4 py-3 text-[13px] text-[#1C1B1A] placeholder-[#A5A096] focus:outline-none focus:border-[#BFA16A] transition-colors shadow-2xs"
+                                >
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-semibold uppercase tracking-wider text-[#3D3A37] mb-2">
+                                    Email Address <span class="text-[#BFA16A]">*</span>
+                                </label>
+                                <input
+                                    type="email"
+                                    name="email"
+                                    required
+                                    placeholder="alexander@domain.com"
+                                    class="w-full bg-white border border-[#D8CEBE] rounded-[6px] px-4 py-3 text-[13px] text-[#1C1B1A] placeholder-[#A5A096] focus:outline-none focus:border-[#BFA16A] transition-colors shadow-2xs"
+                                >
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-semibold uppercase tracking-wider text-[#3D3A37] mb-2">
+                                    Phone Number <span class="text-[#BFA16A]">*</span>
+                                </label>
+                                <input
+                                    type="tel"
+                                    name="phone"
+                                    required
+                                    placeholder="52 447 4422"
+                                    class="w-full bg-white border border-[#D8CEBE] rounded-[6px] px-4 py-3 text-[13px] text-[#1C1B1A] placeholder-[#A5A096] focus:outline-none focus:border-[#BFA16A] transition-colors shadow-2xs"
+                                >
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-semibold uppercase tracking-wider text-[#3D3A37] mb-2">
+                                    Service Focus
+                                </label>
+                                <select
+                                    name="interest"
+                                    class="w-full bg-white border border-[#D8CEBE] rounded-[6px] px-4 py-3 text-[13px] text-[#1C1B1A] focus:outline-none focus:border-[#BFA16A] transition-colors cursor-pointer shadow-2xs"
+                                >
+                                    <option value="{{ $pageTitle }}" selected>{{ $pageTitle }}</option>
+                                    <option value="Property Advisory">Property Advisory</option>
+                                    <option value="Golden Visa Advisory">UAE Golden Visa Advisory</option>
+                                    <option value="Power of Attorney">Power of Attorney</option>
+                                    <option value="Portfolio Management">Portfolio &amp; Asset Management</option>
+                                </select>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-semibold uppercase tracking-wider text-[#3D3A37] mb-2">
+                                    Questions or Requirements (Optional)
+                                </label>
+                                <textarea
+                                    name="message"
+                                    rows="3"
+                                    placeholder="Share your requirements, timeline, or specific questions..."
+                                    class="w-full bg-white border border-[#D8CEBE] rounded-[6px] px-4 py-3 text-[13px] text-[#1C1B1A] placeholder-[#A5A096] focus:outline-none focus:border-[#BFA16A] transition-colors resize-none shadow-2xs"
+                                ></textarea>
+                            </div>
+
+                            <div class="pt-2">
+                                <button
+                                    type="submit"
+                                    id="serviceSidebarFormSubmitBtn"
+                                    class="w-full py-3.5 rounded-[6px] text-white text-xs font-poppins font-medium uppercase tracking-wider shadow-md hover:shadow-lg transition-all duration-300 transform hover:-translate-y-0.5 cursor-pointer flex items-center justify-center gap-2"
+                                    style="background: linear-gradient(135deg, #C5A47E 0%, #B89562 100%);"
+                                >
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                                    <span>Request Service Consultation</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Form Success Feedback Message -->
+                        <div id="serviceSidebarFormSuccess" class="hidden p-4 rounded-[6px] bg-[#E8F5E9] border border-[#C8E6C9] text-[#2E7D32] text-xs font-inter text-center space-y-1">
+                            <div class="flex items-center justify-center gap-1.5 font-semibold">
+                                <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                                <span>Inquiry Received</span>
+                            </div>
+                            <p>Our senior real estate advisory desk will contact you within 24 hours.</p>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Other Advisory Services Links Card -->
+                @if(isset($otherServices) && $otherServices->count() > 0)
+                    <div class="bg-white border border-[#E8E4DC] rounded-[10px] p-6 space-y-4 shadow-sm">
+                        <div class="border-b border-[#EAE6DF] pb-3 flex items-center justify-between">
+                            <h4 class="font-playfair text-lg text-[#1C1B1A]">Other Advisory Services</h4>
+                            <a href="{{ route('services') }}" class="text-[11px] font-inter font-medium text-[#BFA16A] hover:underline uppercase tracking-wider">
+                                View All
+                            </a>
+                        </div>
+                        <ul class="space-y-3">
+                            @foreach($otherServices as $otherSvc)
+                                @php
+                                    $otherCleanSlug = preg_replace('#^services/#', '', ltrim($otherSvc->slug, '/'));
+                                @endphp
+                                <li>
+                                    <a href="{{ url('/services/' . $otherCleanSlug) }}" class="group flex items-start gap-3 text-xs font-inter text-[#4A4843] hover:text-[#BFA16A] transition-colors">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-[#BFA16A] mt-1.5 flex-shrink-0 group-hover:scale-125 transition-transform"></span>
+                                        <span class="leading-relaxed font-medium group-hover:underline">
+                                            {{ $otherSvc->page_name ?: $otherSvc->title }}
+                                        </span>
+                                    </a>
+                                </li>
+                            @endforeach
+                        </ul>
+                    </div>
+                @endif
+
+                <!-- Direct Private WhatsApp Advisory Card -->
+                <div class="bg-[#FAF8F5] border border-[#E8E4DC] rounded-[10px] p-6 text-center space-y-3 shadow-2xs">
+                    <span class="text-[11px] uppercase tracking-wider font-semibold text-[#8C877F] block">Direct Executive Desk</span>
+                    <h5 class="font-playfair text-base text-[#1C1B1A]">Prefer Immediate WhatsApp Communication?</h5>
+                    <p class="text-xs text-[#6F6B64] font-inter leading-relaxed">
+                        Connect with our Managing Director &amp; Senior Advisory Desk via encrypted WhatsApp.
+                    </p>
+                    <a
+                        href="https://wa.me/971524474422?text={{ urlencode('Hello FS Advisory, I am inquiring regarding your service: ' . $pageTitle) }}"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="inline-flex items-center justify-center gap-2 w-full py-3 rounded-[6px] bg-[#25D366] hover:bg-[#20BD5A] text-white text-xs font-inter font-semibold uppercase tracking-wider shadow-sm hover:shadow-md transition-all duration-300"
+                    >
+                        <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"/></svg>
+                        <span>Direct WhatsApp</span>
+                    </a>
+                </div>
+
             </div>
-        @endif
+
+        </div>
     </div>
 </section>
 
@@ -407,6 +593,43 @@
 @include('partials.page_faqs')
 
 <style>
+    /* Bulletproof Sticky Two-Column Flexbox Layout for Service Detail */
+    .service-detail-container {
+        display: flex;
+        flex-direction: row;
+        gap: 48px;
+        align-items: flex-start;
+        width: 100%;
+    }
+    .service-detail-main-col {
+        flex: 1 1 0%;
+        min-width: 0;
+        width: 100%;
+    }
+    .service-detail-sidebar-col {
+        width: 400px;
+        min-width: 400px;
+        max-width: 400px;
+        flex-shrink: 0;
+        position: -webkit-sticky;
+        position: sticky;
+        top: 96px;
+        align-self: flex-start;
+        z-index: 10;
+    }
+    @media (max-width: 1100px) {
+        .service-detail-container {
+            flex-direction: column;
+            gap: 40px;
+        }
+        .service-detail-sidebar-col {
+            width: 100% !important;
+            min-width: 100% !important;
+            max-width: 100% !important;
+            position: static !important;
+        }
+    }
+
     .service-rich-content h2 {
         font-family: 'Playfair Display', serif;
         font-size: 1.75rem;
@@ -463,5 +686,65 @@
         margin: 1.5rem 0;
     }
 </style>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const sidebarForm = document.getElementById('serviceDetailSidebarForm');
+        if (!sidebarForm) return;
+
+        sidebarForm.addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            const btn = document.getElementById('serviceSidebarFormSubmitBtn');
+            const phoneInput = sidebarForm.querySelector('input[type="tel"]');
+
+            if (phoneInput && phoneInput._itiValidate && phoneInput.value.trim() !== '') {
+                if (!phoneInput._itiValidate()) {
+                    phoneInput.focus();
+                    return;
+                }
+            }
+
+            const originalText = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = `<svg class="w-4 h-4 animate-spin text-white" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg><span>Submitting...</span>`;
+
+            const formData = new FormData(sidebarForm);
+            let finalPhone = formData.get('phone');
+            if (phoneInput && phoneInput._iti) {
+                finalPhone = phoneInput._iti.getNumber();
+            }
+
+            const payload = {
+                name: formData.get('name'),
+                email: formData.get('email'),
+                phone: finalPhone,
+                interest: formData.get('interest') || 'Service Inquiry',
+                message: formData.get('message') || ('Inquiry from Service Page: ' + (formData.get('source') || '')),
+                source: 'Website',
+                sub_source: 'FS Real Estate Advisory AE',
+                campaign_url: window.location.href,
+                utm_campaign: new URLSearchParams(window.location.search).get('utm_campaign') || ''
+            };
+
+            try {
+                await fetch('/api/v1/public/consultations', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                    },
+                    body: JSON.stringify(payload)
+                });
+
+                window.location.href = "{{ route('thank-you') }}";
+            } catch (err) {
+                console.error('Submission error:', err);
+                window.location.href = "{{ route('thank-you') }}";
+            }
+        });
+    });
+</script>
 
 @endsection

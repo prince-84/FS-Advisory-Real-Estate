@@ -36,7 +36,8 @@
 
         <!-- Content Container -->
         <div class="relative z-10 w-full max-w-[1440px] mx-auto px-8 sm:px-12 lg:px-16 xl:px-20 py-16 lg:py-24">
-            <div class="max-w-2xl lg:max-w-[720px] xl:max-w-[760px] space-y-6 lg:space-y-7">
+            <div class="fs-hero-split">
+            <div class="fs-hero-split-left space-y-6 lg:space-y-7">
 
                 <!-- Main Headline - Cinzel Regular -->
                 <div>
@@ -94,6 +95,11 @@
                     </a>
                 </div>
 
+            </div>
+
+            <div class="fs-hero-split-right">
+                @include('partials.hero_lead_form', ['formId' => 'servicesHeroLeadForm', 'interestLabel' => 'Real Estate Services'])
+            </div>
             </div>
         </div>
     </section>
