@@ -39,10 +39,19 @@ Route::get('/kyc', [FrontendController::class, 'kyc'])->name('kyc');
 Route::get('/kyc-form', [FrontendController::class, 'kycForm'])->name('kyc-form');
 Route::get('/thank-you', [FrontendController::class, 'thankYou'])->name('thank-you');
 
-// Redirect index.html to clean root
-Route::get('/index.html', function () {
-    return redirect('/', 301);
-});
+// Redirect legacy .html URLs to clean canonical routes (301 Permanent Redirect)
+Route::redirect('/index.html', '/', 301);
+foreach ([
+    '/about.html' => '/about',
+    '/services.html' => '/services',
+    '/contact.html' => '/contact',
+    '/privacy.html' => '/privacy-policy',
+    '/kyc-know-your-customer-form.html' => '/kyc',
+    '/terms.html' => '/terms-conditions',
+    '/cookie-policy.html' => '/cookie-policy',
+] as $legacyHtml => $cleanTarget) {
+    Route::redirect($legacyHtml, $cleanTarget, 301);
+}
 
 // Consultation Booking Submissions (Both web and public API alias)
 Route::post('/consultation-booking', [FrontendController::class, 'storeConsultation'])->name('consultation.store');
