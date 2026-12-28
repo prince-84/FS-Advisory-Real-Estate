@@ -114,6 +114,8 @@
         </div>
     </section>
 
+    @include('partials.global_sections.render', ['selectedSections' => $page->global_sections ?? [], 'slot' => 'after:hero'])
+
     <!-- ABOUT STATS BAR -->
     @php
         $statsItems = $stats['items'] ?? [

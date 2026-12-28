@@ -248,6 +248,8 @@
         </div>
     </section>
 
+    @include('partials.global_sections.render', ['selectedSections' => $page->global_sections ?? [], 'slot' => 'after:hero'])
+
     <script>
         document.addEventListener('DOMContentLoaded', function () {
             const form = document.getElementById('contactPageForm');

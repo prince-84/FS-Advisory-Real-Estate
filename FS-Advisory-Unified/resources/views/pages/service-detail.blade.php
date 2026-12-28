@@ -148,6 +148,9 @@
     </div>
 </section>
 
+@include('partials.global_sections.render', ['selectedSections' => $page->global_sections ?? [], 'slot' => 'after:hero'])
+@include('partials.global_sections.render', ['selectedSections' => $page->global_sections ?? [], 'slot' => 'after:serv-hero'])
+
 <!-- 2. OUR PROCESS (4 NUMBERED STEP CARDS) -->
 <section class="w-full bg-white py-16 sm:py-20 lg:py-24 border-b border-[#E8E3DA]">
     <div class="max-w-[1440px] mx-auto px-6 sm:px-12 lg:px-16 xl:px-20 space-y-12">
@@ -537,20 +540,26 @@
 
                 <!-- Other Advisory Services Links Card -->
                 @if(isset($otherServices) && $otherServices->count() > 0)
+                    @php
+                        $sidePrefix = $detailPrefix ?? '/services';
+                        $sideHeading = $otherHeading ?? 'Other Advisory Services';
+                    @endphp
                     <div class="bg-white border border-[#E8E4DC] rounded-[10px] p-6 space-y-4 shadow-sm">
                         <div class="border-b border-[#EAE6DF] pb-3 flex items-center justify-between">
-                            <h4 class="font-playfair text-lg text-[#1C1B1A]">Other Advisory Services</h4>
-                            <a href="{{ route('services') }}" class="text-[11px] font-inter font-medium text-[#BFA16A] hover:underline uppercase tracking-wider">
-                                View All
-                            </a>
+                            <h4 class="font-playfair text-lg text-[#1C1B1A]">{{ $sideHeading }}</h4>
+                            @if($sidePrefix === '/services')
+                                <a href="{{ route('services') }}" class="text-[11px] font-inter font-medium text-[#BFA16A] hover:underline uppercase tracking-wider">
+                                    View All
+                                </a>
+                            @endif
                         </div>
                         <ul class="space-y-3">
                             @foreach($otherServices as $otherSvc)
                                 @php
-                                    $otherCleanSlug = preg_replace('#^services/#', '', ltrim($otherSvc->slug, '/'));
+                                    $otherCleanSlug = preg_replace('#^(services|tools)/#', '', ltrim($otherSvc->slug, '/'));
                                 @endphp
                                 <li>
-                                    <a href="{{ url('/services/' . $otherCleanSlug) }}" class="group flex items-start gap-3 text-xs font-inter text-[#4A4843] hover:text-[#BFA16A] transition-colors">
+                                    <a href="{{ url($sidePrefix . '/' . $otherCleanSlug) }}" class="group flex items-start gap-3 text-xs font-inter text-[#4A4843] hover:text-[#BFA16A] transition-colors">
                                         <span class="w-1.5 h-1.5 rounded-full bg-[#BFA16A] mt-1.5 flex-shrink-0 group-hover:scale-125 transition-transform"></span>
                                         <span class="leading-relaxed font-medium group-hover:underline">
                                             {{ $otherSvc->page_name ?: $otherSvc->title }}

@@ -104,6 +104,8 @@
         </div>
     </section>
 
+    @include('partials.global_sections.render', ['selectedSections' => $page->global_sections ?? [], 'slot' => 'after:hero'])
+
     <!-- 1.5 TRANSPARENT PROCESS STEPS SECTION (BELOW HERO) -->
     @php
         $stepsBlock = $blocks['ServicesStepsSection'] ?? $blocks['services-steps'] ?? [];

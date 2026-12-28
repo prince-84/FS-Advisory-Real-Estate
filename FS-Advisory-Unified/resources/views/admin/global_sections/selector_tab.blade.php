@@ -69,6 +69,7 @@
     $placementSlots = [];
     if (isset($page) && $page && $page->relationLoaded('blocks') ? $page->blocks->count() : (isset($page) && $page && method_exists($page, 'blocks') && $page->blocks()->count() > 0)) {
         $pageBlocks = $page->blocks()->orderBy('order', 'asc')->get();
+        $addedAfterHero = false;
         foreach ($pageBlocks as $blk) {
             $sKey = $blk->section_key ?: $blk->id;
             $labelName = $friendlyNames[$sKey] ?? ($blk->content['sectionName'] ?? $sKey);
@@ -76,6 +77,13 @@
                 'value' => 'before:' . $sKey,
                 'label' => 'Above: ' . $labelName,
             ];
+            if (!$addedAfterHero && ($sKey === 'serv-hero' || str_contains(strtolower($sKey), 'hero') || $sKey === 'LegalHeaderSection')) {
+                $placementSlots[] = [
+                    'value' => 'after:hero',
+                    'label' => 'After: Hero (Right Below Hero)',
+                ];
+                $addedAfterHero = true;
+            }
             if (($page->slug ?? '') === 'home' && $sKey === 'OffPlanPropertiesSection') {
                 $placementSlots[] = [
                     'value' => 'before:ReviewsHomeSection',
@@ -83,9 +91,16 @@
                 ];
             }
         }
+        if (!$addedAfterHero) {
+            array_unshift($placementSlots, [
+                'value' => 'after:hero',
+                'label' => 'After: Hero (Right Below Hero)',
+            ]);
+        }
     } else {
         $placementSlots = [
             ['value' => 'before:HeroSection', 'label' => 'Top of Page (Above Hero)'],
+            ['value' => 'after:hero', 'label' => 'After: Hero (Right Below Hero)'],
             ['value' => 'before:FullContentSection', 'label' => 'Above: Full Content'],
             ['value' => 'before:FaqSection', 'label' => 'Above: FAQs'],
         ];
@@ -153,12 +168,24 @@
 
     <!-- PANEL 2: AVAILABLE GLOBAL SECTIONS LIBRARY (CARDS GRID) -->
     <div class="space-y-4 pt-2">
-        <div class="flex items-center justify-between">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
                 <h4 class="text-xs font-bold text-[#1C1B1A] uppercase tracking-wider">Available Global Sections Library</h4>
                 <p class="text-[11px] text-[#8C877F] mt-0.5">Click to add or remove sections for this page</p>
             </div>
-            <span class="text-[11px] font-mono text-[#8C877F]">{{ $allGlobalSections->count() }} Available</span>
+            <div class="flex items-center gap-2 flex-wrap">
+                <div class="inline-flex items-center rounded-[6px] border border-[#DCD6CC] bg-[#FAF8F5] p-0.5">
+                    <button type="button" id="gsFilterBtn-other" onclick="filterGlobalSectionLibrary('other')"
+                        class="px-3 py-1 rounded-[5px] text-[11px] font-semibold transition cursor-pointer bg-[#1C1B1A] text-white">
+                        Other Sections
+                    </button>
+                    <button type="button" id="gsFilterBtn-calculator" onclick="filterGlobalSectionLibrary('calculator')"
+                        class="px-3 py-1 rounded-[5px] text-[11px] font-semibold transition cursor-pointer text-[#4B4845] hover:text-[#1C1B1A]">
+                        Calculators
+                    </button>
+                </div>
+                <span id="gsLibraryAvailableCount" class="text-[11px] font-mono text-[#8C877F]">{{ $allGlobalSections->count() }} Available</span>
+            </div>
         </div>
 
         @if($allGlobalSections->count() > 0)
@@ -166,6 +193,7 @@
                 @foreach($allGlobalSections as $sec)
                     <div
                         id="gs-card-{{ $sec->section_key }}"
+                        data-gs-type="{{ strtolower($sec->category ?? '') === 'calculator' ? 'calculator' : 'other' }}"
                         class="rounded-[10px] border border-[#E8E4DC] bg-white transition-all duration-200 overflow-hidden flex flex-col group shadow-xs hover:shadow-md"
                     >
                         <!-- Screenshot Thumbnail Box -->
@@ -270,7 +298,8 @@
             "{{ $sec->section_key }}": {
                 name: @json($sec->name),
                 screenshot: @json($sec->screenshot_url),
-                key: @json($sec->section_key)
+                key: @json($sec->section_key),
+                isCalculator: {{ strtolower($sec->category ?? '') === 'calculator' ? 'true' : 'false' }}
             },
         @endforeach
     };
@@ -290,19 +319,44 @@
             .map(({ _origIdx, ...rest }) => rest);
     }
 
-    // Filter out any keys that no longer exist in database and normalize positions
+    // Normalize legacy 'after:serv-hero' to 'after:hero'
     selectedItems = selectedItems
         .filter(item => item && allSectionsInfo[item.key])
-        .map(item => ({
-            key: item.key,
-            position: validSlotValues.has(item.position) ? item.position : 'bottom'
-        }));
+        .map(item => {
+            const pos = item.position === 'after:serv-hero' ? 'after:hero' : item.position;
+            return {
+                key: item.key,
+                position: validSlotValues.has(pos) ? pos : 'bottom'
+            };
+        });
     sortSelectedItems();
 
     // Initialize UI on load
     document.addEventListener('DOMContentLoaded', function() {
         renderGlobalSectionsUI();
+        filterGlobalSectionLibrary('other');
     });
+
+    function filterGlobalSectionLibrary(type) {
+        const cards = document.querySelectorAll('#globalSectionsSelectorGrid > [data-gs-type]');
+        let visibleCount = 0;
+        cards.forEach(function(card) {
+            const match = card.getAttribute('data-gs-type') === type;
+            card.style.display = match ? '' : 'none';
+            if (match) visibleCount++;
+        });
+        const countEl = document.getElementById('gsLibraryAvailableCount');
+        if (countEl) countEl.textContent = visibleCount + ' Available';
+
+        const otherBtn = document.getElementById('gsFilterBtn-other');
+        const calcBtn = document.getElementById('gsFilterBtn-calculator');
+        if (otherBtn && calcBtn) {
+            const activeCls = 'px-3 py-1 rounded-[5px] text-[11px] font-semibold transition cursor-pointer bg-[#1C1B1A] text-white';
+            const inactiveCls = 'px-3 py-1 rounded-[5px] text-[11px] font-semibold transition cursor-pointer text-[#4B4845] hover:text-[#1C1B1A]';
+            otherBtn.className = type === 'other' ? activeCls : inactiveCls;
+            calcBtn.className = type === 'calculator' ? activeCls : inactiveCls;
+        }
+    }
 
     // Re-render both panels
     function renderGlobalSectionsUI() {
@@ -525,7 +579,12 @@
     function toggleGlobalSection(key) {
         const index = selectedItems.findIndex(item => item.key === key);
         if (index === -1) {
-            selectedItems.push({ key: key, position: 'bottom' });
+            const info = allSectionsInfo[key] || {};
+            let defaultPos = 'bottom';
+            if (info.isCalculator && validSlotValues.has('after:hero')) {
+                defaultPos = 'after:hero';
+            }
+            selectedItems.push({ key: key, position: defaultPos });
         } else {
             selectedItems.splice(index, 1);
         }

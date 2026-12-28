@@ -107,6 +107,8 @@
     </div>
 </section>
 
+@include('partials.global_sections.render', ['selectedSections' => $page->global_sections ?? [], 'slot' => 'after:hero'])
+
 <!-- 2. DYNAMIC CONTENT SECTION (IF PRESENT) -->
 @php
     $displayBlocks = [];

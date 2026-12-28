@@ -147,6 +147,8 @@
         </div>
     </section>
 
+    @include('partials.global_sections.render', ['selectedSections' => $page->global_sections ?? [], 'slot' => 'after:hero'])
+
     <!-- 2. EXPLORE OPPORTUNITIES BY CATEGORY (IMAGE 2 DESIGN) -->
     <section id="portfolio-categories" class="w-full bg-[#FAF8F5] py-16 sm:py-20 lg:py-28 border-y border-[#E8E3DA]">
         <div class="max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-16 xl:px-20 space-y-12 lg:space-y-16">

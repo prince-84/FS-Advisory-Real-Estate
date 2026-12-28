@@ -601,6 +601,17 @@ The `FS-Advisory-Unified` solution includes a built-in luxury Admin CMS console,
   5. Updated frontend button handler to support modal anchors (`#booking-modal`) as well as external links.
   6. Cleared compiled views and verified live rendering.
 
+### Dynamic Tools CMS & Frontend Detail Pages (28-12-2026):
+- **Feature**: Added a **Tools** section directly below **Services** in the Unified Admin CMS sidebar (`/admin/tools/pages`) with full CRUD parity to Services (`Create Tool Page`, edit, delete, Hero image upload, Summernote rich editor, Process/Coverage/Trust/Pillars/Banner sections, FAQs, SEO metadata, and Global Sections).
+- **Implementation**:
+  1. Parameterized `FS-Advisory-Unified/app/Http/Controllers/Web/AdminServicePageController.php` and added `FS-Advisory-Unified/app/Http/Controllers/Web/AdminToolPageController.php` (`template = 'Tool'`, `id` prefix `tool-`).
+  2. Added `admin.tools.pages.*` routes and public `/tools/{slug}` (`tools.show`) route in `FS-Advisory-Unified/routes/web.php`.
+  3. Parameterized `FS-Advisory-Unified/resources/views/admin/services/pages/index.blade.php` and `form.blade.php`, and added the **Tools** navigation item in `FS-Advisory-Unified/resources/views/admin/layout.blade.php`.
+  4. Added `FrontendController::toolDetail()` using a shared `renderDisciplineDetail()` helper in `FS-Advisory-Unified/app/Http/Controllers/Web/FrontendController.php` and updated `FS-Advisory-Unified/resources/views/pages/service-detail.blade.php` for `/tools/{slug}` sidebar links.
+  5. Added **Other Sections** / **Calculators** category toggle in `FS-Advisory-Unified/resources/views/admin/global_sections/selector_tab.blade.php` with automatic `after:hero` placement for calculators right after the Hero section across all CMS page templates (`home`, `about`, `advisory`, `opportunities`, `services`, `service-detail`, `insights`, `insight-detail`, `contact`, `dynamic`).
+  6. Created `FS-Advisory-Unified/database/seeders/CalculatorGlobalSectionsSeeder.php` and 8 interactive calculator/checker partials under `FS-Advisory-Unified/resources/views/partials/global_sections/` (`dubai-rent-eviction-checker`, `dubai-property-management-fee-calculator`, `dubai-off-plan-escrow-oqood-checker`, `dubai-net-rent-service-charge-checker`, `dubai-golden-visa-property-checker`, `dubai-deal-xray-below-op-checker`, `dubai-agent-support-quiz`, `dubai-family-office-portfolio-checker`) with worked-example calculations, shared action buttons (`calculator-action-buttons.blade.php`: Strategy Session modal CTA, prefilled WhatsApp CTA, and Copy Result Message), and an automatic "How to Use" guide (`calculator-how-to-use.blade.php`) rendered directly below every calculator.
+
+
 
 
 

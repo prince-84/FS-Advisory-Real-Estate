@@ -27,6 +27,7 @@ Route::get('/advisory', [FrontendController::class, 'advisory'])->name('advisory
 Route::get('/opportunities', [FrontendController::class, 'opportunities'])->name('opportunities');
 Route::get('/services', [FrontendController::class, 'services'])->name('services');
 Route::get('/services/{slug}', [FrontendController::class, 'serviceDetail'])->name('services.show');
+Route::get('/tools/{slug}', [FrontendController::class, 'toolDetail'])->name('tools.show');
 Route::get('/insights', [FrontendController::class, 'insights'])->name('insights');
 Route::get('/insights/{slug}', [FrontendController::class, 'insightDetail'])->name('insights.show');
 Route::get('/market-insights', function () {
@@ -89,6 +90,14 @@ Route::prefix('admin')->group(function () {
         Route::get('/services/pages/{id}/edit', [\App\Http\Controllers\Web\AdminServicePageController::class, 'edit'])->name('admin.services.pages.edit');
         Route::post('/services/pages/{id}', [\App\Http\Controllers\Web\AdminServicePageController::class, 'update'])->name('admin.services.pages.update');
         Route::post('/services/pages/{id}/delete', [\App\Http\Controllers\Web\AdminServicePageController::class, 'destroy'])->name('admin.services.pages.destroy');
+
+        // Tools Dynamic Detail Pages CRUD
+        Route::get('/tools/pages', [\App\Http\Controllers\Web\AdminToolPageController::class, 'index'])->name('admin.tools.pages.index');
+        Route::get('/tools/pages/create', [\App\Http\Controllers\Web\AdminToolPageController::class, 'create'])->name('admin.tools.pages.create');
+        Route::post('/tools/pages', [\App\Http\Controllers\Web\AdminToolPageController::class, 'store'])->name('admin.tools.pages.store');
+        Route::get('/tools/pages/{id}/edit', [\App\Http\Controllers\Web\AdminToolPageController::class, 'edit'])->name('admin.tools.pages.edit');
+        Route::post('/tools/pages/{id}', [\App\Http\Controllers\Web\AdminToolPageController::class, 'update'])->name('admin.tools.pages.update');
+        Route::post('/tools/pages/{id}/delete', [\App\Http\Controllers\Web\AdminToolPageController::class, 'destroy'])->name('admin.tools.pages.destroy');
 
         // Insights Dynamic Detail Pages CRUD
         Route::get('/insights/pages', [\App\Http\Controllers\Web\AdminInsightPageController::class, 'index'])->name('admin.insights.pages.index');

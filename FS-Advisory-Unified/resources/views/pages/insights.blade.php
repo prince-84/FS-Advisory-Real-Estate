@@ -156,6 +156,8 @@
         </div>
     </section>
 
+    @include('partials.global_sections.render', ['selectedSections' => $page->global_sections ?? [], 'slot' => 'after:hero'])
+
     <!-- INSIGHTS GRID SECTION (IMAGE 2 DESIGN) -->
     <section id="insights-grid" class="w-full bg-white py-14 lg:py-20 border-y border-[#E8E3DA] overflow-hidden">
         <div class="w-full max-w-[1440px] mx-auto px-8 sm:px-12 lg:px-16 xl:px-20">

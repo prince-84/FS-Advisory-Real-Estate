@@ -131,6 +131,8 @@
     </div>
 </section>
 
+@include('partials.global_sections.render', ['selectedSections' => $page->global_sections ?? [], 'slot' => 'after:hero'])
+
 <!-- 2. MAIN CONTENT & STRATEGIC DETAILS SECTION -->
 <section class="w-full bg-white py-16 sm:py-24">
     <div class="max-w-[1440px] mx-auto px-6 sm:px-12 lg:px-16 xl:px-20">

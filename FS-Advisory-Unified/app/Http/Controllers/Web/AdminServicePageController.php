@@ -10,43 +10,78 @@ use Illuminate\Support\Str;
 
 class AdminServicePageController extends Controller
 {
+    protected string $entityLabel = 'Service';
+    protected string $entityPlural = 'Services';
+    protected string $templateName = 'Service';
+    protected string $idPrefix = 'service-';
+    protected string $blockPrefix = 'svc-';
+    protected string $routePrefix = 'admin.services.pages';
+    protected string $urlPrefix = '/services';
+    protected string $defaultSecondaryText = 'EXPLORE SERVICES';
+    protected string $defaultSecondaryUrl = '/services';
+    protected string $defaultHeroSubtitle = 'PREMIER ADVISORY DISCIPLINE';
+    protected string $defaultFaqSubtitle = 'SERVICE INQUIRIES & DETAILS';
+    protected ?string $mainCmsRoute = 'admin.services.index';
+
+    protected function getEntityConfig(): array
+    {
+        return [
+            'label' => $this->entityLabel,
+            'plural' => $this->entityPlural,
+            'template' => $this->templateName,
+            'routePrefix' => $this->routePrefix,
+            'urlPrefix' => $this->urlPrefix,
+            'defaultSecondaryText' => $this->defaultSecondaryText,
+            'defaultSecondaryUrl' => $this->defaultSecondaryUrl,
+            'defaultHeroSubtitle' => $this->defaultHeroSubtitle,
+            'defaultFaqSubtitle' => $this->defaultFaqSubtitle,
+            'mainCmsRoute' => $this->mainCmsRoute,
+        ];
+    }
+
     /**
-     * List all dynamic service pages
+     * List all dynamic pages
      */
     public function index()
     {
         $servicePages = Page::with(['blocks' => function ($q) {
             $q->orderBy('order', 'asc');
         }])
-        ->where('template', 'Service')
-        ->orWhere('id', 'like', 'service-%')
-        ->orWhere('id', 'like', 'svc-%')
+        ->where(function ($q) {
+            $q->where('template', $this->templateName)
+              ->orWhere('id', 'like', $this->idPrefix . '%');
+            if ($this->blockPrefix !== $this->idPrefix) {
+                $q->orWhere('id', 'like', $this->blockPrefix . '%');
+            }
+        })
         ->orderBy('created_at', 'desc')
         ->get();
 
-        return view('admin.services.pages.index', compact('servicePages'));
+        $entityConfig = $this->getEntityConfig();
+
+        return view('admin.services.pages.index', compact('servicePages', 'entityConfig'));
     }
 
     /**
-     * Show form to create a new dynamic service page
+     * Show form to create a new dynamic page
      */
     public function create()
     {
         $page = new Page([
             'status' => 'Published',
-            'template' => 'Service',
+            'template' => $this->templateName,
             'author' => 'FS Advisory Admin',
         ]);
 
         $hero = [
             'title' => '',
-            'subtitle' => 'PREMIER ADVISORY DISCIPLINE',
+            'subtitle' => $this->defaultHeroSubtitle,
             'body' => '',
             'image' => '/servicehero.png',
             'buttonText' => 'BOOK STRATEGY SESSION',
             'buttonUrl' => '#booking-modal',
-            'secondaryButtonText' => 'EXPLORE SERVICES',
-            'secondaryButtonUrl' => '/services',
+            'secondaryButtonText' => $this->defaultSecondaryText,
+            'secondaryButtonUrl' => $this->defaultSecondaryUrl,
         ];
 
         $contentBlock = [
@@ -57,12 +92,12 @@ class AdminServicePageController extends Controller
 
         $faq = [
             'heading' => 'Frequently Asked Questions',
-            'subtitle' => 'SERVICE INQUIRIES & DETAILS',
+            'subtitle' => $this->defaultFaqSubtitle,
             'is_visible' => true,
             'items' => [
                 [
-                    'question' => 'What does this advisory service encompass?',
-                    'answer' => 'Our service encompasses tailored strategic advisory, end-to-end documentation assistance, and direct representation with key authorities across Dubai and the UAE.',
+                    'question' => 'What does this advisory ' . strtolower($this->entityLabel) . ' encompass?',
+                    'answer' => 'Our ' . strtolower($this->entityLabel) . ' encompasses tailored strategic advisory, end-to-end documentation assistance, and direct representation with key authorities across Dubai and the UAE.',
                 ],
                 [
                     'question' => 'How can I schedule a consultation with an FS Advisory partner?',
@@ -71,7 +106,9 @@ class AdminServicePageController extends Controller
             ],
         ];
 
-        return view('admin.services.pages.form', compact('page', 'hero', 'contentBlock', 'faq'));
+        $entityConfig = $this->getEntityConfig();
+
+        return view('admin.services.pages.form', compact('page', 'hero', 'contentBlock', 'faq', 'entityConfig'));
     }
 
     /**
@@ -119,7 +156,7 @@ class AdminServicePageController extends Controller
             $count++;
         }
 
-        $pageId = 'service-' . $slug . '-' . time();
+        $pageId = $this->idPrefix . $slug . '-' . time();
 
         // 1. Create Page
         $page = Page::create([
@@ -128,14 +165,14 @@ class AdminServicePageController extends Controller
             'title' => $validated['title'],
             'slug' => $slug,
             'status' => $validated['status'],
-            'template' => 'Service',
+            'template' => $this->templateName,
             'is_fixed' => false,
             'author' => 'FS Advisory Admin',
             'last_edited' => now()->format('Y-m-d H:i:s'),
             'meta_title' => $validated['meta_title'] ?: ($validated['title'] . ' | FS Real Estate Advisory Dubai'),
             'meta_description' => $validated['meta_description'] ?: ('Explore comprehensive ' . $validated['title'] . ' solutions engineered for high-net-worth investors across Dubai and the UAE.'),
             'meta_keywords' => $validated['meta_keywords'] ?: ($validated['title'] . ', dubai real estate, luxury property advisory, fs advisory'),
-            'canonical_url' => 'https://fsadvisory.ae/services/' . ltrim($slug, '/'),
+            'canonical_url' => 'https://fsadvisory.ae' . $this->urlPrefix . '/' . ltrim($slug, '/'),
             'global_sections' => $request->input('global_sections', []),
         ]);
 
@@ -160,7 +197,7 @@ class AdminServicePageController extends Controller
         $heroContent = [
             'heading' => $validated['hero_title'] ?: $validated['title'],
             'title' => $validated['hero_title'] ?: $validated['title'],
-            'subtitle' => $validated['hero_subtitle'] ?: 'PREMIER ADVISORY DISCIPLINE',
+            'subtitle' => $validated['hero_subtitle'] ?: $this->defaultHeroSubtitle,
             'body' => $validated['hero_body'] ?: '',
             'image' => $heroImagePath,
             'images' => [
@@ -168,12 +205,12 @@ class AdminServicePageController extends Controller
             ],
             'buttonText' => $validated['hero_button_text'] ?: 'BOOK STRATEGY SESSION',
             'buttonUrl' => $validated['hero_button_url'] ?: '#booking-modal',
-            'secondaryButtonText' => $validated['hero_secondary_button_text'] ?: 'EXPLORE SERVICES',
-            'secondaryButtonUrl' => $validated['hero_secondary_button_url'] ?: '/services',
+            'secondaryButtonText' => $validated['hero_secondary_button_text'] ?: $this->defaultSecondaryText,
+            'secondaryButtonUrl' => $validated['hero_secondary_button_url'] ?: $this->defaultSecondaryUrl,
         ];
 
         PageBlock::create([
-            'id' => 'svc-' . $slug . '-hero',
+            'id' => $this->blockPrefix . $slug . '-hero',
             'page_id' => $page->id,
             'type' => 'ServiceHeroSection',
             'section_key' => 'serv-hero',
@@ -192,7 +229,7 @@ class AdminServicePageController extends Controller
         ];
 
         PageBlock::create([
-            'id' => 'svc-' . $slug . '-content',
+            'id' => $this->blockPrefix . $slug . '-content',
             'page_id' => $page->id,
             'type' => 'ServiceContentSection',
             'section_key' => 'serv-content',
@@ -219,7 +256,7 @@ class AdminServicePageController extends Controller
         }
 
         PageBlock::create([
-            'id' => 'svc-' . $slug . '-faqs',
+            'id' => $this->blockPrefix . $slug . '-faqs',
             'page_id' => $page->id,
             'type' => 'FaqSection',
             'section_key' => 'FaqSection',
@@ -228,12 +265,12 @@ class AdminServicePageController extends Controller
             'content' => [
                 'sectionName' => 'FAQs',
                 'heading' => $request->input('faq_heading') ?: 'Frequently Asked Questions',
-                'subtitle' => $request->input('faq_subtitle') ?: 'SERVICE INQUIRIES & DETAILS',
+                'subtitle' => $request->input('faq_subtitle') ?: $this->defaultFaqSubtitle,
                 'items' => $faqItems,
             ],
         ]);
 
-        return redirect()->route('admin.services.pages.index')->with('success', "Service page '{$page->title}' created successfully.");
+        return redirect()->route($this->routePrefix . '.index')->with('success', "{$this->entityLabel} page '{$page->title}' created successfully.");
     }
 
     /**
@@ -255,13 +292,13 @@ class AdminServicePageController extends Controller
 
         $hero = $heroBlock ? ($heroBlock->content ?? []) : [
             'title' => $page->title,
-            'subtitle' => 'PREMIER ADVISORY DISCIPLINE',
+            'subtitle' => $this->defaultHeroSubtitle,
             'body' => '',
             'image' => '/servicehero.png',
             'buttonText' => 'BOOK STRATEGY SESSION',
             'buttonUrl' => '#booking-modal',
-            'secondaryButtonText' => 'EXPLORE SERVICES',
-            'secondaryButtonUrl' => '/services',
+            'secondaryButtonText' => $this->defaultSecondaryText,
+            'secondaryButtonUrl' => $this->defaultSecondaryUrl,
         ];
 
         $contentBlock = $contentBlockModel ? ($contentBlockModel->content ?? []) : [
@@ -276,17 +313,17 @@ class AdminServicePageController extends Controller
 
         $faq = $faqBlock ? [
             'heading' => $faqBlock->content['heading'] ?? 'Frequently Asked Questions',
-            'subtitle' => $faqBlock->content['subtitle'] ?? 'SERVICE INQUIRIES & DETAILS',
+            'subtitle' => $faqBlock->content['subtitle'] ?? $this->defaultFaqSubtitle,
             'is_visible' => $faqBlock->is_visible ?? true,
             'items' => $faqBlock->content['items'] ?? [],
         ] : [
             'heading' => 'Frequently Asked Questions',
-            'subtitle' => 'SERVICE INQUIRIES & DETAILS',
+            'subtitle' => $this->defaultFaqSubtitle,
             'is_visible' => true,
             'items' => [
                 [
-                    'question' => 'What does this ' . $page->title . ' service include?',
-                    'answer' => 'Our service encompasses tailored strategic advisory, end-to-end documentation assistance, and direct representation with key authorities across Dubai and the UAE.',
+                    'question' => 'What does this ' . $page->title . ' ' . strtolower($this->entityLabel) . ' include?',
+                    'answer' => 'Our ' . strtolower($this->entityLabel) . ' encompasses tailored strategic advisory, end-to-end documentation assistance, and direct representation with key authorities across Dubai and the UAE.',
                 ],
                 [
                     'question' => 'How can I schedule a consultation with an FS Advisory partner?',
@@ -295,7 +332,9 @@ class AdminServicePageController extends Controller
             ],
         ];
 
-        return view('admin.services.pages.form', compact('page', 'hero', 'contentBlock', 'faq'));
+        $entityConfig = $this->getEntityConfig();
+
+        return view('admin.services.pages.form', compact('page', 'hero', 'contentBlock', 'faq', 'entityConfig'));
     }
 
     /**
@@ -357,7 +396,7 @@ class AdminServicePageController extends Controller
             'meta_title' => $validated['meta_title'] ?: ($validated['title'] . ' | FS Real Estate Advisory Dubai'),
             'meta_description' => $validated['meta_description'] ?: ('Comprehensive ' . $validated['title'] . ' solutions engineered for high-net-worth investors across Dubai and the UAE.'),
             'meta_keywords' => $validated['meta_keywords'] ?: ($validated['title'] . ', dubai real estate, luxury property advisory'),
-            'canonical_url' => 'https://fsadvisory.ae/services/' . ltrim($newSlug, '/'),
+            'canonical_url' => 'https://fsadvisory.ae' . $this->urlPrefix . '/' . ltrim($newSlug, '/'),
             'global_sections' => $request->input('global_sections', []),
         ]);
 
@@ -387,7 +426,7 @@ class AdminServicePageController extends Controller
 
         $heroContent['heading'] = $validated['hero_title'] ?: $validated['title'];
         $heroContent['title'] = $validated['hero_title'] ?: $validated['title'];
-        $heroContent['subtitle'] = $validated['hero_subtitle'] ?: 'PREMIER ADVISORY DISCIPLINE';
+        $heroContent['subtitle'] = $validated['hero_subtitle'] ?: $this->defaultHeroSubtitle;
         $rawHeroBody = (string) ($validated['hero_body'] ?? '');
         $heroTextOnly = trim(strip_tags($rawHeroBody, '<img><iframe><video><audio><svg>'));
         $heroHasMedia = (bool) preg_match('/<(img|iframe|video|audio|svg)/i', $rawHeroBody);
@@ -398,8 +437,8 @@ class AdminServicePageController extends Controller
         ];
         $heroContent['buttonText'] = $validated['hero_button_text'] ?: 'BOOK STRATEGY SESSION';
         $heroContent['buttonUrl'] = $validated['hero_button_url'] ?: '#booking-modal';
-        $heroContent['secondaryButtonText'] = $validated['hero_secondary_button_text'] ?: 'EXPLORE SERVICES';
-        $heroContent['secondaryButtonUrl'] = $validated['hero_secondary_button_url'] ?: '/services';
+        $heroContent['secondaryButtonText'] = $validated['hero_secondary_button_text'] ?: $this->defaultSecondaryText;
+        $heroContent['secondaryButtonUrl'] = $validated['hero_secondary_button_url'] ?: $this->defaultSecondaryUrl;
 
         if ($heroBlock) {
             $heroBlock->update([
@@ -408,7 +447,7 @@ class AdminServicePageController extends Controller
             ]);
         } else {
             PageBlock::create([
-                'id' => 'svc-' . $newSlug . '-hero',
+                'id' => $this->blockPrefix . $newSlug . '-hero',
                 'page_id' => $page->id,
                 'type' => 'ServiceHeroSection',
                 'section_key' => 'serv-hero',
@@ -441,7 +480,7 @@ class AdminServicePageController extends Controller
             ]);
         } else {
             PageBlock::create([
-                'id' => 'svc-' . $newSlug . '-content',
+                'id' => $this->blockPrefix . $newSlug . '-content',
                 'page_id' => $page->id,
                 'type' => 'ServiceContentSection',
                 'section_key' => 'serv-content',
@@ -475,7 +514,7 @@ class AdminServicePageController extends Controller
         $faqContent = [
             'sectionName' => 'FAQs',
             'heading' => $request->input('faq_heading') ?: 'Frequently Asked Questions',
-            'subtitle' => $request->input('faq_subtitle') ?: 'SERVICE INQUIRIES & DETAILS',
+            'subtitle' => $request->input('faq_subtitle') ?: $this->defaultFaqSubtitle,
             'items' => $faqItems,
         ];
         $faqVisible = $request->boolean('faq_is_visible', true);
@@ -488,7 +527,7 @@ class AdminServicePageController extends Controller
             ]);
         } else {
             PageBlock::create([
-                'id' => 'svc-' . $newSlug . '-faqs',
+                'id' => $this->blockPrefix . $newSlug . '-faqs',
                 'page_id' => $page->id,
                 'type' => 'FaqSection',
                 'section_key' => 'FaqSection',
@@ -498,11 +537,11 @@ class AdminServicePageController extends Controller
             ]);
         }
 
-        return redirect()->route('admin.services.pages.index')->with('success', "Service page '{$page->title}' updated successfully.");
+        return redirect()->route($this->routePrefix . '.index')->with('success', "{$this->entityLabel} page '{$page->title}' updated successfully.");
     }
 
     /**
-     * Delete dynamic service page
+     * Delete dynamic page
      */
     public function destroy($id)
     {
@@ -513,7 +552,7 @@ class AdminServicePageController extends Controller
         $page->blocks()->delete();
         $page->delete();
 
-        return redirect()->route('admin.services.pages.index')->with('success', "Service page '{$title}' deleted successfully.");
+        return redirect()->route($this->routePrefix . '.index')->with('success', "{$this->entityLabel} page '{$title}' deleted successfully.");
     }
 
     /**

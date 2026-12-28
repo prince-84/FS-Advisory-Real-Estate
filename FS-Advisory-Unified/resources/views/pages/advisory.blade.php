@@ -152,6 +152,8 @@
     </div>
 </section>
 
+@include('partials.global_sections.render', ['selectedSections' => $page->global_sections ?? [], 'slot' => 'after:hero'])
+
 {{--
 <!-- 2. ADVISORY FRAMEWORK SECTION (COMMENTED OUT) -->
 <section class="w-full bg-white py-16 sm:py-20 lg:py-24 border-b border-[#E8E3DA]">

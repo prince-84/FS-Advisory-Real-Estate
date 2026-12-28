@@ -1,15 +1,27 @@
 @extends('admin.layout')
 
 @php
+    $cfg = $entityConfig ?? [
+        'label' => 'Service',
+        'plural' => 'Services',
+        'routePrefix' => 'admin.services.pages',
+        'urlPrefix' => '/services',
+        'defaultSecondaryText' => 'EXPLORE SERVICES',
+        'defaultSecondaryUrl' => '/services',
+    ];
+    $eLabel = $cfg['label'];
+    $ePlural = $cfg['plural'];
+    $eRoute = $cfg['routePrefix'];
+    $eUrl = $cfg['urlPrefix'];
     $isEdit = !empty($page->id);
-    $actionUrl = $isEdit ? route('admin.services.pages.update', $page->id) : route('admin.services.pages.store');
+    $actionUrl = $isEdit ? route($eRoute . '.update', $page->id) : route($eRoute . '.store');
     $heroCleanImage = ltrim($hero['image'] ?? ($hero['images'][0]['url'] ?? 'servicehero.png'), '/');
     $heroExistingImage = $hero['image'] ?? ($hero['images'][0]['url'] ?? '/servicehero.png');
     $heroPreviewSrc = !empty($heroCleanImage) ? (str_starts_with($heroExistingImage, 'http') ? $heroExistingImage : asset($heroCleanImage)) : asset('servicehero.png');
 @endphp
 
-@section('title', ($isEdit ? 'Edit Service: ' . $page->title : 'Create New Service Page'))
-@section('header_title', 'Services / ' . ($isEdit ? 'Edit ' . $page->title : 'Create Service Page'))
+@section('title', ($isEdit ? 'Edit ' . $eLabel . ': ' . $page->title : 'Create New ' . $eLabel . ' Page'))
+@section('header_title', $ePlural . ' / ' . ($isEdit ? 'Edit ' . $page->title : 'Create ' . $eLabel . ' Page'))
 
 @section('content')
 
@@ -198,27 +210,27 @@
     <!-- Top Action & Navigation Header -->
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 rounded-[10px] border border-[#E8E4DC] shadow-[0_2px_8px_rgba(0,0,0,0.02)] sticky top-20 z-20">
         <div class="flex items-center gap-3">
-            <a href="{{ route('admin.services.pages.index') }}" class="p-2 rounded-[6px] border border-[#DCD6CC] bg-white text-[#4B4845] hover:bg-[#FAF8F5] transition" title="Back to Services List">
+            <a href="{{ route($eRoute . '.index') }}" class="p-2 rounded-[6px] border border-[#DCD6CC] bg-white text-[#4B4845] hover:bg-[#FAF8F5] transition" title="Back to {{ $ePlural }} List">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
             </a>
             <div>
                 <div class="flex items-center gap-2">
                     <span class="text-xs uppercase tracking-wider font-semibold text-[#9E7B3B] bg-[#FAF5EC] px-2 py-0.5 rounded border border-[#E8DCC9]">
-                        {{ $isEdit ? 'Edit Service' : 'New Service Page' }}
+                        {{ $isEdit ? 'Edit ' . $eLabel : 'New ' . $eLabel . ' Page' }}
                     </span>
                     @if($isEdit)
-                        <span class="text-xs text-[#8C877F] font-mono">/services/{{ $page->slug }}</span>
+                        <span class="text-xs text-[#8C877F] font-mono">{{ $eUrl }}/{{ $page->slug }}</span>
                     @endif
                 </div>
                 <h2 class="font-playfair text-xl font-normal text-[#1C1B1A] mt-0.5">
-                    {{ $isEdit ? ($page->page_name ?: $page->title) : 'Create Dynamic Service Page' }}
+                    {{ $isEdit ? ($page->page_name ?: $page->title) : 'Create Dynamic ' . $eLabel . ' Page' }}
                 </h2>
             </div>
         </div>
 
         <div class="flex items-center gap-3">
             @if($isEdit)
-                <a href="{{ url('/services/' . $page->slug) }}" target="_blank" class="px-4 py-2 rounded-[6px] border border-[#DCD6CC] bg-white text-xs font-medium text-[#4B4845] hover:bg-[#FAF8F5] transition flex items-center gap-1.5">
+                <a href="{{ url($eUrl . '/' . $page->slug) }}" target="_blank" class="px-4 py-2 rounded-[6px] border border-[#DCD6CC] bg-white text-xs font-medium text-[#4B4845] hover:bg-[#FAF8F5] transition flex items-center gap-1.5">
                     <span>View Live</span>
                     <svg class="w-3.5 h-3.5 text-[#BFA16A]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
                 </a>
@@ -226,7 +238,7 @@
 
             <button type="submit" class="px-6 py-2.5 rounded-[6px] text-white text-xs font-semibold uppercase tracking-wider shadow-sm hover:shadow-md transition cursor-pointer flex items-center gap-2" style="background: linear-gradient(135deg, #C5A47E 0%, #B89562 100%);">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
-                <span>{{ $isEdit ? 'Save Changes' : 'Publish Service' }}</span>
+                <span>{{ $isEdit ? 'Save Changes' : 'Publish ' . $eLabel }}</span>
             </button>
         </div>
     </div>
@@ -458,14 +470,14 @@
             <div class="p-4 m-2 rounded-[8px] bg-[#FAF8F5] border border-[#E8E4DC] text-[11px] text-[#8C877F] space-y-2">
                 <div class="flex items-center gap-1.5 font-semibold text-[#1C1B1A]">
                     <svg class="w-3.5 h-3.5 text-[#BFA16A]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                    <span>Dynamic Service System</span>
+                    <span>Dynamic {{ $eLabel }} System</span>
                 </div>
                 <p class="leading-relaxed">
                     Changes made across all tabs will be saved simultaneously when you click <strong class="text-[#4B4845]">Save Changes</strong>.
                 </p>
                 @if($isEdit)
                     <div class="pt-2 border-t border-[#E8E4DC]/70">
-                        <a href="{{ url('/services/' . $page->slug) }}" target="_blank" class="inline-flex items-center gap-1 text-[#9E7B3B] hover:underline font-medium">
+                        <a href="{{ url($eUrl . '/' . $page->slug) }}" target="_blank" class="inline-flex items-center gap-1 text-[#9E7B3B] hover:underline font-medium">
                             <span>Open live preview</span>
                             <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
                         </a>
@@ -488,9 +500,9 @@
                     <div>
                         <div class="flex items-center gap-2 mb-1">
                             <span class="w-6 h-6 rounded-[5px] bg-[#FAF5EC] border border-[#EADBCA] text-[#9E7B3B] flex items-center justify-center text-xs font-mono font-bold">#1</span>
-                            <h3 class="font-playfair text-xl font-normal text-[#1C1B1A]">Service Identity &amp; URL</h3>
+                            <h3 class="font-playfair text-xl font-normal text-[#1C1B1A]">{{ $eLabel }} Identity &amp; URL</h3>
                         </div>
-                        <p class="text-xs text-[#8C877F]">Primary service title, URL route slug, publication status, and author details.</p>
+                        <p class="text-xs text-[#8C877F]">Primary {{ strtolower($eLabel) }} title, URL route slug, publication status, and author details.</p>
                     </div>
                     <span class="text-[10px] uppercase font-semibold text-[#9E7B3B] bg-[#FAF5EC] px-2.5 py-1 rounded border border-[#EADBCA]">Core Identity</span>
                 </div>
@@ -498,7 +510,7 @@
                 <div class="admin-form-row">
                     <div class="admin-form-col-6">
                         <label class="block text-xs font-semibold text-[#4B4845] uppercase tracking-wider mb-1.5">
-                            Service Name / Title <span class="text-red-500">*</span>
+                            {{ $eLabel }} Name / Title <span class="text-red-500">*</span>
                         </label>
                         <input
                             type="text"
@@ -519,7 +531,7 @@
                         </label>
                         <div class="flex rounded-[8px] border border-[#DCD6CC] overflow-hidden focus-within:border-[#BFA16A]">
                             <span class="px-3.5 py-2.5 bg-[#FAF8F5] border-r border-[#DCD6CC] text-xs font-mono text-[#8C877F] shrink-0">
-                                /services/
+                                {{ $eUrl }}/
                             </span>
                             <input
                                 type="text"
@@ -727,7 +739,7 @@
                         <input
                             type="text"
                             name="hero_secondary_button_text"
-                            value="{{ old('hero_secondary_button_text', $hero['secondaryButtonText'] ?? 'EXPLORE SERVICES') }}"
+                            value="{{ old('hero_secondary_button_text', $hero['secondaryButtonText'] ?? ($cfg['defaultSecondaryText'] ?? 'EXPLORE SERVICES')) }}"
                             class="w-full px-4 py-2.5 rounded-[8px] border border-[#DCD6CC] text-xs font-medium text-[#1C1B1A] focus:outline-none focus:border-[#BFA16A]"
                         />
                     </div>
@@ -739,7 +751,7 @@
                         <input
                             type="text"
                             name="hero_secondary_button_url"
-                            value="{{ old('hero_secondary_button_url', $hero['secondaryButtonUrl'] ?? '/services') }}"
+                            value="{{ old('hero_secondary_button_url', $hero['secondaryButtonUrl'] ?? ($cfg['defaultSecondaryUrl'] ?? '/services')) }}"
                             class="w-full px-4 py-2.5 rounded-[8px] border border-[#DCD6CC] text-xs font-mono text-[#1C1B1A] focus:outline-none focus:border-[#BFA16A]"
                         />
                     </div>
@@ -1261,12 +1273,12 @@
 
     <!-- Bottom Submit Bar -->
     <div class="flex items-center justify-end gap-3 pt-4 border-t border-[#E8E4DC]">
-        <a href="{{ route('admin.services.pages.index') }}" class="px-5 py-2.5 rounded-[6px] border border-[#DCD6CC] bg-white text-xs font-medium text-[#4B4845] hover:bg-[#FAF8F5] transition">
+        <a href="{{ route($eRoute . '.index') }}" class="px-5 py-2.5 rounded-[6px] border border-[#DCD6CC] bg-white text-xs font-medium text-[#4B4845] hover:bg-[#FAF8F5] transition">
             Cancel
         </a>
         <button type="submit" class="px-8 py-3 rounded-[6px] text-white text-xs font-semibold uppercase tracking-wider shadow-md hover:shadow-lg transition cursor-pointer flex items-center gap-2" style="background: linear-gradient(135deg, #C5A47E 0%, #B89562 100%);">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
-            <span>{{ $isEdit ? 'Save Changes' : 'Create Service Page' }}</span>
+            <span>{{ $isEdit ? 'Save Changes' : 'Create ' . $eLabel . ' Page' }}</span>
         </button>
     </div>
 

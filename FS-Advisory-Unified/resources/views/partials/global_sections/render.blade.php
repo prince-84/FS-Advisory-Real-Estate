@@ -98,6 +98,9 @@
             @if(!empty($customBlade) && view()->exists($customBlade))
                 {{-- 1. Real, Interactive Website Blade Component --}}
                 @include($customBlade, ['globalSection' => $secModel])
+                @if(strtolower($secModel->category ?? '') === 'calculator')
+                    @include('partials.global_sections.calculator-how-to-use', ['globalSection' => $secModel])
+                @endif
             @else
                 {{-- 2. Custom Live Luxury Component Section (Never Flat Screenshot Images) --}}
                 <section class="global-dynamic-section w-full bg-[#1C1B1A] text-white py-16 sm:py-20 relative overflow-hidden" data-section-key="{{ $sectionKey }}">

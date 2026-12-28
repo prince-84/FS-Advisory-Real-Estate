@@ -134,6 +134,8 @@
         </div>
     </section>
 
+    @include('partials.global_sections.render', ['selectedSections' => $page->global_sections ?? [], 'slot' => 'after:hero'])
+
     @include('partials.global_sections.render', ['selectedSections' => $page->global_sections ?? [], 'slot' => 'before:HomeStatsSection'])
 
     <!-- 2. STATS SECTION -->

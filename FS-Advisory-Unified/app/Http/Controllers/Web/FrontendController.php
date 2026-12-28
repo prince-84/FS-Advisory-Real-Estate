@@ -131,17 +131,49 @@ class FrontendController extends Controller
      */
     public function serviceDetail($slug)
     {
+        return $this->renderDisciplineDetail($slug, [
+            'urlPrefix' => '/services',
+            'slugPrefix' => 'services/',
+            'template' => 'Service',
+            'idPrefixes' => ['service-', 'svc-'],
+            'otherHeading' => 'Other Advisory Services',
+        ]);
+    }
+
+    /**
+     * Dynamic Tool Detail Page (/tools/{slug})
+     */
+    public function toolDetail($slug)
+    {
+        return $this->renderDisciplineDetail($slug, [
+            'urlPrefix' => '/tools',
+            'slugPrefix' => 'tools/',
+            'template' => 'Tool',
+            'idPrefixes' => ['tool-'],
+            'otherHeading' => 'Other Advisory Tools',
+        ]);
+    }
+
+    /**
+     * Shared renderer for dynamic Service and Tool detail pages.
+     */
+    protected function renderDisciplineDetail(string $slug, array $config)
+    {
         $cleanSlug = ltrim($slug, '/');
+        $slugPrefix = $config['slugPrefix'];
+        $idPrefixes = $config['idPrefixes'];
+
         $page = Page::with([
             'blocks' => function ($q) {
                 $q->orderBy('order', 'asc');
             }
         ])
-            ->where(function ($q) use ($cleanSlug) {
+            ->where(function ($q) use ($cleanSlug, $slugPrefix, $idPrefixes) {
                 $q->where('slug', $cleanSlug)
-                    ->orWhere('slug', 'services/' . $cleanSlug)
-                    ->orWhere('id', 'service-' . $cleanSlug)
-                    ->orWhere('id', 'svc-' . $cleanSlug);
+                    ->orWhere('slug', $slugPrefix . $cleanSlug);
+                foreach ($idPrefixes as $prefix) {
+                    $q->orWhere('id', $prefix . $cleanSlug);
+                }
             })
             ->first();
 
@@ -172,16 +204,17 @@ class FrontendController extends Controller
             'title' => $page->meta_title ?: ($page->page_name ?: $page->title) . ' | FS Real Estate Advisory Dubai',
             'description' => $page->meta_description ?: 'Comprehensive real estate advisory and investment solutions tailored for Dubai and the UAE.',
             'keywords' => $page->meta_keywords ?: 'dubai real estate, property advisory, uae property',
-            'canonical' => $this->getCanonicalUrl('/services/' . $cleanSlug, $page),
+            'canonical' => $this->getCanonicalUrl($config['urlPrefix'] . '/' . $cleanSlug, $page),
             'image' => $hero['image'] ?? ($hero['images'][0]['url'] ?? null),
         ];
 
-        // Fetch other service pages for sidebar
+        $template = $config['template'];
         $otherServices = Page::where('id', '!=', $page->id)
-            ->where(function ($q) {
-                $q->where('template', 'Service')
-                    ->orWhere('id', 'like', 'service-%')
-                    ->orWhere('id', 'like', 'svc-%');
+            ->where(function ($q) use ($template, $idPrefixes) {
+                $q->where('template', $template);
+                foreach ($idPrefixes as $prefix) {
+                    $q->orWhere('id', 'like', $prefix . '%');
+                }
             })
             ->where('status', 'Published')
             ->limit(6)
@@ -193,6 +226,8 @@ class FrontendController extends Controller
             'contentBlock' => $content,
             'blocks' => $blocks,
             'otherServices' => $otherServices,
+            'detailPrefix' => $config['urlPrefix'],
+            'otherHeading' => $config['otherHeading'],
             'meta' => $meta,
         ]);
     }
