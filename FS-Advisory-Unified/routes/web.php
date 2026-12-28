@@ -28,6 +28,7 @@ Route::get('/advisory', [FrontendController::class, 'advisory'])->name('advisory
 Route::get('/opportunities', [FrontendController::class, 'opportunities'])->name('opportunities');
 Route::get('/services', [FrontendController::class, 'services'])->name('services');
 Route::get('/services/{slug}', [FrontendController::class, 'serviceDetail'])->name('services.show');
+Route::get('/tools', [FrontendController::class, 'tools'])->name('tools');
 Route::get('/tools/{slug}', [FrontendController::class, 'toolDetail'])->name('tools.show');
 Route::get('/insights', [FrontendController::class, 'insights'])->name('insights');
 Route::get('/insights/{slug}', [FrontendController::class, 'insightDetail'])->name('insights.show');

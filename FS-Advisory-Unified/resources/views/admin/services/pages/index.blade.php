@@ -33,7 +33,7 @@
 
         <div class="flex items-center gap-3">
             @if(!empty($cfg['mainCmsRoute']))
-                <a href="{{ route($cfg['mainCmsRoute']) }}" class="px-4 py-2 rounded-[6px] border border-[#DCD6CC] bg-white text-xs font-medium text-[#4B4845] hover:bg-[#FAF8F5] transition flex items-center gap-1.5">
+                <a href="{{ route($cfg['mainCmsRoute'], $cfg['mainCmsRouteParams'] ?? []) }}" class="px-4 py-2 rounded-[6px] border border-[#DCD6CC] bg-white text-xs font-medium text-[#4B4845] hover:bg-[#FAF8F5] transition flex items-center gap-1.5">
                     <svg class="w-3.5 h-3.5 text-[#8C877F]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
                     <span>Main {{ $eUrl }} CMS</span>
                 </a>

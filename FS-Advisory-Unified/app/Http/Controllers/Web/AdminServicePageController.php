@@ -22,6 +22,7 @@ class AdminServicePageController extends Controller
     protected string $defaultHeroSubtitle = 'PREMIER ADVISORY DISCIPLINE';
     protected string $defaultFaqSubtitle = 'SERVICE INQUIRIES & DETAILS';
     protected ?string $mainCmsRoute = 'admin.services.index';
+    protected array $mainCmsRouteParams = [];
 
     protected function getEntityConfig(): array
     {
@@ -36,6 +37,7 @@ class AdminServicePageController extends Controller
             'defaultHeroSubtitle' => $this->defaultHeroSubtitle,
             'defaultFaqSubtitle' => $this->defaultFaqSubtitle,
             'mainCmsRoute' => $this->mainCmsRoute,
+            'mainCmsRouteParams' => $this->mainCmsRouteParams,
         ];
     }
 

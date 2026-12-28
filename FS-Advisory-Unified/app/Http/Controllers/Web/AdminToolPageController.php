@@ -15,6 +15,7 @@ class AdminToolPageController extends AdminServicePageController
     protected string $defaultSecondaryUrl = '/tools';
     protected string $defaultHeroSubtitle = 'PRECISION ADVISORY TOOL';
     protected string $defaultFaqSubtitle = 'TOOL INQUIRIES & DETAILS';
-    protected ?string $mainCmsRoute = null;
+    protected ?string $mainCmsRoute = 'admin.pages.edit';
+    protected array $mainCmsRouteParams = ['id' => 'core-tools'];
 }
 

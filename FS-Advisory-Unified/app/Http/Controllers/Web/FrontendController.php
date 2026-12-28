@@ -126,6 +126,28 @@ class FrontendController extends Controller
         return view('pages.services', compact('page', 'blocks', 'meta'));
     }
 
+    public function tools()
+    {
+        [$page, $blocks, $meta] = $this->getPageData('tools', [
+            'title' => 'Dubai Real Estate Calculators & Checkers | FS Advisory',
+            'description' => 'Free interactive Dubai real estate calculators and checkers for rent increases, eviction notices, Golden Visa eligibility, net rental yield, management fees, and off-plan escrow checks.',
+        ]);
+
+        $toolPages = Page::with(['blocks' => function ($q) {
+            $q->orderBy('order', 'asc');
+        }])
+            ->whereRaw("LOWER(status) = 'published'")
+            ->where('id', '!=', 'core-tools')
+            ->where(function ($q) {
+                $q->where('template', 'Tool')
+                    ->orWhere('id', 'like', 'tool-%');
+            })
+            ->orderBy('created_at', 'desc')
+            ->get();
+
+        return view('pages.tools', compact('page', 'blocks', 'meta', 'toolPages'));
+    }
+
     /**
      * Dynamic Service Detail Page (/services/{slug})
      */
@@ -653,6 +675,7 @@ class FrontendController extends Controller
             ['path' => '/advisory', 'slug' => 'advisory', 'priority' => '0.8', 'changefreq' => 'weekly'],
             ['path' => '/opportunities', 'slug' => 'opportunities', 'priority' => '0.9', 'changefreq' => 'daily'],
             ['path' => '/services', 'slug' => 'services', 'priority' => '0.8', 'changefreq' => 'weekly'],
+            ['path' => '/tools', 'slug' => 'tools', 'priority' => '0.8', 'changefreq' => 'weekly'],
             ['path' => '/insights', 'slug' => 'insights', 'priority' => '0.8', 'changefreq' => 'weekly'],
             ['path' => '/contact', 'slug' => 'contact', 'priority' => '0.7', 'changefreq' => 'monthly'],
         ];
