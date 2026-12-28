@@ -1,9 +1,9 @@
 <div
     id="bookingModal"
-    class="fixed inset-0 z-[100] hidden items-center justify-center bg-black/70 backdrop-blur-md p-4 transition-all duration-300 overflow-y-auto"
+    class="fixed inset-0 z-[100] hidden items-start sm:items-center justify-center bg-black/70 backdrop-blur-md p-3 sm:p-4 transition-all duration-300 overflow-y-auto"
     aria-hidden="true"
 >
-    <div class="relative bg-[#F9F7F2] rounded-2xl max-w-xl w-full p-6 sm:p-8 shadow-2xl border border-[#E8E3DA] my-8 animate-fade-in">
+    <div class="relative bg-[#F9F7F2] rounded-2xl max-w-xl w-full p-5 sm:p-8 shadow-2xl border border-[#E8E3DA] my-2 sm:my-8 max-h-[94vh] overflow-y-auto animate-fade-in">
         
         <!-- Close Button -->
         <button
@@ -30,39 +30,39 @@
                 </p>
             </div>
 
-            <form id="bookingModalForm" class="space-y-4">
+            <form id="bookingModalForm" class="space-y-3 sm:space-y-4">
                 @csrf
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
                     <div>
-                        <label class="block text-[11px] font-bold tracking-wider text-[#4A4843] uppercase mb-1">
+                        <label class="hidden sm:block text-[11px] font-bold tracking-wider text-[#4A4843] uppercase mb-1">
                             Full Name *
                         </label>
                         <input
                             type="text"
                             name="name"
                             required
-                            placeholder="e.g. Alexander Wright"
-                            class="w-full px-4 py-3 rounded-lg border border-[#D8CEBE] bg-white text-sm text-[#1C1B1A] focus:outline-none focus:border-[#B89562]"
+                            placeholder="Full Name *"
+                            class="w-full px-4 py-2.5 sm:py-3 rounded-lg border border-[#D8CEBE] bg-white text-sm text-[#1C1B1A] focus:outline-none focus:border-[#B89562]"
                         >
                     </div>
 
                     <div>
-                        <label class="block text-[11px] font-bold tracking-wider text-[#4A4843] uppercase mb-1">
+                        <label class="hidden sm:block text-[11px] font-bold tracking-wider text-[#4A4843] uppercase mb-1">
                             Email Address *
                         </label>
                         <input
                             type="email"
                             name="email"
                             required
-                            placeholder="alexander@domain.com"
-                            class="w-full px-4 py-3 rounded-lg border border-[#D8CEBE] bg-white text-sm text-[#1C1B1A] focus:outline-none focus:border-[#B89562]"
+                            placeholder="Email Address *"
+                            class="w-full px-4 py-2.5 sm:py-3 rounded-lg border border-[#D8CEBE] bg-white text-sm text-[#1C1B1A] focus:outline-none focus:border-[#B89562]"
                         >
                     </div>
                 </div>
 
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
                     <div>
-                        <label class="block text-[11px] font-bold tracking-wider text-[#4A4843] uppercase mb-1">
+                        <label class="hidden sm:block text-[11px] font-bold tracking-wider text-[#4A4843] uppercase mb-1">
                             Phone Number *
                         </label>
                         <input
@@ -71,17 +71,17 @@
                             name="phone"
                             required
                             placeholder="52 447 4422"
-                            class="w-full px-4 py-3 rounded-lg border border-[#D8CEBE] bg-white text-sm text-[#1C1B1A] focus:outline-none focus:border-[#B89562]"
+                            class="w-full px-4 py-2.5 sm:py-3 rounded-lg border border-[#D8CEBE] bg-white text-sm text-[#1C1B1A] focus:outline-none focus:border-[#B89562]"
                         >
                     </div>
 
                     <div>
-                        <label class="block text-[11px] font-bold tracking-wider text-[#4A4843] uppercase mb-1">
+                        <label class="hidden sm:block text-[11px] font-bold tracking-wider text-[#4A4843] uppercase mb-1">
                             Primary Interest
                         </label>
                         <select
                             name="interest"
-                            class="w-full px-4 py-3 rounded-lg border border-[#D8CEBE] bg-white text-sm text-[#1C1B1A] focus:outline-none focus:border-[#B89562]"
+                            class="w-full px-4 py-2.5 sm:py-3 rounded-lg border border-[#D8CEBE] bg-white text-sm text-[#1C1B1A] focus:outline-none focus:border-[#B89562]"
                         >
                             <option value="Acquisition Advisory">Luxury Villa Acquisition</option>
                             <option value="Off-Plan Investment">Off-Plan Portfolio Investment</option>
@@ -92,14 +92,14 @@
                 </div>
 
                 <div>
-                    <label class="block text-[11px] font-bold tracking-wider text-[#4A4843] uppercase mb-1">
+                    <label class="hidden sm:block text-[11px] font-bold tracking-wider text-[#4A4843] uppercase mb-1">
                         Message / Requirements (Optional)
                     </label>
                     <textarea
                         name="message"
-                        rows="3"
-                        placeholder="Share any specific areas (e.g. Palm Jumeirah, Emirates Hills) or timeline..."
-                        class="w-full px-4 py-3 rounded-lg border border-[#D8CEBE] bg-white text-sm text-[#1C1B1A] focus:outline-none focus:border-[#B89562]"
+                        rows="2"
+                        placeholder="Message / Requirements (Optional) — specific areas or timeline..."
+                        class="w-full px-4 py-2.5 sm:py-3 rounded-lg border border-[#D8CEBE] bg-white text-sm text-[#1C1B1A] focus:outline-none focus:border-[#B89562]"
                     ></textarea>
                 </div>
 
@@ -116,8 +116,8 @@
                     </span>
                 </label>
 
-                <div class="flex items-center justify-between pt-3">
-                    <div class="flex items-center gap-2 text-[#6E6C68] text-xs">
+                <div class="flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-3 pt-2">
+                    <div class="flex items-center justify-center sm:justify-start gap-2 text-[#6E6C68] text-xs">
                         <svg class="w-4 h-4 text-[#B89562]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
                         </svg>
@@ -127,7 +127,7 @@
                     <button
                         type="submit"
                         id="bookingSubmitBtn"
-                        class="px-8 py-3.5 rounded-md bg-gradient-to-r from-[#C5A47E] to-[#B89562] hover:from-[#B89562] hover:to-[#A58352] text-white text-xs font-bold tracking-[0.18em] uppercase shadow-md transition-all duration-300 transform hover:-translate-y-0.5"
+                        class="w-full sm:w-auto px-8 py-3.5 rounded-md bg-gradient-to-r from-[#C5A47E] to-[#B89562] hover:from-[#B89562] hover:to-[#A58352] text-white text-xs font-bold tracking-[0.18em] uppercase shadow-md transition-all duration-300 transform hover:-translate-y-0.5"
                     >
                         Confirm Request
                     </button>

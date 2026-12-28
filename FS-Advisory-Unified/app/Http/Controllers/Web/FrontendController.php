@@ -594,7 +594,7 @@ class FrontendController extends Controller
                         ->whereRaw("LOWER(status) = 'published'")
                         ->where(function ($t) {
                             $t->whereNull('template')
-                                ->orWhereNotIn('template', ['Service', 'Insight']);
+                                ->orWhereNotIn('template', ['Service', 'Tool', 'Insight']);
                         });
                 });
         })->max('updated_at');
@@ -602,6 +602,11 @@ class FrontendController extends Controller
         $serviceLastMod = Page::whereRaw("LOWER(status) = 'published'")
             ->where(function ($q) {
                 $q->where('template', 'Service')->orWhere('id', 'like', 'service-%')->orWhere('id', 'like', 'svc-%');
+            })->max('updated_at') ?: $pageLastMod;
+
+        $toolLastMod = Page::whereRaw("LOWER(status) = 'published'")
+            ->where(function ($q) {
+                $q->where('template', 'Tool')->orWhere('id', 'like', 'tool-%');
             })->max('updated_at') ?: $pageLastMod;
 
         $insightLastMod = Page::where('id', '!=', 'core-insights')
@@ -618,6 +623,10 @@ class FrontendController extends Controller
             [
                 'loc' => $siteUrl . '/sitemap/service-sitemap.xml',
                 'lastmod' => $this->formatLastmod($serviceLastMod),
+            ],
+            [
+                'loc' => $siteUrl . '/sitemap/tool-sitemap.xml',
+                'lastmod' => $this->formatLastmod($toolLastMod),
             ],
             [
                 'loc' => $siteUrl . '/sitemap/blog-sitemap.xml',
@@ -675,10 +684,11 @@ class FrontendController extends Controller
                 $q->where('template', 'Dynamic')
                     ->orWhere('template', 'Custom')
                     ->orWhereNull('template')
-                    ->orWhereNotIn('template', ['Service', 'Insight', 'Legal']);
+                    ->orWhereNotIn('template', ['Service', 'Tool', 'Insight', 'Legal']);
             })
             ->where('id', 'not like', 'service-%')
             ->where('id', 'not like', 'svc-%')
+            ->where('id', 'not like', 'tool-%')
             ->where('id', 'not like', 'insight-%')
             ->where('id', 'not like', 'ins-%')
             ->get();
@@ -742,6 +752,36 @@ class FrontendController extends Controller
             $urls[] = [
                 'loc' => $siteUrl . '/services/' . $cleanSlug,
                 'lastmod' => $this->formatLastmod($svc->updated_at),
+                'changefreq' => 'weekly',
+                'priority' => '0.8',
+            ];
+        }
+
+        return response($this->buildXmlUrlset($urls), 200)
+            ->header('Content-Type', 'application/xml')
+            ->header('Cache-Control', 'public, max-age=60');
+    }
+
+    /**
+     * Sub-Sitemap: Dynamic Tools (/tools/{slug})
+     */
+    public function toolSitemap()
+    {
+        $siteUrl = $this->getSiteOrigin();
+        $toolPages = Page::whereRaw("LOWER(status) = 'published'")
+            ->where('id', '!=', 'core-tools')
+            ->where(function ($q) {
+                $q->where('template', 'Tool')
+                    ->orWhere('id', 'like', 'tool-%');
+            })
+            ->get();
+
+        $urls = [];
+        foreach ($toolPages as $tool) {
+            $cleanSlug = preg_replace('#^tools/#', '', ltrim($tool->slug, '/'));
+            $urls[] = [
+                'loc' => $siteUrl . '/tools/' . $cleanSlug,
+                'lastmod' => $this->formatLastmod($tool->updated_at),
                 'changefreq' => 'weekly',
                 'priority' => '0.8',
             ];
@@ -867,6 +907,7 @@ class FrontendController extends Controller
         return match ($section) {
             'page-sitemap', 'page', 'pages' => $this->pageSitemap(),
             'service-sitemap', 'service', 'services', 'project-sitemap', 'project', 'projects' => $this->serviceSitemap(),
+            'tool-sitemap', 'tool', 'tools' => $this->toolSitemap(),
             'insight-sitemap', 'insight', 'insights', 'blog-sitemap', 'blog', 'blogs' => $this->insightSitemap(),
             'dynamic-sitemap', 'dynamic' => $this->dynamicSitemap(),
             'legal-sitemap', 'legal' => $this->legalSitemap(),

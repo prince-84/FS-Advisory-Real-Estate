@@ -399,6 +399,29 @@
     <!-- Global Booking Modal -->
     @include('components.booking-modal')
 
+    <!-- Desktop/Laptop Global Floating WhatsApp Button (Bottom-Right) -->
+    <a href="https://wa.me/971524474422" target="_blank" rel="noopener noreferrer" aria-label="Chat on WhatsApp"
+        class="hidden md:flex fixed bottom-6 right-6 z-50 w-14 h-14 rounded-full bg-[#25D366] hover:bg-[#1ebe5d] text-white items-center justify-center shadow-xl hover:scale-105 transition-all duration-200">
+        <svg class="w-7 h-7 fill-current" viewBox="0 0 24 24"><path d="M12.031 2c-5.516 0-9.969 4.453-9.969 9.969 0 1.766.469 3.484 1.344 5l-1.406 5.156 5.281-1.375c1.469.797 3.109 1.219 4.75 1.219 5.516 0 9.969-4.453 9.969-9.969S17.547 2 12.031 2zm5.813 14.125c-.25.703-1.438 1.344-2 1.422-.531.078-1.203.109-1.938-.125-.453-.141-1.031-.328-1.766-.641-3.094-1.344-5.109-4.469-5.266-4.672-.156-.203-1.266-1.688-1.266-3.219s.797-2.281 1.078-2.594c.281-.313.609-.391.813-.391.203 0 .406.008.578.016.188.008.438-.078.688.531.25.609.859 2.094.938 2.25.078.156.125.344.016.547-.109.203-.156.344-.313.516-.156.172-.328.391-.469.531-.156.156-.313.328-.141.641.172.313.781 1.281 1.672 2.078 1.156 1.031 2.125 1.359 2.438 1.516.313.156.484.125.672-.078.188-.203.781-.906.984-1.219.203-.313.422-.266.703-.156.281.109 1.797.844 2.109 1s.516.234.594.359c.078.125.078.734-.172 1.438z"/></svg>
+    </a>
+
+    <!-- Mobile-Only Global Sticky Bottom Action Bar (Register Now + WhatsApp) -->
+    <div class="fixed bottom-0 inset-x-0 z-50 md:hidden bg-[#F9F7F2]/95 backdrop-blur-md border-t border-[#E8E3DA] px-3 py-2.5 shadow-[0_-4px_20px_rgba(0,0,0,0.08)]">
+        <div class="grid grid-cols-2 gap-2.5">
+            <button type="button" onclick="if(typeof window.openBookingModal === 'function'){ window.openBookingModal(); } else { window.location.href='/contact'; }"
+                class="flex items-center justify-center gap-2 py-3 px-3 rounded-[6px] bg-gradient-to-r from-[#C5A47E] to-[#B89562] text-white font-poppins font-semibold text-xs tracking-wider uppercase shadow-sm cursor-pointer">
+                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"/></svg>
+                <span>Register Now</span>
+            </button>
+            <a href="https://wa.me/971524474422" target="_blank" rel="noopener noreferrer"
+                class="flex items-center justify-center gap-2 py-3 px-3 rounded-[6px] bg-[#25D366] hover:bg-[#1ebe5d] text-white font-poppins font-semibold text-xs tracking-wider uppercase shadow-sm">
+                <svg class="w-4 h-4 shrink-0 fill-current" viewBox="0 0 24 24"><path d="M12.031 2c-5.516 0-9.969 4.453-9.969 9.969 0 1.766.469 3.484 1.344 5l-1.406 5.156 5.281-1.375c1.469.797 3.109 1.219 4.75 1.219 5.516 0 9.969-4.453 9.969-9.969S17.547 2 12.031 2zm5.813 14.125c-.25.703-1.438 1.344-2 1.422-.531.078-1.203.109-1.938-.125-.453-.141-1.031-.328-1.766-.641-3.094-1.344-5.109-4.469-5.266-4.672-.156-.203-1.266-1.688-1.266-3.219s.797-2.281 1.078-2.594c.281-.313.609-.391.813-.391.203 0 .406.008.578.016.188.008.438-.078.688.531.25.609.859 2.094.938 2.25.078.156.125.344.016.547-.109.203-.156.344-.313.516-.156.172-.328.391-.469.531-.156.156-.313.328-.141.641.172.313.781 1.281 1.672 2.078 1.156 1.031 2.125 1.359 2.438 1.516.313.156.484.125.672-.078.188-.203.781-.906.984-1.219.203-.313.422-.266.703-.156.281.109 1.797.844 2.109 1s.516.234.594.359c.078.125.078.734-.172 1.438z"/></svg>
+                <span>WhatsApp</span>
+            </a>
+        </div>
+    </div>
+    <div class="h-16 md:hidden"></div>
+
     <script>
         // Global International Telephone Initializer & Country-Based Validator
         window.initFSPhoneInput = function(inputEl, options = {}) {
@@ -492,6 +515,24 @@
                 }
             });
         });
+
+        // Global WhatsApp Page URL Tracker: append current page URL to every WhatsApp link click
+        document.addEventListener('click', function(e) {
+            const link = e.target.closest('a[href*="wa.me/"], a[href*="api.whatsapp.com/"]');
+            if (!link) return;
+            try {
+                const url = new URL(link.href);
+                const currentPageUrl = window.location.href;
+                let msg = url.searchParams.get('text') || '';
+                if (!msg.trim()) {
+                    msg = 'Hello FS Advisory, I am enquiring from: ' + currentPageUrl;
+                } else if (!msg.includes(currentPageUrl)) {
+                    msg = msg.trim() + '\nPage: ' + currentPageUrl;
+                }
+                url.searchParams.set('text', msg);
+                link.href = url.toString();
+            } catch (err) {}
+        }, true);
     </script>
 </body>
 </html>

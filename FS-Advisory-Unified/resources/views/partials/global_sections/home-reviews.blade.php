@@ -77,9 +77,9 @@
         <!-- Cards Container with Navigation Arrows -->
         <div class="relative flex items-center justify-between gap-3 sm:gap-4">
 
-            <!-- Left Arrow -->
+            <!-- Left Arrow (Hidden on Mobile) -->
             <button type="button" onclick="fsScrollGlobalReviews(-1)" aria-label="Previous reviews"
-                class="shrink-0 w-10 h-10 rounded-full bg-[#242322] hover:bg-[#32312F] text-[#939393] hover:text-white border border-[#3A3938] flex items-center justify-center transition-all duration-300 shadow-lg cursor-pointer">
+                class="hidden md:flex shrink-0 w-10 h-10 rounded-full bg-[#242322] hover:bg-[#32312F] text-[#939393] hover:text-white border border-[#3A3938] items-center justify-center transition-all duration-300 shadow-lg cursor-pointer">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
                 </svg>
@@ -87,7 +87,7 @@
 
             <!-- Cards Carousel Track -->
             <div id="global-reviews-track"
-                class="flex-1 flex gap-5 overflow-x-auto scroll-smooth py-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                class="flex-1 w-full flex gap-4 sm:gap-5 overflow-x-auto scroll-smooth snap-x snap-mandatory py-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                 @foreach($globalReviews as $item)
                     @php
                         $avatarUrl = $item->avatar;
@@ -99,7 +99,7 @@
                         $rating = (int) ($item->rating ?: 5);
                     @endphp
                     <div
-                        class="review-card shrink-0 w-[290px] sm:w-[320px] lg:w-[calc(25%-15px)] rounded-2xl p-6 sm:p-7 flex flex-col justify-between bg-[#1B1A19] border border-white hover:border-[#BFA16A] transition-all duration-300 cursor-pointer min-h-[340px]">
+                        class="review-card shrink-0 snap-center w-full sm:w-[320px] lg:w-[calc(25%-15px)] rounded-2xl p-6 sm:p-7 flex flex-col justify-between bg-[#1B1A19] border border-white hover:border-[#BFA16A] transition-all duration-300 cursor-pointer min-h-[320px] sm:min-h-[340px]">
                         <div>
                             <div class="flex items-center gap-3.5 mb-5">
                                 <img src="{{ $avatarUrl }}"
@@ -136,9 +136,9 @@
                 @endforeach
             </div>
 
-            <!-- Right Arrow -->
+            <!-- Right Arrow (Hidden on Mobile) -->
             <button type="button" onclick="fsScrollGlobalReviews(1)" aria-label="Next reviews"
-                class="shrink-0 w-10 h-10 rounded-full bg-[#242322] hover:bg-[#32312F] text-[#939393] hover:text-white border border-[#3A3938] flex items-center justify-center transition-all duration-300 shadow-lg cursor-pointer">
+                class="hidden md:flex shrink-0 w-10 h-10 rounded-full bg-[#242322] hover:bg-[#32312F] text-[#939393] hover:text-white border border-[#3A3938] items-center justify-center transition-all duration-300 shadow-lg cursor-pointer">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
                 </svg>
@@ -152,8 +152,24 @@
         function fsScrollGlobalReviews(direction) {
             const track = document.getElementById('global-reviews-track');
             if (!track) return;
-            const scrollAmount = track.clientWidth * 0.75;
-            track.scrollBy({ left: direction * scrollAmount, behavior: 'smooth' });
+            const card = track.querySelector('.review-card');
+            const gap = window.innerWidth < 640 ? 16 : 20;
+            const scrollAmount = card ? (card.offsetWidth + gap) : (track.clientWidth * 0.75);
+            if (direction > 0 && track.scrollLeft + track.clientWidth >= track.scrollWidth - 8) {
+                track.scrollTo({ left: 0, behavior: 'smooth' });
+            } else {
+                track.scrollBy({ left: direction * scrollAmount, behavior: 'smooth' });
+            }
         }
+        (function() {
+            const track = document.getElementById('global-reviews-track');
+            if (!track) return;
+            let paused = false;
+            track.addEventListener('touchstart', () => paused = true, { passive: true });
+            track.addEventListener('touchend', () => setTimeout(() => paused = false, 3000), { passive: true });
+            track.addEventListener('mouseenter', () => paused = true);
+            track.addEventListener('mouseleave', () => paused = false);
+            setInterval(() => { if (!paused) fsScrollGlobalReviews(1); }, 4000);
+        })();
     </script>
 </section>
