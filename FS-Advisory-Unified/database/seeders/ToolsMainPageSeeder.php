@@ -14,19 +14,48 @@ class ToolsMainPageSeeder extends Seeder
             ['id' => 'core-tools'],
             [
                 'page_name' => 'Tools',
-                'title' => 'Dubai Real Estate Calculators & Advisory Tools | FS Advisory',
+                'title' => 'Dubai Property Calculators and Checkers',
                 'slug' => 'tools',
                 'status' => 'Published',
                 'template' => 'Tools',
                 'is_fixed' => true,
-                'author' => 'FS Advisory Admin',
-                'last_edited' => now()->format('Y-m-d H:i:s'),
-                'meta_title' => 'Dubai Real Estate Calculators & Checkers | FS Real Estate Advisory',
-                'meta_description' => 'Free interactive Dubai real estate calculators and checkers for rent increases, eviction notices, Golden Visa eligibility, net rental yield, management fees, and off-plan escrow checks.',
-                'meta_keywords' => 'dubai real estate tools, dubai rent calculator, golden visa checker, net yield calculator, fs advisory',
+                'author' => 'Faraz Shafi',
+                'last_edited' => '2026-12-28 00:00:00',
+                'meta_title' => 'Dubai Property Calculators and Checkers 2027 | FS Advisory',
+                'meta_description' => 'Free Dubai property calculators and checkers: rent increase, buying cost, Golden Visa, net rent, escrow and Oqood checks with clear answers before you pay.',
+                'meta_keywords' => 'dubai property calculators, dubai rent increase calculator, dubai buying cost calculator, golden visa checker dubai',
                 'canonical_url' => 'https://fsadvisory.ae/tools',
             ]
         );
+
+        $longContentHtml = <<<'HTML'
+<p>Every Dubai property decision has a number behind it. Rent increase, buying cost, Golden Visa value, net rent after service charges, or the cash you keep when you sell. These free calculators and checkers give you that number first, before you sign, pay or accept an offer.</p>
+<p><em>Last updated: 28 December 2026. Reviewed by Faraz Shafi, Founder and Managing Director, FS Advisory.</em></p>
+
+<h3>Which checker do you need</h3>
+<ul>
+    <li><strong>Can my landlord raise the rent?</strong> <a href="https://fsadvisory.ae/tools/dubai-rent-increase-eviction-notice-checker">Rent Increase and Eviction Notice Checker</a> &mdash; RERA cap band, 90-day notice and 3-month eviction rule.</li>
+    <li><strong>What will buying really cost?</strong> <a href="https://fsadvisory.ae/tools/dubai-buying-cost-calculator">Buying Cost Calculator</a> &mdash; Transfer fee, agency, mortgage and total cash to keys.</li>
+    <li><strong>Does my property qualify for Golden Visa?</strong> <a href="https://fsadvisory.ae/tools/dubai-golden-visa-property-checker">Golden Visa Property Checker</a> &mdash; AED 2 million rule and your share value.</li>
+    <li><strong>What rent do I keep after charges?</strong> <a href="https://fsadvisory.ae/tools/dubai-net-rent-service-charge-checker">Net Rent and Service Charge Checker</a> &mdash; Gross rent minus service charges and management.</li>
+    <li><strong>Is this off-plan project safe?</strong> <a href="https://fsadvisory.ae/tools/dubai-escrow-oqood-checker">Escrow and Oqood Checker</a> &mdash; Project registration, escrow account and permit checks.</li>
+    <li><strong>Is this deal really below original price?</strong> <a href="https://fsadvisory.ae/tools/dubai-deal-xray-below-op-checker">Deal X-Ray Checker</a> &mdash; Price against original price and market value.</li>
+</ul>
+
+<h3>Expert Insights</h3>
+<blockquote>
+    <p>A calculator is only as good as the numbers you put in. Use your Ejari rent, your developer statement and your bank liability letter, not portal asking prices. When the result is close to a limit, get the documents checked before you act, because one wrong figure changes the answer.</p>
+</blockquote>
+
+<h3>How these Dubai property calculators work</h3>
+<p>Enter your own figures and the checker works out the answer on the page. No sign up is needed to see the result. Each checker explains the rule behind the number, such as the RERA rent cap, the 90-day rent notice, the 3-month eviction notice under Law No. 31 of 2026, or the AED 2 million Golden Visa property rule, so you can see why the answer is what it is.</p>
+<p>The results are a planning guide, not a court order or a bank approval. Official figures come from the Smart Rental Index, Dubai Land Department records, your developer statement and your bank. Where a checker needs an official figure, it tells you exactly which number to fetch and where from.</p>
+
+<h3>When to talk to FS Advisory</h3>
+<p>If your result shows a rent demand above the cap, an eviction notice that looks short, a buying cost higher than expected, or a deal that is not really below original price, talk to our team before you sign. Our <a href="https://fsadvisory.ae/advisory">Dubai advisory team</a> checks the documents behind the number, and our <a href="https://fsadvisory.ae/services">Dubai property services</a> cover buying, selling, management and visa assistance in one place.</p>
+<p>Reviewed by Faraz Shafi. These calculators are general information for planning. They are not legal, tax or banking advice for your personal situation.</p>
+<p><strong>Related FS Advisory pages:</strong> <a href="https://fsadvisory.ae/advisory">Advisory</a>, <a href="https://fsadvisory.ae/services">Services</a>, <a href="https://fsadvisory.ae/services/property-advisory">Property Advisory</a>, <a href="https://fsadvisory.ae/services/property-management">Property Management</a>, <a href="https://fsadvisory.ae/contact">Contact</a>.</p>
+HTML;
 
         $blocks = [
             [
@@ -36,15 +65,16 @@ class ToolsMainPageSeeder extends Seeder
                 'order' => 1,
                 'is_visible' => true,
                 'content' => [
-                    'subtitle' => 'PRECISION ADVISORY TOOLS',
-                    'heading' => 'Dubai Real Estate Calculators & Checkers',
-                    'title' => 'Dubai Real Estate Calculators & Checkers',
-                    'body' => 'Independent, instant calculators and compliance checkers built to help Dubai buyers, sellers, and landlords verify numbers before making a commitment.',
+                    'subtitle' => 'FS Advisory Tools',
+                    'heading' => 'Dubai Property Calculators and Checkers',
+                    'title' => 'Dubai Property Calculators and Checkers',
+                    'body' => 'Free calculators and checkers for Dubai property decisions. Rent increase, buying cost, Golden Visa, net rent and escrow checks, with the real numbers before you pay.',
                     'image' => '/servicehero.png',
-                    'buttonText' => 'BOOK STRATEGY SESSION',
-                    'buttonUrl' => '#booking-modal',
-                    'secondaryButtonText' => 'EXPLORE SERVICES',
-                    'secondaryButtonUrl' => '/services',
+                    'imageAlt' => 'Dubai property calculators and checkers FS Advisory',
+                    'buttonText' => 'Use a Checker',
+                    'buttonUrl' => '#tools-list',
+                    'secondaryButtonText' => 'Book a Consultation',
+                    'secondaryButtonUrl' => '#booking-modal',
                 ],
             ],
             [
@@ -54,13 +84,34 @@ class ToolsMainPageSeeder extends Seeder
                 'order' => 2,
                 'is_visible' => true,
                 'content' => [
-                    'eyebrow' => 'HOW OUR TOOLS WORK',
-                    'heading' => 'Verify Your Numbers in Three Clear Steps',
-                    'subtitle' => 'Every calculator runs privately in your browser with instant results and optional WhatsApp advisory review.',
+                    'eyebrow' => 'OUR PROCESS',
+                    'heading' => 'How Our Checkers Work',
+                    'subtitle' => 'Clear Dubai rules and real document numbers in four simple steps.',
                     'items' => [
-                        ['step' => '01', 'title' => 'Enter Your Figures', 'text' => 'Input your rent, property price, service charges, or contract dates into the interactive tool.'],
-                        ['step' => '02', 'title' => 'Instant Breakdown', 'text' => 'View permitted bands, net yields, cash needed, or compliance flags immediately on the same page.'],
-                        ['step' => '03', 'title' => 'Advisory Review', 'text' => 'Send your result on WhatsApp or book a strategy session for a human second opinion.'],
+                        [
+                            'step' => '01',
+                            'title' => 'Pick Your Checker',
+                            'text' => 'Rent, buying cost, Golden Visa, net rent or escrow.',
+                            'paragraph' => 'Choose the checker that matches your decision, from rent increase to escrow safety, and start with the question you need answered first.',
+                        ],
+                        [
+                            'step' => '02',
+                            'title' => 'Enter Your Figures',
+                            'text' => 'Ejari rent, price, dues and dates from your documents.',
+                            'paragraph' => 'Use real figures from your Ejari contract, developer statement and bank letter, not portal asking prices, so the answer matches your documents.',
+                        ],
+                        [
+                            'step' => '03',
+                            'title' => 'See The Answer',
+                            'text' => 'Clear result with the rule behind the number.',
+                            'paragraph' => 'The checker shows the result on the page with the Dubai rule behind it, RERA cap, DLD record or Law No. 31 of 2026, so you know why.',
+                        ],
+                        [
+                            'step' => '04',
+                            'title' => 'Talk To Us',
+                            'text' => 'Document check before you sign or pay.',
+                            'paragraph' => 'If the result is close to a limit or looks wrong, send us your documents and we confirm the number before you sign or pay anything.',
+                        ],
                     ],
                 ],
             ],
@@ -71,10 +122,58 @@ class ToolsMainPageSeeder extends Seeder
                 'order' => 3,
                 'is_visible' => true,
                 'content' => [
-                    'subtitle' => 'INTERACTIVE ADVISORY SUITE',
-                    'heading' => 'Our Dubai Property Tools & Checkers',
-                    'body' => 'Select any tool below to run instant calculations, check RERA rules, and verify costs.',
-                    'items' => [],
+                    'eyebrow' => 'WHAT WE COVER',
+                    'subtitle' => 'WHAT WE COVER',
+                    'heading' => 'Every Key Dubai Property Check',
+                    'body' => 'From RERA rent caps to off-plan escrow verification, run the exact check you need.',
+                    'items' => [
+                        [
+                            'badge' => '01',
+                            'title' => 'Rent Checkers',
+                            'text' => 'RERA cap, 90-day notice and eviction rule checks.',
+                            'link' => 'https://fsadvisory.ae/tools/dubai-rent-increase-eviction-notice-checker',
+                        ],
+                        [
+                            'badge' => '02',
+                            'title' => 'Buying Cost',
+                            'text' => 'Transfer fee, agency and total cash to keys.',
+                            'link' => 'https://fsadvisory.ae/tools/dubai-buying-cost-calculator',
+                        ],
+                        [
+                            'badge' => '03',
+                            'title' => 'Visa and Net Rent',
+                            'text' => 'Golden Visa value and rent after service charges.',
+                            'link' => 'https://fsadvisory.ae/tools/dubai-golden-visa-property-checker',
+                        ],
+                        [
+                            'badge' => '04',
+                            'title' => 'Deal and Escrow',
+                            'text' => 'Below original price and off-plan safety checks.',
+                            'link' => 'https://fsadvisory.ae/tools/dubai-escrow-oqood-checker',
+                        ],
+                    ],
+                    'trust' => [
+                        'eyebrow' => 'WHY PROPERTY OWNERS TRUST US',
+                        'heading' => 'Why Property Owners Trust Us',
+                        'body' => 'FS Advisory checks the property, the price and the paperwork before you pay. Every checker on this page is built on the real Dubai rules, RERA rent cap, Dubai Land Department records and Law No. 31 of 2026, so the answer you see matches the documents you will sign.',
+                        'image' => '/servicehero.png',
+                        'imageAlt' => 'Dubai property document and number check before buying',
+                        'stats' => [
+                            ['figure' => 'Free checkers', 'label' => 'No sign up needed'],
+                            ['figure' => 'Real rules', 'label' => 'RERA, DLD and Law 31 based'],
+                            ['figure' => 'Document check', 'label' => 'Before you sign or pay'],
+                        ],
+                    ],
+                    'pillars' => [
+                        ['title' => 'Independent Advice', 'text' => 'We work for the buyer, seller and landlord, not the developer.'],
+                        ['title' => 'Numbers First', 'text' => 'Price, cost and rent checked in writing before any commitment.'],
+                        ['title' => 'One Point of Contact', 'text' => 'Advisory, management and visa help from one team in Dubai.'],
+                    ],
+                    'bannerHeading' => 'Not Sure About Your Result?',
+                    'bannerBody' => 'Send us your checker result and documents. We will confirm the number before you sign or pay.',
+                    'bannerButtonText' => 'Book a Consultation',
+                    'bannerButtonUrl' => 'https://fsadvisory.ae/contact',
+                    'bannerImageAlt' => 'Talk to FS Advisory Dubai about your checker result',
                 ],
             ],
             [
@@ -82,10 +181,10 @@ class ToolsMainPageSeeder extends Seeder
                 'type' => 'SECTION',
                 'section_key' => 'ServicesDifferenceSection',
                 'order' => 4,
-                'is_visible' => true,
+                'is_visible' => false,
                 'content' => [
                     'heading' => 'Independent Maths, Never Sales Hype',
-                    'body' => 'Our tools are built around actual DLD rules, Mollak medians, and transparent fee formulas so you can make decisions with clarity.',
+                    'body' => 'Every checker is built on real Dubai rules, RERA caps, DLD records, and Law No. 31 of 2026.',
                 ],
             ],
             [
@@ -95,8 +194,8 @@ class ToolsMainPageSeeder extends Seeder
                 'order' => 5,
                 'is_visible' => true,
                 'content' => [
-                    'heading' => 'Built for Dubai Buyers, Landlords & Family Offices',
-                    'body' => '<p>Whether you are checking a RERA rent renewal notice, verifying an off-plan escrow account before transferring a booking deposit, or calculating net rental yield after Mollak service charges, these tools give you clear, transparent numbers in seconds.</p><p>You can update this content anytime from <strong>CMS &rarr; Pages &rarr; Tools</strong>.</p>',
+                    'heading' => 'Dubai Property Calculators and Checkers Guide',
+                    'body' => $longContentHtml,
                 ],
             ],
             [
@@ -109,8 +208,26 @@ class ToolsMainPageSeeder extends Seeder
                     'heading' => 'Frequently Asked Questions',
                     'subtitle' => 'TOOLS & CALCULATORS FAQ',
                     'items' => [
-                        ['question' => 'Do these calculators store my personal or property data?', 'answer' => 'No. All calculations run locally in your browser. Nothing is stored unless you choose to send a summary on WhatsApp or submit a consultation form.'],
-                        ['question' => 'Can I speak with an advisor after running a tool?', 'answer' => 'Yes. Every tool includes a one-click WhatsApp button with your result pre-filled and a Strategy Session booking option.'],
+                        [
+                            'question' => 'Are these Dubai property calculators free?',
+                            'answer' => 'Yes. Every checker on this page is free to use and no sign up is needed to see the result.',
+                        ],
+                        [
+                            'question' => 'Which checker should I use first?',
+                            'answer' => 'Use the checker that matches your decision: rent increase for a landlord demand, buying cost before booking, Golden Visa before choosing a property, and escrow before paying a developer.',
+                        ],
+                        [
+                            'question' => 'Are the results official?',
+                            'answer' => 'No. Results are a planning guide based on the figures you enter. Official figures come from the Smart Rental Index, Dubai Land Department records, your developer statement and your bank.',
+                        ],
+                        [
+                            'question' => 'What documents do I need before using a checker?',
+                            'answer' => 'Keep your Ejari contract, developer statement, bank liability letter and any notice you received ready. Real document figures give a correct answer, portal asking prices do not.',
+                        ],
+                        [
+                            'question' => 'What if my result looks wrong?',
+                            'answer' => 'Check the figures you entered first. If the result still shows a problem, such as rent above the cap or a short eviction notice, talk to FS Advisory before you sign or pay.',
+                        ],
                     ],
                 ],
             ],
@@ -131,4 +248,3 @@ class ToolsMainPageSeeder extends Seeder
         }
     }
 }
-
