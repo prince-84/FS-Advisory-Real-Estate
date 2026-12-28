@@ -91,7 +91,7 @@
                 $cleanOppHeroImg = ltrim($oppHeroImg, '/');
             @endphp
             <img src="{{ str_starts_with($oppHeroImg, 'http') ? $oppHeroImg : asset($cleanOppHeroImg) }}"
-                alt="Curated Real Estate Opportunities" class="w-full h-full object-cover object-center" width="1600" height="900">
+                alt="{{ \App\Providers\AppServiceProvider::imgAlt(str_starts_with($oppHeroImg, 'http') ? $oppHeroImg : asset($cleanOppHeroImg)) }}" class="w-full h-full object-cover object-center" width="1600" height="900">
             <!-- Right Arrow - Icon only with drop-shadow -->
             <div
                 class="absolute right-4 sm:right-6 lg:right-10 top-1/2 -translate-y-1/2 z-20 text-white/90 hover:text-white transition-all cursor-pointer drop-shadow-lg hover:scale-110">
@@ -177,7 +177,7 @@
                         onclick="window.openBookingModal()">
                         <!-- Card Image Container -->
                         <div class="relative w-full h-[260px] sm:h-[280px] lg:h-[300px] overflow-hidden">
-                            <img src="{{ str_starts_with($card['image'], 'http') ? $card['image'] : asset($card['image']) }}" alt="{{ $card['title'] }}"
+                            <img src="{{ str_starts_with($card['image'], 'http') ? $card['image'] : asset($card['image']) }}" alt="{{ \App\Providers\AppServiceProvider::imgAlt(str_starts_with($card['image'], 'http') ? $card['image'] : asset($card['image'])) }}"
                                 class="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500" width="800" height="600" loading="lazy">
                         </div>
 
@@ -185,7 +185,7 @@
                         <div class="relative z-10 flex justify-center -mt-6">
                             <div
                                 class="w-12 h-12 rounded-[6px] bg-white border border-[#E8E3DA] shadow-md flex items-center justify-center p-2.5 bg-white/95 backdrop-blur-sm group-hover:border-[#BFA16A] transition-colors">
-                                <img src="{{ str_starts_with($card['logo'], 'http') ? $card['logo'] : asset($card['logo']) }}" alt="{{ $card['title'] }} icon"
+                                <img src="{{ str_starts_with($card['logo'], 'http') ? $card['logo'] : asset($card['logo']) }}" alt="{{ \App\Providers\AppServiceProvider::imgAlt(str_starts_with($card['logo'], 'http') ? $card['logo'] : asset($card['logo'])) }}"
                                     class="w-6 h-6 object-contain" onerror="this.style.display='none'" width="200" height="56" loading="lazy">
                             </div>
                         </div>
@@ -264,12 +264,12 @@
                         <!-- Screenshot inside laptop bezel -->
                         <div
                             class="absolute top-[11.8%] left-[12.2%] right-[12.2%] bottom-[13.6%] overflow-hidden bg-white">
-                            <img src="{{ str_starts_with($platformScreenshot, 'http') ? $platformScreenshot : asset($cleanPlatformSs) }}" alt="FS Advisory Platform Screenshot"
+                            <img src="{{ str_starts_with($platformScreenshot, 'http') ? $platformScreenshot : asset($cleanPlatformSs) }}" alt="{{ \App\Providers\AppServiceProvider::imgAlt(str_starts_with($platformScreenshot, 'http') ? $platformScreenshot : asset($cleanPlatformSs)) }}"
                                 class="w-full h-full object-cover object-top" width="800" height="600" loading="lazy">
                         </div>
 
                         <!-- Laptop frame overlay -->
-                        <img src="{{ asset('laptopimg.png') }}" alt="Laptop Mockup"
+                        <img src="{{ asset('laptopimg.png') }}" alt="{{ \App\Providers\AppServiceProvider::imgAlt(asset('laptopimg.png')) }}"
                             class="relative z-10 w-full h-full object-contain pointer-events-none drop-shadow-2xl" width="800" height="600" loading="lazy">
                     </div>
                 </div>
@@ -289,7 +289,7 @@
                         <!-- Icon Box -->
                         <div
                             class="w-14 h-14 sm:w-16 sm:h-16 rounded-[8px] bg-white border border-[#E8E3DA] flex items-center justify-center shrink-0 p-3.5 shadow-[0_1px_4px_rgba(0,0,0,0.04)] transition-transform duration-300 group-hover:scale-105">
-                            <img src="{{ asset($feature['icon']) }}" alt="{{ $feature['title'] }}"
+                            <img src="{{ asset($feature['icon']) }}" alt="{{ \App\Providers\AppServiceProvider::imgAlt(asset($feature['icon'])) }}"
                                 class="w-8 h-8 object-contain" onerror="this.style.display='none'" width="64" height="64" loading="lazy">
                         </div>
 

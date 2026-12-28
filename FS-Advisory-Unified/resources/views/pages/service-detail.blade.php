@@ -92,7 +92,7 @@
     <div class="absolute inset-y-0 right-0 w-full lg:w-[54%] xl:w-[58%] z-0 h-full bg-[#EFECE5]">
         <div class="absolute inset-0 z-10 pointer-events-none bg-gradient-to-r from-[#F9F7F2] via-[#F9F7F2]/75 to-transparent w-full lg:w-3/5"></div>
         @if($heroImgSrc !== '')
-            <img src="{{ $heroImgSrc }}" alt="{{ $pageTitle }}" class="w-full h-full object-cover object-center" width="1600" height="900">
+            <img src="{{ $heroImgSrc }}" alt="{{ \App\Providers\AppServiceProvider::imgAlt($heroImgSrc) }}" class="w-full h-full object-cover object-center" width="1600" height="900">
         @endif
     </div>
 
@@ -318,7 +318,7 @@
             <div class="lg:col-span-6">
                 <div class="w-full h-[340px] sm:h-[400px] lg:h-[440px] rounded-[8px] overflow-hidden border border-[#E8E3DA] bg-[#F9F7F2] flex items-center justify-center">
                     @if($trustImgSrc !== '')
-                        <img src="{{ $trustImgSrc }}" alt="{{ $pageTitle }}" class="w-full h-full object-cover object-center" width="800" height="600" loading="lazy">
+                        <img src="{{ $trustImgSrc }}" alt="{{ \App\Providers\AppServiceProvider::imgAlt($trustImgSrc) }}" class="w-full h-full object-cover object-center" width="800" height="600" loading="lazy">
                     @endif
                 </div>
             </div>
@@ -356,7 +356,7 @@
 <!-- 6. GOLD CONSULTATION BANNER (WITH BACKGROUND IMAGE & GOLD TINT) -->
 <section class="relative w-full py-16 sm:py-20 bg-[#9E8250] text-white overflow-hidden">
     @if($bannerImgSrc !== '')
-        <img src="{{ $bannerImgSrc }}" alt="{{ $bannerHeading }}" class="absolute inset-0 w-full h-full object-cover object-center" width="800" height="600" loading="lazy">
+        <img src="{{ $bannerImgSrc }}" alt="{{ \App\Providers\AppServiceProvider::imgAlt($bannerImgSrc) }}" class="absolute inset-0 w-full h-full object-cover object-center" width="800" height="600" loading="lazy">
     @endif
     <div class="absolute inset-0 bg-gradient-to-r from-[#9E8250]/90 via-[#A88C59]/80 to-[#9E8250]/75 pointer-events-none"></div>
 

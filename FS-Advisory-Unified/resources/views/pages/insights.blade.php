@@ -109,7 +109,7 @@
                 $cleanInsightsHeroImg = ltrim($insightsHeroImg, '/');
             @endphp
             <img src="{{ str_starts_with($insightsHeroImg, 'http') ? $insightsHeroImg : asset($cleanInsightsHeroImg) }}"
-                alt="FS Real Estate Market Insights" class="w-full h-full object-cover object-center" width="1600" height="900">
+                alt="{{ \App\Providers\AppServiceProvider::imgAlt(str_starts_with($insightsHeroImg, 'http') ? $insightsHeroImg : asset($cleanInsightsHeroImg)) }}" class="w-full h-full object-cover object-center" width="1600" height="900">
             <!-- Right Arrow - Icon only with drop-shadow -->
             <div
                 class="absolute right-4 sm:right-6 lg:right-10 top-1/2 -translate-y-1/2 z-20 text-white/90 hover:text-white transition-all cursor-pointer drop-shadow-lg hover:scale-110">
@@ -166,7 +166,7 @@
                         class="w-full max-w-[360px] bg-white rounded-[6px] overflow-hidden border border-[#E8E3DA] shadow-sm hover:shadow-md transition-all duration-300 flex flex-col group cursor-pointer">
                         <!-- Image Container - Aspect fit -->
                         <div class="relative w-full h-[225px] overflow-hidden bg-[#F9F7F2]">
-                            <img src="{{ str_starts_with($item['image'], 'http') ? $item['image'] : asset($item['image']) }}" alt="{{ $item['line1'] }} {{ $item['line2'] }}"
+                            <img src="{{ str_starts_with($item['image'], 'http') ? $item['image'] : asset($item['image']) }}" alt="{{ \App\Providers\AppServiceProvider::imgAlt(str_starts_with($item['image'], 'http') ? $item['image'] : asset($item['image'])) }}"
                                 class="w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-[1.03]" width="800" height="600" loading="lazy">
                         </div>
 

@@ -27,7 +27,7 @@
                 <div class="group cursor-pointer">
                     <div
                         class="w-full h-[240px] sm:h-[270px] lg:h-[300px] rounded-[8px] overflow-hidden mb-4 shadow-sm border border-[#E8E3DA]/60 bg-[#F9F7F2]">
-                        <img src="{{ asset($mRawImage) }}" alt="{{ $mTitle }}"
+                        <img src="{{ asset($mRawImage) }}" alt="{{ \App\Providers\AppServiceProvider::imgAlt(asset($mRawImage)) }}"
                             class="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500" width="800" height="600" loading="lazy">
                     </div>
                     <div>

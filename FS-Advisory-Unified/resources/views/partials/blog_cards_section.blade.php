@@ -8,37 +8,77 @@
         [
             'title' => 'START OF SALES: HILLSEDGE',
             'badge' => 'LAUNCHES',
-            'image' => 'the vally.webp',
+            'image' => 'the vally.png',
             'link' => '/insights',
         ],
         [
             'title' => 'PRELAUNCH: LIV MARITIME',
             'badge' => 'WATERFRONT',
-            'image' => 'grndpolo.webp',
+            'image' => 'grndpolo.png',
             'link' => '/insights',
         ],
         [
             'title' => 'DUBAI REAL ESTATE PROPERTY MARKET IN 2024',
             'badge' => 'MARKET REPORT',
-            'image' => 'dubaihill.webp',
+            'image' => 'dubaihill.png',
             'link' => '/insights',
         ],
     ];
 
-    $rawItems = !empty($secContent['items']) && is_array($secContent['items']) ? $secContent['items'] : $defaultBlogCards;
+    $latestInsights = collect();
+    try {
+        $latestInsights = \App\Models\Page::with([
+            'blocks' => function ($q) {
+                $q->orderBy('order', 'asc');
+            }
+        ])
+            ->where(function ($q) {
+                $q->where('template', 'Insight')
+                    ->orWhere('id', 'like', 'insight-%')
+                    ->orWhere('id', 'like', 'ins-art-%');
+            })
+            ->where('id', '!=', 'core-insights')
+            ->whereRaw("LOWER(status) = 'published'")
+            ->orderBy('created_at', 'desc')
+            ->limit(3)
+            ->get();
+    } catch (\Throwable $e) {
+        $latestInsights = collect();
+    }
+
     $blogCards = [];
-    foreach ($rawItems as $idx => $it) {
-        $def = $defaultBlogCards[$idx % 3] ?? $defaultBlogCards[0];
-        $title = trim((string) ($it['title'] ?? $it['label'] ?? $def['title']));
-        $badge = trim((string) ($it['badge'] ?? $it['subtitle'] ?? $def['badge']));
-        $img = trim((string) ($it['image'] ?? $def['image']));
-        $link = trim((string) ($it['link'] ?? $it['url'] ?? $def['link']));
-        $blogCards[] = [
-            'title' => $title,
-            'badge' => $badge,
-            'image_url' => str_starts_with($img, 'http') ? $img : asset(ltrim($img, '/')),
-            'link' => str_starts_with($link, 'http') ? $link : url($link ?: '/insights'),
-        ];
+    if ($latestInsights->count() > 0) {
+        foreach ($latestInsights as $art) {
+            $artHero = $art->blocks->firstWhere('type', 'InsightHeroSection')
+                ?? $art->blocks->firstWhere('section_key', 'ins-hero')
+                ?? $art->blocks->first();
+            $heroData = $artHero ? ($artHero->content ?? []) : [];
+            $img = trim((string) ($heroData['image'] ?? ($heroData['images'][0]['url'] ?? 'outlook.png')));
+            $badge = trim((string) ($heroData['subtitle'] ?? ($heroData['category'] ?? 'MARKET OUTLOOK')));
+            $cleanSlug = preg_replace('#^insights/#', '', ltrim((string) $art->slug, '/'));
+
+            $blogCards[] = [
+                'title' => trim((string) ($art->page_name ?: $art->title)),
+                'badge' => strtoupper($badge),
+                'image_url' => str_starts_with($img, 'http') ? $img : asset(ltrim($img ?: 'outlook.png', '/')),
+                'link' => url('/insights/' . $cleanSlug),
+            ];
+        }
+    } else {
+        $rawItems = !empty($secContent['items']) && is_array($secContent['items']) ? $secContent['items'] : $defaultBlogCards;
+        foreach ($rawItems as $idx => $it) {
+            $def = $defaultBlogCards[$idx % 3] ?? $defaultBlogCards[0];
+            $title = trim((string) ($it['title'] ?? $it['label'] ?? $def['title']));
+            $badge = trim((string) ($it['badge'] ?? $it['subtitle'] ?? $def['badge']));
+            $img = trim((string) ($it['image'] ?? $def['image']));
+            $link = trim((string) ($it['link'] ?? $it['url'] ?? $def['link']));
+            $blogCards[] = [
+                'title' => $title,
+                'badge' => $badge,
+                'image_url' => str_starts_with($img, 'http') ? $img : asset(ltrim($img, '/')),
+                'link' => str_starts_with($link, 'http') ? $link : url($link ?: '/insights'),
+            ];
+        }
     }
 
     $featuredCard = $blogCards[0] ?? null;
@@ -72,7 +112,7 @@
                 <a href="{{ $featuredCard['link'] }}"
                     class="lg:col-span-6 bg-white rounded-[6px] border border-[#E8E3DA] hover:border-[#C5A47E] shadow-sm hover:shadow-lg transition-all duration-300 flex flex-col overflow-hidden group">
                     <div class="relative w-full h-[260px] sm:h-[320px] lg:h-[340px] overflow-hidden bg-[#F0EDE8]">
-                        <img src="{{ $featuredCard['image_url'] }}" alt="{{ $featuredCard['title'] }}"
+                        <img src="{{ $featuredCard['image_url'] }}" alt="{{ \App\Providers\AppServiceProvider::imgAlt($featuredCard['image_url']) }}"
                             class="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-700" width="800" height="600" loading="lazy">
                     </div>
                     <div class="relative flex-1 px-6 sm:px-8 py-7 sm:py-8 flex flex-col items-center justify-center text-center bg-white">
@@ -99,7 +139,7 @@
                             <a href="{{ $sCard['link'] }}"
                                 class="flex-1 bg-white rounded-[6px] border border-[#E8E3DA] hover:border-[#C5A47E] shadow-sm hover:shadow-lg transition-all duration-300 grid grid-cols-1 sm:grid-cols-12 overflow-hidden group min-h-[210px]">
                                 <div class="sm:col-span-5 relative h-[200px] sm:h-full overflow-hidden bg-[#F0EDE8]">
-                                    <img src="{{ $sCard['image_url'] }}" alt="{{ $sCard['title'] }}"
+                                    <img src="{{ $sCard['image_url'] }}" alt="{{ \App\Providers\AppServiceProvider::imgAlt($sCard['image_url']) }}"
                                         class="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-700" width="800" height="600" loading="lazy">
                                 </div>
                                 <div class="sm:col-span-7 relative p-6 sm:p-7 flex flex-col items-center justify-center text-center bg-white">
@@ -131,7 +171,7 @@
                     <a href="{{ $eCard['link'] }}"
                         class="bg-white rounded-[6px] border border-[#E8E3DA] hover:border-[#C5A47E] shadow-sm hover:shadow-lg transition-all duration-300 flex flex-col overflow-hidden group">
                         <div class="relative w-full h-[210px] overflow-hidden bg-[#F0EDE8]">
-                            <img src="{{ $eCard['image_url'] }}" alt="{{ $eCard['title'] }}"
+                            <img src="{{ $eCard['image_url'] }}" alt="{{ \App\Providers\AppServiceProvider::imgAlt($eCard['image_url']) }}"
                                 class="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-700" width="800" height="600" loading="lazy">
                         </div>
                         <div class="relative flex-1 p-6 flex flex-col items-center justify-center text-center bg-white">

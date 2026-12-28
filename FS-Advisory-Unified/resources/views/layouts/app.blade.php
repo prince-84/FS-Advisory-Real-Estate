@@ -60,7 +60,7 @@
             $isIndexable = true;
         }
 
-        if ($isUnwantedSubdomain) {
+        if ($isUnwantedSubdomain || !empty($meta['noindex']) || request()->is('kyc', 'kyc-form')) {
             $isIndexable = false;
         }
     @endphp
@@ -364,6 +364,20 @@
             display: flex;
             align-items: center;
             gap: 4px;
+        }
+
+        /* Rich-Text Content Internal & External Links */
+        :is(.rich-text-content, .insight-rich-content, .service-rich-content, .advisory-rich-content) a:not([class*="bg-"]),
+        :is(.rich-text-content, .insight-rich-content, .service-rich-content, .advisory-rich-content) a:not([class*="bg-"]) * {
+            color: #9E7B3B !important;
+            text-decoration: underline !important;
+            text-underline-offset: 3px;
+            font-weight: 500;
+            transition: color 0.2s ease;
+        }
+        :is(.rich-text-content, .insight-rich-content, .service-rich-content, .advisory-rich-content) a:not([class*="bg-"]):hover,
+        :is(.rich-text-content, .insight-rich-content, .service-rich-content, .advisory-rich-content) a:not([class*="bg-"]):hover * {
+            color: #7C5E28 !important;
         }
     </style>
 

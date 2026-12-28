@@ -32,7 +32,7 @@
         <div class="absolute inset-0 z-10 pointer-events-none bg-gradient-to-r from-[#F9F7F2] via-[#F9F7F2]/60 to-transparent w-full lg:w-1/2"></div>
         <img
             src="{{ $heroImgSrc }}"
-            alt="{{ $pageTitle }}"
+            alt="{{ \App\Providers\AppServiceProvider::imgAlt($heroImgSrc) }}"
             class="w-full h-full object-cover object-center"
             onerror="this.src='{{ asset('servicehero.webp') }}'"
          width="1600" height="900">
@@ -178,7 +178,7 @@
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-6 pt-4">
                         @foreach($block['images'] as $img)
                             <div class="rounded-xl overflow-hidden border border-[#E8E4DC]">
-                                <img src="{{ asset($img['url'] ?? '') }}" alt="{{ $img['alt'] ?? 'Page Image' }}" class="w-full h-auto object-cover" width="800" height="600" loading="lazy">
+                                <img src="{{ asset($img['url'] ?? '') }}" alt="{{ \App\Providers\AppServiceProvider::imgAlt(asset($img['url'] ?? '')) }}" class="w-full h-auto object-cover" width="800" height="600" loading="lazy">
                             </div>
                         @endforeach
                     </div>

@@ -35,7 +35,7 @@
         <div class="absolute inset-0 z-10 pointer-events-none bg-gradient-to-r from-[#F9F7F2] via-[#F9F7F2]/60 to-transparent w-full lg:w-1/2"></div>
         <img
             src="{{ $heroImgSrc }}"
-            alt="{{ $pageTitle }}"
+            alt="{{ \App\Providers\AppServiceProvider::imgAlt($heroImgSrc) }}"
             class="w-full h-full object-cover object-center"
             onerror="this.src='{{ asset('insight_hero.webp') }}'"
          width="1600" height="900">

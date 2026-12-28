@@ -69,7 +69,7 @@
                             $brImgUrl = str_starts_with($brImg, 'http') ? $brImg : asset($brImg);
                         @endphp
                         <img src="{{ $brImgUrl }}"
-                            alt="{{ $brItem['title'] ?? 'Property Showcase' }}"
+                            alt="{{ \App\Providers\AppServiceProvider::imgAlt($brImgUrl) }}"
                             data-buy-rent-image="{{ $brIdx }}"
                             class="absolute inset-0 w-full h-full object-cover object-center transition-opacity duration-500 {{ $brIdx === 0 ? 'opacity-100' : 'opacity-0 pointer-events-none' }}" width="800" height="600" loading="lazy">
                     @endforeach

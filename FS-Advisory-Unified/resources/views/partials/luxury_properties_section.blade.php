@@ -152,7 +152,7 @@
                     data-lux-card-filter="{{ strtolower(trim($card['filter'])) }}">
                     <!-- Top Property Image -->
                     <a href="{{ $card['link'] }}" class="relative block w-full h-[230px] overflow-hidden bg-[#F0EDE8]">
-                        <img src="{{ $card['image_url'] }}" alt="{{ $card['title'] }}"
+                        <img src="{{ $card['image_url'] }}" alt="{{ \App\Providers\AppServiceProvider::imgAlt($card['image_url']) }}"
                             class="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-700" width="800" height="600" loading="lazy">
                     </a>
 

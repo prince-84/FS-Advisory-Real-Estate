@@ -22,7 +22,7 @@
             <a href="{{ route('home') }}" class="inline-block">
                 <img
                     src="{{ asset('footer-logo.svg') }}"
-                    alt="FS Real Estate Advisory"
+                    alt="{{ \App\Providers\AppServiceProvider::imgAlt(asset('footer-logo.svg')) }}"
                     class="h-9 sm:h-11 md:h-12 w-auto object-contain block"
                  width="200" height="56">
             </a>

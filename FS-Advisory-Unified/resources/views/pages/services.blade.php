@@ -22,7 +22,7 @@
                 $cleanServicesHeroImg = ltrim($servicesHeroImg, '/');
             @endphp
             <img src="{{ str_starts_with($servicesHeroImg, 'http') ? $servicesHeroImg : asset($cleanServicesHeroImg) }}"
-                alt="FS Real Estate Advisory Services" class="w-full h-full object-cover object-center" width="1600" height="900">
+                alt="{{ \App\Providers\AppServiceProvider::imgAlt(str_starts_with($servicesHeroImg, 'http') ? $servicesHeroImg : asset($cleanServicesHeroImg)) }}" class="w-full h-full object-cover object-center" width="1600" height="900">
 
             <!-- Right Arrow -->
             <div

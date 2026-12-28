@@ -136,7 +136,7 @@
                 <a href="{{ $art['link'] }}" class="w-full max-w-[360px] bg-white rounded-[6px] overflow-hidden border border-[#E8E3DA] shadow-xs hover:shadow-md transition-all duration-300 flex flex-col group cursor-pointer h-full">
                     <!-- Image Container -->
                     <div class="relative w-full h-[225px] overflow-hidden bg-[#F9F7F2]">
-                        <img src="{{ $art['image_url'] }}" alt="{{ $art['line1'] }} {{ $art['line2'] }}"
+                        <img src="{{ $art['image_url'] }}" alt="{{ \App\Providers\AppServiceProvider::imgAlt($art['image_url']) }}"
                             class="w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-[1.03]" width="800" height="600" loading="lazy">
                     </div>
 

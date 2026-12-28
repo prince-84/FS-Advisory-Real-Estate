@@ -13,7 +13,7 @@
         <a href="{{ $cLink }}"
             class="relative block w-full h-[400px] sm:h-[440px] lg:h-[460px] rounded-[6px] overflow-hidden border border-[#E8E3DA] shadow-sm hover:shadow-xl transition-all duration-500 group">
             <!-- Full-Bleed Property Image -->
-            <img src="{{ $cImgUrl }}" alt="{{ $cTitle }}"
+            <img src="{{ $cImgUrl }}" alt="{{ \App\Providers\AppServiceProvider::imgAlt($cImgUrl) }}"
                 class="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-700" width="800" height="600" loading="lazy">
 
             <!-- Subtle Top-to-Bottom Gradient for Readability -->

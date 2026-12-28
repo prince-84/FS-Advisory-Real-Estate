@@ -46,7 +46,7 @@
                 <!-- Left Peek Frame -->
                 <div data-office-slot="prev"
                     class="absolute left-0 sm:left-3 lg:left-4 w-[42%] sm:w-[38%] lg:w-[36%] h-[78%] z-10 rounded-[6px] overflow-hidden border border-[#E8E3DA] bg-[#F3EFE8] shadow-lg opacity-75 hover:opacity-95 transition-all duration-500 cursor-pointer flex items-center justify-center">
-                    <img data-slot-img src="{{ $officeImages[count($officeImages) - 1] }}" alt="Office View"
+                    <img data-slot-img src="{{ $officeImages[count($officeImages) - 1] }}" alt="{{ \App\Providers\AppServiceProvider::imgAlt($officeImages[count($officeImages) - 1]) }}"
                         class="w-full h-full object-cover object-center {{ $hasRealImages ? '' : 'hidden' }}" width="800" height="600" loading="lazy">
                     <div data-slot-placeholder class="{{ $hasRealImages ? 'hidden' : 'flex flex-col items-center gap-2 text-[#8C877F]' }}">
                         <span class="font-cinzel text-xs tracking-[0.2em] text-[#B89562]/80 uppercase">Office Gallery</span>
@@ -57,7 +57,7 @@
                 <!-- Center Main Frame -->
                 <div data-office-slot="active"
                     class="relative z-20 w-[76%] sm:w-[66%] lg:w-[58%] h-full rounded-[8px] overflow-hidden border border-[#C5A47E]/60 bg-[#FAF8F5] shadow-[0_20px_50px_rgba(28,27,26,0.14)] transition-all duration-500 flex items-center justify-center">
-                    <img data-slot-img src="{{ $officeImages[0] }}" alt="{{ $officeHeading }}"
+                    <img data-slot-img src="{{ $officeImages[0] }}" alt="{{ \App\Providers\AppServiceProvider::imgAlt($officeImages[0]) }}"
                         class="w-full h-full object-cover object-center {{ $hasRealImages ? '' : 'hidden' }}" width="800" height="600" loading="lazy">
                     <div data-slot-placeholder class="{{ $hasRealImages ? 'hidden' : 'flex flex-col items-center gap-2 text-[#8C877F]' }}">
                         <svg class="w-10 h-10 text-[#C5A47E]" fill="none" stroke="currentColor" stroke-width="1.3" viewBox="0 0 24 24">
@@ -70,7 +70,7 @@
                 <!-- Right Peek Frame -->
                 <div data-office-slot="next"
                     class="absolute right-0 sm:right-3 lg:right-4 w-[42%] sm:w-[38%] lg:w-[36%] h-[78%] z-10 rounded-[6px] overflow-hidden border border-[#E8E3DA] bg-[#F3EFE8] shadow-lg opacity-75 hover:opacity-95 transition-all duration-500 cursor-pointer flex items-center justify-center">
-                    <img data-slot-img src="{{ $officeImages[1 % count($officeImages)] }}" alt="Office View"
+                    <img data-slot-img src="{{ $officeImages[1 % count($officeImages)] }}" alt="{{ \App\Providers\AppServiceProvider::imgAlt($officeImages[1 % count($officeImages)]) }}"
                         class="w-full h-full object-cover object-center {{ $hasRealImages ? '' : 'hidden' }}" width="800" height="600" loading="lazy">
                     <div data-slot-placeholder class="{{ $hasRealImages ? 'hidden' : 'flex flex-col items-center gap-2 text-[#8C877F]' }}">
                         <span class="font-cinzel text-xs tracking-[0.2em] text-[#B89562]/80 uppercase">Office Gallery</span>

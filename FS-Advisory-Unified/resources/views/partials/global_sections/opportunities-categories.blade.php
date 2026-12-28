@@ -44,14 +44,14 @@
                 <div class="bg-white rounded-[6px] overflow-hidden border border-[#E8E3DA] shadow-sm hover:shadow-md transition-all duration-300 flex flex-col group cursor-pointer"
                     onclick="window.openBookingModal()">
                     <div class="relative w-full h-[260px] sm:h-[280px] lg:h-[300px] overflow-hidden">
-                        <img src="{{ asset($card['image']) }}" alt="{{ $card['title'] }}"
+                        <img src="{{ asset($card['image']) }}" alt="{{ \App\Providers\AppServiceProvider::imgAlt(asset($card['image'])) }}"
                             class="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500" width="800" height="600" loading="lazy">
                     </div>
 
                     <div class="relative z-10 flex justify-center -mt-6">
                         <div
                             class="w-12 h-12 rounded-[6px] bg-white border border-[#E8E3DA] shadow-md flex items-center justify-center p-2.5 bg-white/95 backdrop-blur-sm group-hover:border-[#BFA16A] transition-colors">
-                            <img src="{{ asset($card['logo']) }}" alt="{{ $card['title'] }} icon"
+                            <img src="{{ asset($card['logo']) }}" alt="{{ \App\Providers\AppServiceProvider::imgAlt(asset($card['logo'])) }}"
                                 class="w-6 h-6 object-contain" onerror="this.style.display='none'" width="200" height="56" loading="lazy">
                         </div>
                     </div>

@@ -96,7 +96,7 @@
             @endphp
             <img
                 src="{{ str_starts_with($heroImgUrl, 'http') ? $heroImgUrl : asset($cleanHeroImg) }}"
-                alt="{{ $hero['title'] ?? 'Advisory Approach' }}"
+                alt="{{ \App\Providers\AppServiceProvider::imgAlt(str_starts_with($heroImgUrl, 'http') ? $heroImgUrl : asset($cleanHeroImg)) }}"
                 class="w-full h-full object-cover object-center"
              width="1600" height="900">
         <!-- Right Arrow - Icon only, drop-shadow -->
@@ -173,7 +173,7 @@
                         <div class="w-14 h-14 rounded-[8px] bg-[#F8F6F2] flex items-center justify-center shrink-0 shadow-[0_1px_3px_rgba(0,0,0,0.04)] transition-transform duration-300 group-hover:scale-105">
                             <img
                                 src="{{ asset($step['icon']) }}"
-                                alt="{{ $step['title'] }}"
+                                alt="{{ \App\Providers\AppServiceProvider::imgAlt(asset($step['icon'])) }}"
                                 class="w-6 h-6 object-contain"
                                 onerror="this.style.display='none'"
                              width="64" height="64" loading="lazy">
@@ -229,7 +229,7 @@
                     <div class="w-14 h-14 rounded-[6px] bg-[#BFA16A] flex items-center justify-center mb-6 shrink-0 transition-transform duration-300 group-hover:scale-105 shadow-sm">
                         <img
                             src="{{ asset($item['icon']) }}"
-                            alt="{{ $item['title'] }}"
+                            alt="{{ \App\Providers\AppServiceProvider::imgAlt(asset($item['icon'])) }}"
                             class="w-7 h-7 object-contain brightness-0 invert"
                          width="64" height="64" loading="lazy">
                     </div>
@@ -487,7 +487,7 @@
             <div class="lg:col-span-6">
                 <div class="w-full h-[340px] sm:h-[400px] lg:h-[440px] rounded-[8px] overflow-hidden border border-[#E8E3DA] bg-[#F9F7F2] flex items-center justify-center">
                     @if($trustImgSrc !== '')
-                        <img src="{{ $trustImgSrc }}" alt="{{ $trustEyebrow }}" class="w-full h-full object-cover object-center" width="800" height="600" loading="lazy">
+                        <img src="{{ $trustImgSrc }}" alt="{{ \App\Providers\AppServiceProvider::imgAlt($trustImgSrc) }}" class="w-full h-full object-cover object-center" width="800" height="600" loading="lazy">
                     @endif
                 </div>
             </div>
@@ -529,7 +529,7 @@
 <!-- 6. GOLD CONSULTATION BANNER (PDF UI) -->
 <section class="relative w-full py-16 sm:py-20 bg-[#9E8250] text-white overflow-hidden">
     @if($bannerImgSrc !== '')
-        <img src="{{ $bannerImgSrc }}" alt="{{ $bannerHeading }}" class="absolute inset-0 w-full h-full object-cover object-center" width="800" height="600" loading="lazy">
+        <img src="{{ $bannerImgSrc }}" alt="{{ \App\Providers\AppServiceProvider::imgAlt($bannerImgSrc) }}" class="absolute inset-0 w-full h-full object-cover object-center" width="800" height="600" loading="lazy">
     @endif
     <div class="absolute inset-0 bg-gradient-to-r from-[#9E8250]/90 via-[#A88C59]/80 to-[#9E8250]/75 pointer-events-none"></div>
 
@@ -569,9 +569,9 @@
 @endphp
 <section class="w-full bg-white py-16 sm:py-24 border-b border-[#E8E3DA]">
     <div class="max-w-[1440px] mx-auto px-6 sm:px-12 lg:px-16 xl:px-20">
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
+        <div class="advisory-detail-container">
             <!-- Left Column: Long-Form Rich Content -->
-            <div class="lg:col-span-8 space-y-8">
+            <div class="advisory-detail-main-col space-y-8">
                 <div class="space-y-2 pb-4 border-b border-[#EAE6DF]">
                     @if(!empty($advContentSubtitle))
                         <span class="font-inter font-semibold text-xs tracking-[0.2em] text-[#C5A47E] uppercase block">
@@ -608,7 +608,7 @@
             </div>
 
             <!-- Right Column: Sticky Sidebar (Same as Service Detail Pages) -->
-            <div class="lg:col-span-4 space-y-6 lg:sticky lg:top-28">
+            <div class="advisory-detail-sidebar-col space-y-6">
                 <!-- Consultation Form Card -->
                 <div class="bg-[#FAF8F5] border border-[#E8E4DC] rounded-[10px] p-6 sm:p-8 space-y-6 shadow-[0_4px_20px_rgba(0,0,0,0.03)]">
                     <div class="space-y-2 border-b border-[#EAE6DF] pb-5">
@@ -648,7 +648,7 @@
                                 <label class="block text-xs font-semibold uppercase tracking-wider text-[#3D3A37] mb-2">
                                     Phone Number <span class="text-[#BFA16A]">*</span>
                                 </label>
-                                <input type="tel" name="phone" required placeholder="+971 52 447 4422"
+                                <input type="tel" name="phone" required placeholder="52 447 4422"
                                     class="w-full bg-white border border-[#D8CEBE] rounded-[6px] px-4 py-3 text-[13px] text-[#1C1B1A] placeholder-[#A5A096] focus:outline-none focus:border-[#BFA16A] transition-colors shadow-2xs">
                             </div>
 
@@ -738,10 +738,22 @@
         const submitBtn = document.getElementById('advisorySidebarFormSubmitBtn');
         form.addEventListener('submit', async function (e) {
             e.preventDefault();
+            const phoneInput = form.querySelector('input[name="phone"]');
+            if (phoneInput && phoneInput._itiValidate && phoneInput.value.trim() !== '' && !phoneInput._itiValidate()) {
+                phoneInput.focus();
+                return;
+            }
             if (submitBtn) submitBtn.disabled = true;
             const formData = new FormData(form);
             const payload = {};
             formData.forEach((v, k) => { payload[k] = v; });
+            if (phoneInput && phoneInput._iti) {
+                payload.phone = phoneInput._iti.getNumber() || payload.phone;
+            }
+            payload.source = 'Website';
+            payload.sub_source = 'FS Real Estate Advisory AE';
+            payload.campaign_url = window.location.href;
+            payload.utm_campaign = new URLSearchParams(window.location.search).get('utm_campaign') || '';
             try {
                 await fetch('/api/v1/public/consultations', {
                     method: 'POST',
@@ -759,6 +771,41 @@
 </script>
 
 <style>
+    .advisory-detail-container {
+        display: flex;
+        flex-direction: row;
+        gap: 48px;
+        align-items: flex-start;
+        width: 100%;
+    }
+    .advisory-detail-main-col {
+        flex: 1 1 0%;
+        min-width: 0;
+        width: 100%;
+    }
+    .advisory-detail-sidebar-col {
+        width: 400px;
+        min-width: 400px;
+        max-width: 400px;
+        flex-shrink: 0;
+        position: -webkit-sticky;
+        position: sticky;
+        top: 96px;
+        align-self: flex-start;
+        z-index: 10;
+    }
+    @media (max-width: 1100px) {
+        .advisory-detail-container {
+            flex-direction: column;
+            gap: 40px;
+        }
+        .advisory-detail-sidebar-col {
+            width: 100% !important;
+            min-width: 100% !important;
+            max-width: 100% !important;
+            position: static !important;
+        }
+    }
     .advisory-rich-content h2 {
         font-family: 'Playfair Display', serif;
         font-size: 1.75rem;

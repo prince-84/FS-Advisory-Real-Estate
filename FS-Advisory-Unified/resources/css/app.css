@@ -150,10 +150,17 @@
   list-style-type: lower-alpha !important;
 }
 
-.rich-text-content a {
-  color: #BFA16A;
-  text-decoration: underline;
+:is(.rich-text-content, .insight-rich-content, .service-rich-content, .advisory-rich-content) a:not([class*="bg-"]),
+:is(.rich-text-content, .insight-rich-content, .service-rich-content, .advisory-rich-content) a:not([class*="bg-"]) * {
+  color: #9E7B3B !important;
+  text-decoration: underline !important;
   text-underline-offset: 3px;
+  font-weight: 500;
+}
+
+:is(.rich-text-content, .insight-rich-content, .service-rich-content, .advisory-rich-content) a:not([class*="bg-"]):hover,
+:is(.rich-text-content, .insight-rich-content, .service-rich-content, .advisory-rich-content) a:not([class*="bg-"]):hover * {
+  color: #7C5E28 !important;
 }
 
 .rich-text-content strong,

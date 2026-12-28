@@ -84,8 +84,35 @@ class BlockUnwantedSubdomainsIndexing
         // Add X-Robots-Tag header to all responses on unwanted subdomains, CMS, admin paths, or if indexing is disabled
         // (Exclude sitemap.xml and sub-sitemaps on allowed domains so sitemap validators don't report X-Robots-Tag noindex)
         $isSitemapPath = $request->is('sitemap.xml') || $request->is('sitemap/*.xml');
-        if ($isUnwantedSubdomain || $isCmsDomain || $isAdminPath || ($isGlobalIndexingOff && !$isSitemapPath)) {
+        $isKycPath = $request->is('kyc') || $request->is('kyc-form');
+        if ($isUnwantedSubdomain || $isCmsDomain || $isAdminPath || $isKycPath || ($isGlobalIndexingOff && !$isSitemapPath)) {
             $response->headers->set('X-Robots-Tag', 'noindex, nofollow, noarchive, nosnippet');
+        }
+
+        // Ensure every public HTML <img> (including WYSIWYG DB content) has a filename-based alt attribute
+        $contentType = (string) $response->headers->get('Content-Type', '');
+        if (!$isAdminPath && str_contains($contentType, 'text/html') && method_exists($response, 'getContent') && method_exists($response, 'setContent')) {
+            $html = $response->getContent();
+            if (is_string($html) && stripos($html, '<img') !== false) {
+                $updatedHtml = preg_replace_callback('/<img\b(?:[^>"\']|"[^"]*"|\'[^\']*\')*>/is', function ($m) {
+                    $tag = $m[0];
+                    if (!preg_match('/\bsrc\s*=\s*(["\'])(.*?)\1/is', $tag, $sm)) {
+                        return $tag;
+                    }
+                    if (preg_match('/\balt\s*=\s*(["\'])(.*?)\1/is', $tag, $am)) {
+                        if (trim($am[2]) !== '') {
+                            return $tag;
+                        }
+                        $altText = e(\App\Providers\AppServiceProvider::imgAlt($sm[2]));
+                        return preg_replace('/\balt\s*=\s*(["\'])(.*?)\1/is', 'alt="' . $altText . '"', $tag, 1);
+                    }
+                    $altText = e(\App\Providers\AppServiceProvider::imgAlt($sm[2]));
+                    return preg_replace('/<img\b/i', '<img alt="' . $altText . '"', $tag, 1);
+                }, $html);
+                if (is_string($updatedHtml) && $updatedHtml !== $html) {
+                    $response->setContent($updatedHtml);
+                }
+            }
         }
 
         return $response;

@@ -322,6 +322,7 @@ class FrontendController extends Controller
             'description' => 'Complete your confidential Know-Your-Customer onboarding profile with FS Real Estate Advisory.',
             'keywords' => 'kyc, client onboarding, fs advisory compliance',
             'canonical' => $this->getCanonicalUrl('/kyc'),
+            'noindex' => true,
         ];
 
         return view('pages.kyc', compact('meta'));
@@ -334,6 +335,7 @@ class FrontendController extends Controller
             'description' => 'Confidential KYC compliance submission portal for investors and clients.',
             'keywords' => 'kyc form, investor compliance, fs advisory',
             'canonical' => $this->getCanonicalUrl('/kyc-form'),
+            'noindex' => true,
         ];
 
         return view('pages.kyc-form', compact('meta'));
@@ -519,6 +521,7 @@ class FrontendController extends Controller
                 . "Disallow: /admin/\n"
                 . "Disallow: /admin\n"
                 . "Disallow: /api/\n"
+                . "Disallow: /kyc\n"
                 . "Disallow: /kyc-form\n"
                 . "Disallow: /thank-you\n\n"
                 . "Sitemap: {$siteUrl}/sitemap.xml\n";
@@ -608,7 +611,6 @@ class FrontendController extends Controller
             ['path' => '/services', 'slug' => 'services', 'priority' => '0.8', 'changefreq' => 'weekly'],
             ['path' => '/insights', 'slug' => 'insights', 'priority' => '0.8', 'changefreq' => 'weekly'],
             ['path' => '/contact', 'slug' => 'contact', 'priority' => '0.7', 'changefreq' => 'monthly'],
-            ['path' => '/kyc', 'slug' => 'kyc', 'priority' => '0.5', 'changefreq' => 'monthly'],
         ];
 
         $urls = [];

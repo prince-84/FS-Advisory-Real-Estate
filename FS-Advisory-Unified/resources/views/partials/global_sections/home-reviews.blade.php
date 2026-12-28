@@ -103,7 +103,8 @@
                         <div>
                             <div class="flex items-center gap-3.5 mb-5">
                                 <img src="{{ $avatarUrl }}"
-                                    alt="{{ $item- width="800" height="600" loading="lazy">client_name }}"
+                                    alt="{{ \App\Providers\AppServiceProvider::imgAlt($avatarUrl) }}"
+                                    width="44" height="44"
                                     class="w-11 h-11 rounded-full object-cover border border-[#939393]/40 shrink-0"
                                     loading="lazy" />
                                 <div class="min-w-0">

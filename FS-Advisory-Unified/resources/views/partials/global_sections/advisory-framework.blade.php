@@ -60,7 +60,7 @@
                         <div class="w-14 h-14 rounded-[8px] bg-[#F8F6F2] flex items-center justify-center shrink-0 shadow-[0_1px_3px_rgba(0,0,0,0.04)] transition-transform duration-300 group-hover:scale-105">
                             <img
                                 src="{{ $stepIcon }}"
-                                alt="{{ $step['title'] ?? '' }}"
+                                alt="{{ \App\Providers\AppServiceProvider::imgAlt($stepIcon) }}"
                                 class="w-6 h-6 object-contain"
                                 onerror="this.style.display='none'"
                              width="64" height="64" loading="lazy">
