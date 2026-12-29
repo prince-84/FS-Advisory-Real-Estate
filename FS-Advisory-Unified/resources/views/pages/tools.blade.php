@@ -130,7 +130,7 @@
         <div class="max-w-[1440px] mx-auto px-6 sm:px-12 lg:px-16 xl:px-20">
             <div class="mb-12 lg:mb-16">
                 <p class="font-inter font-medium text-xs sm:text-sm tracking-[0.2em] text-[#C5A47E] uppercase mb-3">
-                    INTERACTIVE ADVISORY SUITE
+                    WHAT WE COVER
                 </p>
                 <h2 class="font-playfair font-normal text-3xl sm:text-4xl lg:text-[42px] leading-[1.2] text-[#1C1B1A]">
                     Dubai Property Calculators &amp; Checkers
