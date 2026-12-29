@@ -46,8 +46,11 @@ class AdminServicePageController extends Controller
      */
     public function index()
     {
-        if ($this->templateName === 'Tool' && (!Page::where('id', 'core-tools')->exists() || !PageBlock::where('id', 'tools-banner')->exists()) && class_exists(\Database\Seeders\ToolsMainPageSeeder::class)) {
-            (new \Database\Seeders\ToolsMainPageSeeder())->run();
+        if ($this->templateName === 'Tool') {
+            $toolsMainPage = Page::where('id', 'core-tools')->orWhere('slug', 'tools')->first();
+            if ((!$toolsMainPage || !PageBlock::where('page_id', $toolsMainPage->id)->where('id', 'tools-banner')->exists()) && class_exists(\Database\Seeders\ToolsMainPageSeeder::class)) {
+                (new \Database\Seeders\ToolsMainPageSeeder())->run();
+            }
         }
 
         $servicePages = Page::with(['blocks' => function ($q) {

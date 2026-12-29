@@ -57,33 +57,33 @@
                     @endif
 
                     <div class="flex flex-wrap items-center gap-6 pt-2 lg:pt-4">
-                        @php $btn1Url = $hero['buttonUrl'] ?? '#tools-list'; @endphp
+                        @php $btn1Url = $hero['buttonUrl'] ?? '#booking-modal'; @endphp
                         @if($btn1Url === '#booking-modal')
                             <button type="button" onclick="window.openBookingModal()"
                                 class="px-7 py-3.5 rounded-[4px] text-white font-poppins font-normal text-[11.5px] sm:text-[12px] leading-[100%] tracking-[0.14em] uppercase shadow-sm hover:shadow-md transition-all duration-300 text-center cursor-pointer"
                                 style="background: linear-gradient(135deg, #C5A47E 0%, #B89562 100%);">
-                                {{ $hero['buttonText'] ?? 'Use a Checker' }}
+                                {{ $hero['buttonText'] ?? 'Book a Consultation' }}
                             </button>
                         @else
                             <a href="{{ $btn1Url }}"
                                 class="px-7 py-3.5 rounded-[4px] text-white font-poppins font-normal text-[11.5px] sm:text-[12px] leading-[100%] tracking-[0.14em] uppercase shadow-sm hover:shadow-md transition-all duration-300 text-center"
                                 style="background: linear-gradient(135deg, #C5A47E 0%, #B89562 100%);">
-                                {{ $hero['buttonText'] ?? 'Use a Checker' }}
+                                {{ $hero['buttonText'] ?? 'Book a Consultation' }}
                             </a>
                         @endif
 
-                        @php $btn2Url = $hero['secondaryButtonUrl'] ?? '#booking-modal'; @endphp
+                        @php $btn2Url = $hero['secondaryButtonUrl'] ?? '#tools-coverage'; @endphp
                         @if($btn2Url === '#booking-modal')
                             <button type="button" onclick="window.openBookingModal()"
                                 class="font-poppins font-normal text-[11.5px] sm:text-[12px] tracking-[0.14em] uppercase hover:text-[#1C1B1A] transition-colors cursor-pointer"
                                 style="color: #88857F;">
-                                {{ $hero['secondaryButtonText'] ?? 'Book a Consultation' }}
+                                {{ $hero['secondaryButtonText'] ?? 'Use a Checker' }}
                             </button>
                         @else
                             <a href="{{ $btn2Url }}"
                                 class="font-poppins font-normal text-[11.5px] sm:text-[12px] tracking-[0.14em] uppercase hover:text-[#1C1B1A] transition-colors"
                                 style="color: #88857F;">
-                                {{ $hero['secondaryButtonText'] ?? 'Book a Consultation' }}
+                                {{ $hero['secondaryButtonText'] ?? 'Use a Checker' }}
                             </a>
                         @endif
                     </div>
