@@ -14,24 +14,25 @@
     $contentData = $contentBlock['content'] ?? $contentBlock ?? [];
     $sections = is_array($contentData['sections'] ?? null) ? $contentData['sections'] : [];
 
-    $isToolPage = ($page->template === 'Tool');
+    $isToolPage = ($page->template === 'Tool' || str_starts_with((string) $page->id, 'tool-'));
     $showHero = !$heroBlockModel || $heroBlockModel->is_visible !== false;
-    $showContent = (!$contentBlockModel || $contentBlockModel->is_visible !== false) && (!$isToolPage || !empty(trim(strip_tags((string) ($contentData['body'] ?? '')))) || !empty(trim((string) ($contentData['title'] ?? $contentData['heading'] ?? ''))));
+    $showContent = (!$contentBlockModel || $contentBlockModel->is_visible !== false) && (!$isToolPage || !empty(trim(strip_tags((string) ($contentData['body'] ?? '')))));
     $showProcess = ($sections['process']['is_visible'] ?? true) && (!$isToolPage || !empty(trim((string) ($sections['process']['heading'] ?? ''))));
     $showCoverage = ($sections['coverage']['is_visible'] ?? true) && (!$isToolPage || !empty(trim((string) ($sections['coverage']['heading'] ?? ''))));
     $showTrust = ($sections['trust']['is_visible'] ?? true) && (!$isToolPage || !empty(trim((string) ($sections['trust']['heading'] ?? ''))));
-    $showPillars = ($sections['pillars']['is_visible'] ?? true) && (!$isToolPage || !empty(trim((string) ($sections['pillars']['items'][0]['title'] ?? ''))) || !empty(trim((string) ($sections['banner']['heading'] ?? ''))));
+    $showPillarsStrip = ($sections['pillars']['is_visible'] ?? true) && (!$isToolPage || !empty(trim((string) ($sections['pillars']['items'][0]['title'] ?? ''))));
+    $showBanner = ($sections['pillars']['is_visible'] ?? true) && (!$isToolPage || !empty(trim((string) ($sections['banner']['heading'] ?? ''))));
 
     $rawHeroImg = trim((string) ($heroContent['image'] ?? ($heroContent['images'][0]['url'] ?? '')));
     $heroImgSrc = $rawHeroImg !== '' ? (str_starts_with($rawHeroImg, 'http') ? $rawHeroImg : asset(ltrim($rawHeroImg, '/'))) : '';
 
     $pageTitle = $page->page_name ?: $page->title;
     $heroTitle = $heroContent['title'] ?? ($heroContent['heading'] ?? $pageTitle);
-    $heroSubtitle = $heroContent['subtitle'] ?? 'PREMIER ADVISORY DISCIPLINE';
+    $heroSubtitle = $heroContent['subtitle'] ?? ($isToolPage ? '' : 'PREMIER ADVISORY DISCIPLINE');
     $heroBody = $heroContent['body'] ?? '';
-    $primaryBtnText = $heroContent['buttonText'] ?? 'BOOK CONSULTATION';
+    $primaryBtnText = $heroContent['buttonText'] ?? ($isToolPage ? '' : 'BOOK CONSULTATION');
     $primaryBtnUrl = $heroContent['buttonUrl'] ?? '#booking-modal';
-    $secondaryBtnText = $heroContent['secondaryButtonText'] ?? 'VIEW OPPORTUNITIES';
+    $secondaryBtnText = $heroContent['secondaryButtonText'] ?? ($isToolPage ? '' : 'VIEW OPPORTUNITIES');
     $secondaryBtnUrl = $heroContent['secondaryButtonUrl'] ?? '/opportunities';
 
     // Section 2: Process (4 steps)
@@ -119,7 +120,11 @@
             <nav class="flex items-center gap-2 text-xs font-inter tracking-wider uppercase text-[#858585]">
                 <a href="{{ route('home') }}" class="hover:text-[#BFA16A] transition-colors">Home</a>
                 <span>/</span>
-                <a href="{{ route('services') }}" class="hover:text-[#BFA16A] transition-colors">Services</a>
+                @if($isToolPage)
+                    <a href="{{ route('tools') }}" class="hover:text-[#BFA16A] transition-colors">Tools</a>
+                @else
+                    <a href="{{ route('services') }}" class="hover:text-[#BFA16A] transition-colors">Services</a>
+                @endif
                 <span>/</span>
                 <span class="text-[#BFA16A] font-semibold truncate">{{ $pageTitle }}</span>
             </nav>
@@ -142,24 +147,30 @@
                 </div>
             @endif
 
+            @if(!empty(trim($primaryBtnText)) || !empty(trim($secondaryBtnText)))
             <div class="flex flex-wrap items-center gap-4 pt-2">
-                @if($primaryBtnUrl === '#booking-modal' || str_contains($primaryBtnUrl, 'modal'))
-                    <button type="button" onclick="window.openBookingModal()"
-                        class="px-7 py-3.5 rounded-[4px] bg-gradient-to-r from-[#C5A47E] to-[#B89562] hover:from-[#B89562] hover:to-[#A58352] text-white font-poppins font-medium text-xs tracking-wider uppercase shadow-sm transition-all duration-300 cursor-pointer">
-                        {{ $primaryBtnText }}
-                    </button>
-                @else
-                    <a href="{{ $primaryBtnUrl }}"
-                        class="px-7 py-3.5 rounded-[4px] bg-gradient-to-r from-[#C5A47E] to-[#B89562] hover:from-[#B89562] hover:to-[#A58352] text-white font-poppins font-medium text-xs tracking-wider uppercase shadow-sm transition-all duration-300">
-                        {{ $primaryBtnText }}
-                    </a>
+                @if(!empty(trim($primaryBtnText)))
+                    @if($primaryBtnUrl === '#booking-modal' || str_contains($primaryBtnUrl, 'modal'))
+                        <button type="button" onclick="window.openBookingModal()"
+                            class="px-7 py-3.5 rounded-[4px] bg-gradient-to-r from-[#C5A47E] to-[#B89562] hover:from-[#B89562] hover:to-[#A58352] text-white font-poppins font-medium text-xs tracking-wider uppercase shadow-sm transition-all duration-300 cursor-pointer">
+                            {{ $primaryBtnText }}
+                        </button>
+                    @else
+                        <a href="{{ $primaryBtnUrl }}"
+                            class="px-7 py-3.5 rounded-[4px] bg-gradient-to-r from-[#C5A47E] to-[#B89562] hover:from-[#B89562] hover:to-[#A58352] text-white font-poppins font-medium text-xs tracking-wider uppercase shadow-sm transition-all duration-300">
+                            {{ $primaryBtnText }}
+                        </a>
+                    @endif
                 @endif
 
-                <a href="{{ $secondaryBtnUrl }}"
-                    class="px-7 py-3.5 rounded-[4px] bg-white border border-[#E8E3DA] hover:border-[#BFA16A] text-[#1C1B1A] hover:text-[#BFA16A] font-poppins font-medium text-xs tracking-wider uppercase transition-all duration-300">
-                    {{ $secondaryBtnText }}
-                </a>
+                @if(!empty(trim($secondaryBtnText)))
+                    <a href="{{ $secondaryBtnUrl }}"
+                        class="px-7 py-3.5 rounded-[4px] bg-white border border-[#E8E3DA] hover:border-[#BFA16A] text-[#1C1B1A] hover:text-[#BFA16A] font-poppins font-medium text-xs tracking-wider uppercase transition-all duration-300">
+                        {{ $secondaryBtnText }}
+                    </a>
+                @endif
             </div>
+            @endif
         </div>
     </div>
 </section>
@@ -353,7 +364,7 @@
 @endif
 
 <!-- 5. THREE TRUST PILLARS STRIP -->
-@if($showPillars)
+@if($showPillarsStrip)
 <section class="w-full bg-white py-14 sm:py-16 border-b border-[#E8E3DA]">
     <div class="max-w-[1440px] mx-auto px-6 sm:px-12 lg:px-16 xl:px-20">
         <div class="grid grid-cols-1 md:grid-cols-3 gap-8 text-center">
@@ -379,8 +390,10 @@
         </div>
     </div>
 </section>
+@endif
 
 <!-- 6. GOLD CONSULTATION BANNER (WITH BACKGROUND IMAGE & GOLD TINT) -->
+@if($showBanner)
 <section class="relative w-full py-16 sm:py-20 bg-[#9E8250] text-white overflow-hidden">
     @if($bannerImgSrc !== '')
         <img src="{{ $bannerImgSrc }}" alt="{{ \App\Providers\AppServiceProvider::imgAlt($bannerImgSrc) }}" class="absolute inset-0 w-full h-full object-cover object-center" width="800" height="600" loading="lazy">

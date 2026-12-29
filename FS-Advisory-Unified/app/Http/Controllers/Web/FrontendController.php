@@ -128,7 +128,8 @@ class FrontendController extends Controller
 
     public function tools()
     {
-        if ((!Page::where('id', 'core-tools')->exists() || !\App\Models\PageBlock::where('id', 'tools-banner')->exists()) && class_exists(\Database\Seeders\ToolsMainPageSeeder::class)) {
+        $toolsPageExists = Page::where('id', 'core-tools')->orWhere('slug', 'tools')->exists();
+        if (!$toolsPageExists && class_exists(\Database\Seeders\ToolsMainPageSeeder::class)) {
             (new \Database\Seeders\ToolsMainPageSeeder())->run();
         }
 

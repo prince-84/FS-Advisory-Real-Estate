@@ -10,23 +10,26 @@ class ToolsMainPageSeeder extends Seeder
 {
     public function run(): void
     {
-        $page = Page::updateOrCreate(
-            ['id' => 'core-tools'],
-            [
-                'page_name' => 'Tools',
-                'title' => 'Dubai Property Calculators and Checkers',
-                'slug' => 'tools',
-                'status' => 'Published',
-                'template' => 'Tools',
-                'is_fixed' => true,
-                'author' => 'Faraz Shafi',
-                'last_edited' => '2026-12-28 00:00:00',
-                'meta_title' => 'Dubai Property Calculators and Checkers 2027 | FS Advisory',
-                'meta_description' => 'Free Dubai property calculators and checkers: rent increase, buying cost, Golden Visa, net rent, escrow and Oqood checks with clear answers before you pay.',
-                'meta_keywords' => 'dubai property calculators, dubai rent increase calculator, dubai buying cost calculator, golden visa checker dubai',
-                'canonical_url' => 'https://fsadvisory.ae/tools',
-            ]
-        );
+        $page = Page::where('id', 'core-tools')->orWhere('slug', 'tools')->first();
+        $pageData = [
+            'page_name' => 'Tools',
+            'title' => 'Dubai Property Calculators and Checkers',
+            'slug' => 'tools',
+            'status' => 'Published',
+            'template' => 'Tools',
+            'is_fixed' => true,
+            'author' => 'Faraz Shafi',
+            'last_edited' => '2026-12-28 00:00:00',
+            'meta_title' => 'Dubai Property Calculators and Checkers 2027 | FS Advisory',
+            'meta_description' => 'Free Dubai property calculators and checkers: rent increase, buying cost, Golden Visa, net rent, escrow and Oqood checks with clear answers before you pay.',
+            'meta_keywords' => 'dubai property calculators, dubai rent increase calculator, dubai buying cost calculator, golden visa checker dubai',
+            'canonical_url' => 'https://fsadvisory.ae/tools',
+        ];
+        if ($page) {
+            $page->update($pageData);
+        } else {
+            $page = Page::create(array_merge(['id' => 'core-tools'], $pageData));
+        }
 
         $longContentHtml = <<<'HTML'
 <p>Every Dubai property decision has a number behind it. Rent increase, buying cost, Golden Visa value, net rent after service charges, or the cash you keep when you sell. These free calculators and checkers give you that number first, before you sign, pay or accept an offer.</p>
