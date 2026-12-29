@@ -14,10 +14,11 @@
     $eRoute = $cfg['routePrefix'];
     $eUrl = $cfg['urlPrefix'];
     $isEdit = !empty($page->id);
+    $isToolCreate = !$isEdit && ($eLabel === 'Tool');
     $actionUrl = $isEdit ? route($eRoute . '.update', $page->id) : route($eRoute . '.store');
-    $heroCleanImage = ltrim($hero['image'] ?? ($hero['images'][0]['url'] ?? 'servicehero.png'), '/');
-    $heroExistingImage = $hero['image'] ?? ($hero['images'][0]['url'] ?? '/servicehero.png');
-    $heroPreviewSrc = !empty($heroCleanImage) ? (str_starts_with($heroExistingImage, 'http') ? $heroExistingImage : asset($heroCleanImage)) : asset('servicehero.png');
+    $heroCleanImage = ltrim($hero['image'] ?? ($hero['images'][0]['url'] ?? ($isToolCreate ? '' : 'servicehero.png')), '/');
+    $heroExistingImage = $hero['image'] ?? ($hero['images'][0]['url'] ?? ($isToolCreate ? '' : '/servicehero.png'));
+    $heroPreviewSrc = !empty($heroCleanImage) ? (str_starts_with($heroExistingImage, 'http') ? $heroExistingImage : asset($heroCleanImage)) : ($isToolCreate ? '' : asset('servicehero.png'));
 @endphp
 
 @section('title', ($isEdit ? 'Edit ' . $eLabel . ': ' . $page->title : 'Create New ' . $eLabel . ' Page'))
@@ -26,6 +27,65 @@
 @section('content')
 
 <style>
+    /* Pill Toggle Switch (Matching Pages Editor) */
+    .fs-toggle-wrap {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        padding: 6px 12px;
+        background: #FAF8F5;
+        border: 1px solid #E8E4DC;
+        border-radius: 8px;
+        user-select: none;
+    }
+    .fs-toggle-switch {
+        position: relative;
+        display: inline-block;
+        width: 42px;
+        height: 22px;
+        cursor: pointer;
+        margin: 0;
+        flex-shrink: 0;
+    }
+    .fs-toggle-switch input {
+        opacity: 0 !important;
+        width: 0 !important;
+        height: 0 !important;
+        position: absolute !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        pointer-events: none !important;
+    }
+    .fs-toggle-slider {
+        position: absolute;
+        cursor: pointer;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background-color: #D1D5DB;
+        transition: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        border-radius: 22px;
+    }
+    .fs-toggle-slider:before {
+        position: absolute;
+        content: "";
+        height: 16px;
+        width: 16px;
+        left: 3px;
+        bottom: 3px;
+        background-color: white;
+        transition: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        border-radius: 50%;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.25);
+    }
+    .fs-toggle-switch input:checked + .fs-toggle-slider {
+        background-color: #10B981;
+    }
+    .fs-toggle-switch input:checked + .fs-toggle-slider:before {
+        transform: translateX(20px);
+    }
+
     /* Main Solid Flexbox Vertical Tabs Layout */
     .admin-tabs-layout {
         display: flex;
@@ -599,7 +659,14 @@
                         </div>
                         <p class="text-xs text-[#8C877F]">Top split luxury banner with headline, subtitle, lead paragraph, CTA buttons, and dedicated image upload.</p>
                     </div>
-                    <span class="text-[10px] uppercase font-semibold text-[#9E7B3B] bg-[#FAF5EC] px-2.5 py-1 rounded border border-[#EADBCA]">Hero Banner</span>
+                    <label class="fs-toggle-wrap cursor-pointer" title="Toggle Hero section visibility on live page">
+                        <span class="fs-toggle-switch">
+                            <input type="hidden" name="hero_is_visible" value="0">
+                            <input type="checkbox" name="hero_is_visible" value="1" {{ ($hero['is_visible'] ?? true) ? 'checked' : '' }}>
+                            <span class="fs-toggle-slider"></span>
+                        </span>
+                        <span class="text-xs font-medium text-[#4B4845]">Visible on Page</span>
+                    </label>
                 </div>
 
                 <div class="admin-form-row">
@@ -713,7 +780,8 @@
                         <input
                             type="text"
                             name="hero_button_text"
-                            value="{{ old('hero_button_text', $hero['buttonText'] ?? 'BOOK STRATEGY SESSION') }}"
+                            value="{{ old('hero_button_text', $hero['buttonText'] ?? ($isToolCreate ? '' : 'BOOK STRATEGY SESSION')) }}"
+                            placeholder="{{ $isToolCreate ? 'Optional primary button text' : '' }}"
                             class="w-full px-4 py-2.5 rounded-[8px] border border-[#DCD6CC] text-xs font-medium text-[#1C1B1A] focus:outline-none focus:border-[#BFA16A]"
                         />
                     </div>
@@ -725,7 +793,8 @@
                         <input
                             type="text"
                             name="hero_button_url"
-                            value="{{ old('hero_button_url', $hero['buttonUrl'] ?? '#booking-modal') }}"
+                            value="{{ old('hero_button_url', $hero['buttonUrl'] ?? ($isToolCreate ? '' : '#booking-modal')) }}"
+                            placeholder="{{ $isToolCreate ? 'Optional e.g. #booking-modal' : '' }}"
                             class="w-full px-4 py-2.5 rounded-[8px] border border-[#DCD6CC] text-xs font-mono text-[#1C1B1A] focus:outline-none focus:border-[#BFA16A]"
                         />
                     </div>
@@ -739,7 +808,8 @@
                         <input
                             type="text"
                             name="hero_secondary_button_text"
-                            value="{{ old('hero_secondary_button_text', $hero['secondaryButtonText'] ?? ($cfg['defaultSecondaryText'] ?? 'EXPLORE SERVICES')) }}"
+                            value="{{ old('hero_secondary_button_text', $hero['secondaryButtonText'] ?? ($isToolCreate ? '' : ($cfg['defaultSecondaryText'] ?? 'EXPLORE SERVICES'))) }}"
+                            placeholder="{{ $isToolCreate ? 'Optional secondary button text' : '' }}"
                             class="w-full px-4 py-2.5 rounded-[8px] border border-[#DCD6CC] text-xs font-medium text-[#1C1B1A] focus:outline-none focus:border-[#BFA16A]"
                         />
                     </div>
@@ -751,7 +821,8 @@
                         <input
                             type="text"
                             name="hero_secondary_button_url"
-                            value="{{ old('hero_secondary_button_url', $hero['secondaryButtonUrl'] ?? ($cfg['defaultSecondaryUrl'] ?? '/services')) }}"
+                            value="{{ old('hero_secondary_button_url', $hero['secondaryButtonUrl'] ?? ($isToolCreate ? '' : ($cfg['defaultSecondaryUrl'] ?? '/services'))) }}"
+                            placeholder="{{ $isToolCreate ? 'Optional e.g. /tools' : '' }}"
                             class="w-full px-4 py-2.5 rounded-[8px] border border-[#DCD6CC] text-xs font-mono text-[#1C1B1A] focus:outline-none focus:border-[#BFA16A]"
                         />
                     </div>
@@ -791,7 +862,14 @@
                         </div>
                         <p class="text-xs text-[#8C877F]">Comprehensive rich-text article editor with inline images, headers, lists, and formatted tables.</p>
                     </div>
-                    <span class="text-[10px] uppercase font-semibold text-[#9E7B3B] bg-[#FAF5EC] px-2.5 py-1 rounded border border-[#EADBCA]">Rich Editor</span>
+                    <label class="fs-toggle-wrap cursor-pointer" title="Toggle Content Editor section visibility on live page">
+                        <span class="fs-toggle-switch">
+                            <input type="hidden" name="content_is_visible" value="0">
+                            <input type="checkbox" name="content_is_visible" value="1" {{ ($contentBlock['is_visible'] ?? true) ? 'checked' : '' }}>
+                            <span class="fs-toggle-slider"></span>
+                        </span>
+                        <span class="text-xs font-medium text-[#4B4845]">Visible on Page</span>
+                    </label>
                 </div>
 
                 <div class="admin-form-row">
@@ -802,7 +880,7 @@
                         <input
                             type="text"
                             name="content_title"
-                            value="{{ old('content_title', $contentBlock['title'] ?? ($contentBlock['heading'] ?? 'Overview & Strategic Methodology')) }}"
+                            value="{{ old('content_title', $contentBlock['title'] ?? ($contentBlock['heading'] ?? ($isToolCreate ? '' : 'Overview & Strategic Methodology'))) }}"
                             placeholder="e.g. Overview & Strategic Methodology"
                             class="w-full px-4 py-2.5 rounded-[8px] border border-[#DCD6CC] text-sm text-[#1C1B1A] focus:outline-none focus:border-[#BFA16A]"
                         />
@@ -815,7 +893,7 @@
                         <input
                             type="text"
                             name="content_subtitle"
-                            value="{{ old('content_subtitle', $contentBlock['subtitle'] ?? 'IN-DEPTH ADVISORY SCOPE') }}"
+                            value="{{ old('content_subtitle', $contentBlock['subtitle'] ?? ($isToolCreate ? '' : 'IN-DEPTH ADVISORY SCOPE')) }}"
                             placeholder="e.g. IN-DEPTH ADVISORY SCOPE"
                             class="w-full px-4 py-2.5 rounded-[8px] border border-[#DCD6CC] text-sm text-[#1C1B1A] focus:outline-none focus:border-[#BFA16A]"
                         />
@@ -869,28 +947,46 @@
             @php
                 $svcSections = is_array($contentBlock['sections'] ?? null) ? $contentBlock['sections'] : [];
                 $procSec = $svcSections['process'] ?? [];
-                $procItems = !empty($procSec['items']) ? $procSec['items'] : [
+                $procItems = !empty($procSec['items']) ? $procSec['items'] : ($isToolCreate ? [
+                    ['step' => '01', 'title' => '', 'text' => ''],
+                    ['step' => '02', 'title' => '', 'text' => ''],
+                    ['step' => '03', 'title' => '', 'text' => ''],
+                    ['step' => '04', 'title' => '', 'text' => ''],
+                ] : [
                     ['step' => '01', 'title' => 'Consultation', 'text' => 'We understand your budget, purpose and preferred locations.'],
                     ['step' => '02', 'title' => 'Strategy & Search', 'text' => 'We shortlist verified options that match your criteria.'],
                     ['step' => '03', 'title' => 'Due Diligence', 'text' => 'We check title, developer track record and true market value.'],
                     ['step' => '04', 'title' => 'Execution & Handover', 'text' => 'We coordinate documentation, terms and ongoing support.'],
-                ];
+                ]);
                 $covSec = $svcSections['coverage'] ?? [];
-                $covItems = !empty($covSec['items']) ? $covSec['items'] : [
+                $covItems = !empty($covSec['items']) ? $covSec['items'] : ($isToolCreate ? [
+                    ['title' => '', 'text' => ''],
+                    ['title' => '', 'text' => ''],
+                    ['title' => '', 'text' => ''],
+                    ['title' => '', 'text' => ''],
+                ] : [
                     ['title' => 'Strategic Advisory', 'text' => 'Finding and securing the right solution at the right terms.'],
                     ['title' => 'Documentation & Filing', 'text' => 'Preparing and verifying every legal and regulatory paper.'],
                     ['title' => 'Coordination & Liaison', 'text' => 'Direct representation with authorities, developers and banks.'],
                     ['title' => 'Due Diligence', 'text' => 'Verifying title, ownership and compliance before you commit.'],
-                ];
+                ]);
                 $trSec = $svcSections['trust'] ?? [];
-                $trStats = !empty($trSec['stats']) ? $trSec['stats'] : [
+                $trStats = !empty($trSec['stats']) ? $trSec['stats'] : ($isToolCreate ? [
+                    ['figure' => '', 'label' => ''],
+                    ['figure' => '', 'label' => ''],
+                    ['figure' => '', 'label' => ''],
+                ] : [
                     ['figure' => '250+', 'label' => 'Properties Advised'],
                     ['figure' => '98%', 'label' => 'Client Satisfaction'],
                     ['figure' => '12+', 'label' => 'Combined Experience'],
-                ];
+                ]);
                 $trImg = trim((string) ($trSec['image'] ?? ''));
                 $pilSec = $svcSections['pillars'] ?? [];
-                $defaultPilItems = [
+                $defaultPilItems = $isToolCreate ? [
+                    ['title' => '', 'text' => ''],
+                    ['title' => '', 'text' => ''],
+                    ['title' => '', 'text' => ''],
+                ] : [
                     ['title' => 'No Sales Pressure', 'text' => 'We advise, we don’t push'],
                     ['title' => 'Verified Options Only', 'text' => 'Every detail is checked'],
                     ['title' => 'Ongoing Support', 'text' => 'We stay with you post-completion'],
@@ -904,14 +1000,24 @@
             @endphp
             <!-- PANEL 3: OUR PROCESS (4 STEP CARDS) -->
             <div id="tab-svc-process" class="svc-tab-panel hidden bg-white border border-[#E8E4DC] rounded-[10px] p-6 sm:p-8 shadow-[0_2px_8px_rgba(0,0,0,0.02)] space-y-6">
-                <div class="border-b border-[#E8E4DC] pb-4">
-                    <h3 class="font-playfair text-xl font-normal text-[#1C1B1A]">#3. Our Process (4 Step Cards)</h3>
-                    <p class="text-xs text-[#8C877F] mt-1">Edit the 4 numbered process steps shown right below the Hero section.</p>
+                <div class="border-b border-[#E8E4DC] pb-4 flex items-center justify-between gap-4">
+                    <div>
+                        <h3 class="font-playfair text-xl font-normal text-[#1C1B1A]">#3. Our Process (4 Step Cards)</h3>
+                        <p class="text-xs text-[#8C877F] mt-1">Edit the 4 numbered process steps shown right below the Hero section.</p>
+                    </div>
+                    <label class="fs-toggle-wrap cursor-pointer">
+                        <span class="fs-toggle-switch">
+                            <input type="hidden" name="sections[process][is_visible]" value="0">
+                            <input type="checkbox" name="sections[process][is_visible]" value="1" {{ ($procSec['is_visible'] ?? true) ? 'checked' : '' }}>
+                            <span class="fs-toggle-slider"></span>
+                        </span>
+                        <span class="text-xs font-medium text-[#4B4845]">Visible on Page</span>
+                    </label>
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                    <input type="text" name="sections[process][eyebrow]" value="{{ $procSec['eyebrow'] ?? 'How We Help' }}" placeholder="Eyebrow" class="px-3 py-2 rounded-[6px] bg-[#FAF8F5] border border-[#DCD6CC] text-xs">
-                    <input type="text" name="sections[process][heading]" value="{{ $procSec['heading'] ?? ('Our ' . ($page->title ?? 'Service') . ' Process') }}" placeholder="Heading" class="px-3 py-2 rounded-[6px] bg-[#FAF8F5] border border-[#DCD6CC] text-xs font-semibold">
-                    <input type="text" name="sections[process][subtitle]" value="{{ $procSec['subtitle'] ?? 'A clear, structured path from your first enquiry to keys in hand and beyond.' }}" placeholder="Subtitle" class="px-3 py-2 rounded-[6px] bg-[#FAF8F5] border border-[#DCD6CC] text-xs">
+                    <input type="text" name="sections[process][eyebrow]" value="{{ $procSec['eyebrow'] ?? ($isToolCreate ? '' : 'How We Help') }}" placeholder="Eyebrow" class="px-3 py-2 rounded-[6px] bg-[#FAF8F5] border border-[#DCD6CC] text-xs">
+                    <input type="text" name="sections[process][heading]" value="{{ $procSec['heading'] ?? ($isToolCreate ? '' : ('Our ' . ($page->title ?? 'Service') . ' Process')) }}" placeholder="Heading" class="px-3 py-2 rounded-[6px] bg-[#FAF8F5] border border-[#DCD6CC] text-xs font-semibold">
+                    <input type="text" name="sections[process][subtitle]" value="{{ $procSec['subtitle'] ?? ($isToolCreate ? '' : 'A clear, structured path from your first enquiry to keys in hand and beyond.') }}" placeholder="Subtitle" class="px-3 py-2 rounded-[6px] bg-[#FAF8F5] border border-[#DCD6CC] text-xs">
                 </div>
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     @foreach($procItems as $pIdx => $pIt)
@@ -928,14 +1034,24 @@
 
             <!-- PANEL 4: WHAT WE COVER (4 SCOPE CARDS) -->
             <div id="tab-svc-coverage" class="svc-tab-panel hidden bg-white border border-[#E8E4DC] rounded-[10px] p-6 sm:p-8 shadow-[0_2px_8px_rgba(0,0,0,0.02)] space-y-6">
-                <div class="border-b border-[#E8E4DC] pb-4">
-                    <h3 class="font-playfair text-xl font-normal text-[#1C1B1A]">#4. What We Cover (4 Cards)</h3>
-                    <p class="text-xs text-[#8C877F] mt-1">Edit the 4 service scope cards displayed in the What We Cover section.</p>
+                <div class="border-b border-[#E8E4DC] pb-4 flex items-center justify-between gap-4">
+                    <div>
+                        <h3 class="font-playfair text-xl font-normal text-[#1C1B1A]">#4. What We Cover (4 Cards)</h3>
+                        <p class="text-xs text-[#8C877F] mt-1">Edit the 4 service scope cards displayed in the What We Cover section.</p>
+                    </div>
+                    <label class="fs-toggle-wrap cursor-pointer">
+                        <span class="fs-toggle-switch">
+                            <input type="hidden" name="sections[coverage][is_visible]" value="0">
+                            <input type="checkbox" name="sections[coverage][is_visible]" value="1" {{ ($covSec['is_visible'] ?? true) ? 'checked' : '' }}>
+                            <span class="fs-toggle-slider"></span>
+                        </span>
+                        <span class="text-xs font-medium text-[#4B4845]">Visible on Page</span>
+                    </label>
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                    <input type="text" name="sections[coverage][eyebrow]" value="{{ $covSec['eyebrow'] ?? 'What We Cover' }}" placeholder="Eyebrow" class="px-3 py-2 rounded-[6px] bg-[#FAF8F5] border border-[#DCD6CC] text-xs">
-                    <input type="text" name="sections[coverage][heading]" value="{{ $covSec['heading'] ?? ('Our ' . ($page->title ?? 'Service') . ' Services') }}" placeholder="Heading" class="px-3 py-2 rounded-[6px] bg-[#FAF8F5] border border-[#DCD6CC] text-xs font-semibold">
-                    <input type="text" name="sections[coverage][subtitle]" value="{{ $covSec['subtitle'] ?? 'Independent advice and structured execution at every stage.' }}" placeholder="Subtitle" class="px-3 py-2 rounded-[6px] bg-[#FAF8F5] border border-[#DCD6CC] text-xs">
+                    <input type="text" name="sections[coverage][eyebrow]" value="{{ $covSec['eyebrow'] ?? ($isToolCreate ? '' : 'What We Cover') }}" placeholder="Eyebrow" class="px-3 py-2 rounded-[6px] bg-[#FAF8F5] border border-[#DCD6CC] text-xs">
+                    <input type="text" name="sections[coverage][heading]" value="{{ $covSec['heading'] ?? ($isToolCreate ? '' : ('Our ' . ($page->title ?? 'Service') . ' Services')) }}" placeholder="Heading" class="px-3 py-2 rounded-[6px] bg-[#FAF8F5] border border-[#DCD6CC] text-xs font-semibold">
+                    <input type="text" name="sections[coverage][subtitle]" value="{{ $covSec['subtitle'] ?? ($isToolCreate ? '' : 'Independent advice and structured execution at every stage.') }}" placeholder="Subtitle" class="px-3 py-2 rounded-[6px] bg-[#FAF8F5] border border-[#DCD6CC] text-xs">
                 </div>
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     @foreach($covItems as $cIdx => $cIt)
@@ -949,16 +1065,26 @@
 
             <!-- PANEL 5: WHY PROPERTY OWNERS TRUST US -->
             <div id="tab-svc-trust" class="svc-tab-panel hidden bg-white border border-[#E8E4DC] rounded-[10px] p-6 sm:p-8 shadow-[0_2px_8px_rgba(0,0,0,0.02)] space-y-6">
-                <div class="border-b border-[#E8E4DC] pb-4">
-                    <h3 class="font-playfair text-xl font-normal text-[#1C1B1A]">#5. Why Property Owners Trust Us</h3>
-                    <p class="text-xs text-[#8C877F] mt-1">Edit the split stats section, copy, CTA button, and right-side showcase image.</p>
+                <div class="border-b border-[#E8E4DC] pb-4 flex items-center justify-between gap-4">
+                    <div>
+                        <h3 class="font-playfair text-xl font-normal text-[#1C1B1A]">#5. Why Property Owners Trust Us</h3>
+                        <p class="text-xs text-[#8C877F] mt-1">Edit the split stats section, copy, CTA button, and right-side showcase image.</p>
+                    </div>
+                    <label class="fs-toggle-wrap cursor-pointer">
+                        <span class="fs-toggle-switch">
+                            <input type="hidden" name="sections[trust][is_visible]" value="0">
+                            <input type="checkbox" name="sections[trust][is_visible]" value="1" {{ ($trSec['is_visible'] ?? true) ? 'checked' : '' }}>
+                            <span class="fs-toggle-slider"></span>
+                        </span>
+                        <span class="text-xs font-medium text-[#4B4845]">Visible on Page</span>
+                    </label>
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <input type="text" name="sections[trust][eyebrow]" value="{{ $trSec['eyebrow'] ?? 'Why Property Owners Trust Us' }}" placeholder="Eyebrow" class="px-3 py-2 rounded-[6px] bg-[#FAF8F5] border border-[#DCD6CC] text-xs">
-                    <input type="text" name="sections[trust][buttonText]" value="{{ $trSec['buttonText'] ?? 'Book Strategy Session' }}" placeholder="Button Text" class="px-3 py-2 rounded-[6px] bg-[#FAF8F5] border border-[#DCD6CC] text-xs">
+                    <input type="text" name="sections[trust][eyebrow]" value="{{ $trSec['eyebrow'] ?? ($isToolCreate ? '' : 'Why Property Owners Trust Us') }}" placeholder="Eyebrow" class="px-3 py-2 rounded-[6px] bg-[#FAF8F5] border border-[#DCD6CC] text-xs">
+                    <input type="text" name="sections[trust][buttonText]" value="{{ $trSec['buttonText'] ?? ($isToolCreate ? '' : 'Book Strategy Session') }}" placeholder="Button Text" class="px-3 py-2 rounded-[6px] bg-[#FAF8F5] border border-[#DCD6CC] text-xs">
                 </div>
-                <input type="text" name="sections[trust][heading]" value="{{ $trSec['heading'] ?? 'Every recommendation is independent, never commission driven.' }}" placeholder="Heading" class="w-full px-3 py-2 rounded-[6px] bg-[#FAF8F5] border border-[#DCD6CC] text-xs font-semibold">
-                <textarea name="sections[trust][body]" rows="3" class="w-full px-3 py-2 rounded-[6px] bg-[#FAF8F5] border border-[#DCD6CC] text-xs">{{ $trSec['body'] ?? 'We don’t work for a developer or a listing — we work for you. Every option we bring you has been checked against the market, not just the brochure.' }}</textarea>
+                <input type="text" name="sections[trust][heading]" value="{{ $trSec['heading'] ?? ($isToolCreate ? '' : 'Every recommendation is independent, never commission driven.') }}" placeholder="Heading" class="w-full px-3 py-2 rounded-[6px] bg-[#FAF8F5] border border-[#DCD6CC] text-xs font-semibold">
+                <textarea name="sections[trust][body]" rows="3" placeholder="Body description" class="w-full px-3 py-2 rounded-[6px] bg-[#FAF8F5] border border-[#DCD6CC] text-xs">{{ $trSec['body'] ?? ($isToolCreate ? '' : 'We don’t work for a developer or a listing — we work for you. Every option we bring you has been checked against the market, not just the brochure.') }}</textarea>
 
                 <div class="flex flex-col sm:flex-row items-start sm:items-center gap-3 bg-[#FAF8F5] p-4 rounded-[8px] border border-[#E8E4DC]">
                     <div class="w-24 h-16 rounded border border-[#DCD6CC] bg-white overflow-hidden shrink-0 flex items-center justify-center">
@@ -986,9 +1112,19 @@
 
             <!-- PANEL 6: TRUST PILLARS & GOLD CONSULTATION BANNER -->
             <div id="tab-svc-pillars" class="svc-tab-panel hidden bg-white border border-[#E8E4DC] rounded-[10px] p-6 sm:p-8 shadow-[0_2px_8px_rgba(0,0,0,0.02)] space-y-6">
-                <div class="border-b border-[#E8E4DC] pb-4">
-                    <h3 class="font-playfair text-xl font-normal text-[#1C1B1A]">#6. Trust Pillars &amp; Gold Consultation Banner</h3>
-                    <p class="text-xs text-[#8C877F] mt-1">Edit the 3 trust pillars strip and the full-width gold consultation banner.</p>
+                <div class="border-b border-[#E8E4DC] pb-4 flex items-center justify-between gap-4">
+                    <div>
+                        <h3 class="font-playfair text-xl font-normal text-[#1C1B1A]">#6. Trust Pillars &amp; Gold Consultation Banner</h3>
+                        <p class="text-xs text-[#8C877F] mt-1">Edit the 3 trust pillars strip and the full-width gold consultation banner.</p>
+                    </div>
+                    <label class="fs-toggle-wrap cursor-pointer">
+                        <span class="fs-toggle-switch">
+                            <input type="hidden" name="sections[pillars][is_visible]" value="0">
+                            <input type="checkbox" name="sections[pillars][is_visible]" value="1" {{ ($pilSec['is_visible'] ?? true) ? 'checked' : '' }}>
+                            <span class="fs-toggle-slider"></span>
+                        </span>
+                        <span class="text-xs font-medium text-[#4B4845]">Visible on Page</span>
+                    </label>
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     @foreach($pilItems as $pilIdx => $pil)
@@ -1001,9 +1137,9 @@
                 <div class="bg-[#FAF8F5] border border-[#E8E4DC] rounded-[8px] p-4 space-y-3">
                     <h4 class="text-xs font-bold uppercase tracking-wider text-[#9E7B3B]">Gold Consultation Banner</h4>
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                        <input type="text" name="sections[banner][heading]" value="{{ $banSec['heading'] ?? 'Ready to make your next property move?' }}" placeholder="Banner Heading" class="px-3 py-2 rounded-[6px] bg-white border border-[#DCD6CC] text-xs font-semibold">
-                        <input type="text" name="sections[banner][subtitle]" value="{{ $banSec['subtitle'] ?? 'Book a one-on-one strategy session with our advisory team.' }}" placeholder="Banner Subtitle" class="px-3 py-2 rounded-[6px] bg-white border border-[#DCD6CC] text-xs">
-                        <input type="text" name="sections[banner][buttonText]" value="{{ $banSec['buttonText'] ?? 'Book Strategy Session' }}" placeholder="Banner Button" class="px-3 py-2 rounded-[6px] bg-white border border-[#DCD6CC] text-xs">
+                        <input type="text" name="sections[banner][heading]" value="{{ $banSec['heading'] ?? ($isToolCreate ? '' : 'Ready to make your next property move?') }}" placeholder="Banner Heading" class="px-3 py-2 rounded-[6px] bg-white border border-[#DCD6CC] text-xs font-semibold">
+                        <input type="text" name="sections[banner][subtitle]" value="{{ $banSec['subtitle'] ?? ($isToolCreate ? '' : 'Book a one-on-one strategy session with our advisory team.') }}" placeholder="Banner Subtitle" class="px-3 py-2 rounded-[6px] bg-white border border-[#DCD6CC] text-xs">
+                        <input type="text" name="sections[banner][buttonText]" value="{{ $banSec['buttonText'] ?? ($isToolCreate ? '' : 'Book Strategy Session') }}" placeholder="Banner Button" class="px-3 py-2 rounded-[6px] bg-white border border-[#DCD6CC] text-xs">
                     </div>
                     @php $banImg = trim((string) ($banSec['image'] ?? '')); @endphp
                     <div class="flex flex-col sm:flex-row items-start sm:items-center gap-3 bg-white p-3 rounded-[6px] border border-[#E8E4DC]">

@@ -8,12 +8,15 @@
         $stepsBlock = $blocks['ServicesStepsSection'] ?? $blocks['tools-steps'] ?? [];
         $stepsBlockModel = $page?->blocks->firstWhere('section_key', 'ServicesStepsSection') ?? $page?->blocks->firstWhere('id', 'tools-steps');
         $showStepsBlock = !$stepsBlockModel || $stepsBlockModel->is_visible !== false;
-        $trustSec = $disciplines['trust'] ?? [];
-        $pillarItems = $disciplines['pillars'] ?? [];
+
+        $diffBlock = $blocks['ServicesDifferenceSection'] ?? $blocks['tools-difference'] ?? [];
+        $diffBlockModel = $page?->blocks->firstWhere('section_key', 'ServicesDifferenceSection') ?? $page?->blocks->firstWhere('id', 'tools-difference');
+        $showDiffBlock = !$diffBlockModel || $diffBlockModel->is_visible !== false;
+
         $coverItems = $disciplines['items'] ?? [];
     @endphp
 
-    <!-- 1. TOOLS HERO -->
+    <!-- 1. TOOLS HERO (Same structure as Services Hero) -->
     <section class="relative w-full min-h-[85vh] flex items-center overflow-hidden bg-[#F9F7F2]">
         <div class="absolute inset-y-0 right-0 w-full lg:w-[56%] xl:w-[60%] z-0 h-full">
             <div class="absolute inset-0 z-10 pointer-events-none bg-gradient-to-r from-[#F9F7F2] via-[#F9F7F2]/50 to-transparent w-full lg:w-1/2"></div>
@@ -54,9 +57,7 @@
                     @endif
 
                     <div class="flex flex-wrap items-center gap-6 pt-2 lg:pt-4">
-                        @php
-                            $btn1Url = $hero['buttonUrl'] ?? '#tools-list';
-                        @endphp
+                        @php $btn1Url = $hero['buttonUrl'] ?? '#tools-list'; @endphp
                         @if($btn1Url === '#booking-modal')
                             <button type="button" onclick="window.openBookingModal()"
                                 class="px-7 py-3.5 rounded-[4px] text-white font-poppins font-normal text-[11.5px] sm:text-[12px] leading-[100%] tracking-[0.14em] uppercase shadow-sm hover:shadow-md transition-all duration-300 text-center cursor-pointer"
@@ -71,9 +72,7 @@
                             </a>
                         @endif
 
-                        @php
-                            $btn2Url = $hero['secondaryButtonUrl'] ?? '#booking-modal';
-                        @endphp
+                        @php $btn2Url = $hero['secondaryButtonUrl'] ?? '#booking-modal'; @endphp
                         @if($btn2Url === '#booking-modal')
                             <button type="button" onclick="window.openBookingModal()"
                                 class="font-poppins font-normal text-[11.5px] sm:text-[12px] tracking-[0.14em] uppercase hover:text-[#1C1B1A] transition-colors cursor-pointer"
@@ -99,7 +98,12 @@
 
     @include('partials.global_sections.render', ['selectedSections' => $page->global_sections ?? [], 'slot' => 'after:hero'])
 
-    <!-- 2. DYNAMIC PUBLISHED TOOLS GRID (Rendered automatically once Tool pages are published in CMS -> Tools) -->
+    <!-- 2. PROCESS STEPS SECTION (Exact Services Steps Component - CMS #2 Services Steps) -->
+    @if($showStepsBlock)
+        @include('partials.services_steps_section', ['stepsBlock' => $stepsBlock])
+    @endif
+
+    <!-- 3. DYNAMIC PUBLISHED TOOLS GRID (Auto-shown when Tool pages are published in CMS -> Tools) -->
     @php
         $defaultIcon = '<path d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2z" />';
         $toolsList = [];
@@ -122,7 +126,7 @@
         }
     @endphp
     @if(count($toolsList) > 0)
-    <section id="tools-list" class="w-full bg-[#F9F7F2] py-16 sm:py-20 lg:py-24 border-t border-[#E8E3DA]">
+    <section id="tools-list" class="w-full bg-[#F9F7F2] py-16 sm:py-20 lg:py-24">
         <div class="max-w-[1440px] mx-auto px-6 sm:px-12 lg:px-16 xl:px-20">
             <div class="mb-12 lg:mb-16">
                 <p class="font-inter font-medium text-xs sm:text-sm tracking-[0.2em] text-[#C5A47E] uppercase mb-3">
@@ -156,67 +160,47 @@
     </section>
     @endif
 
-    <!-- 3. OUR PROCESS (4 STEPS WITH PARAGRAPHS) -->
-    @if($showStepsBlock && !empty($stepsBlock['items']))
-    <section class="w-full bg-white py-16 sm:py-20 lg:py-24 border-y border-[#E8E3DA]">
-        <div class="max-w-[1440px] mx-auto px-6 sm:px-12 lg:px-16 xl:px-20 space-y-12">
-            <div class="max-w-2xl space-y-2">
-                <p class="font-inter font-medium text-xs sm:text-sm tracking-[0.2em] text-[#C5A47E] uppercase">
-                    {{ $stepsBlock['eyebrow'] ?? 'OUR PROCESS' }}
-                </p>
-                <h2 class="font-playfair font-normal text-3xl sm:text-4xl text-[#1C1B1A]">
-                    {{ $stepsBlock['heading'] ?? 'How Our Checkers Work' }}
-                </h2>
-                @if(!empty($stepsBlock['subtitle']))
-                    <p class="font-inter font-light text-sm text-[#666461] leading-relaxed">{{ $stepsBlock['subtitle'] }}</p>
-                @endif
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-                @foreach($stepsBlock['items'] as $idx => $step)
-                    <div class="p-6 sm:p-7 rounded-[6px] border {{ $idx === 1 ? 'bg-[#FAF5EC] border-[#D4BA8C]' : 'bg-[#FAF8F5] border-[#E8E3DA]' }} space-y-3">
-                        <span class="font-cinzel font-bold text-lg text-[#BFA16A] block">{{ $step['step'] ?? sprintf('%02d', $idx + 1) }}</span>
-                        <h3 class="font-playfair text-xl font-medium text-[#1C1B1A]">{{ $step['title'] ?? '' }}</h3>
-                        <p class="font-inter text-xs font-semibold text-[#4A4843]">{{ $step['text'] ?? '' }}</p>
-                        @if(!empty($step['paragraph']))
-                            <p class="font-inter font-light text-xs text-[#6F6B64] leading-relaxed">{{ $step['paragraph'] }}</p>
-                        @endif
-                    </div>
-                @endforeach
-            </div>
-        </div>
-    </section>
-    @endif
-
-    <!-- 4. WHAT WE COVER (4 CARDS WITH LINKS) -->
+    <!-- 4. WHAT WE COVER (Exact Services 3-Col Cards Design - CMS #3 Tools Disciplines) -->
     @if(!empty($coverItems))
-    <section id="tools-coverage" class="w-full bg-[#F9F7F2] py-16 sm:py-20 lg:py-24 border-b border-[#E8E3DA]">
-        <div class="max-w-[1440px] mx-auto px-6 sm:px-12 lg:px-16 xl:px-20 space-y-12">
-            <div class="max-w-2xl space-y-2">
-                <p class="font-inter font-medium text-xs sm:text-sm tracking-[0.2em] text-[#C5A47E] uppercase">
-                    {{ $disciplines['subtitle'] ?? 'WHAT WE COVER' }}
-                </p>
-                <h2 class="font-playfair font-normal text-3xl sm:text-4xl text-[#1C1B1A]">
-                    {{ $disciplines['heading'] ?? 'Every Key Dubai Property Check' }}
-                </h2>
-                @if(!empty($disciplines['body']))
-                    <p class="font-inter font-light text-sm text-[#666461] leading-relaxed">{{ $disciplines['body'] }}</p>
+    <section id="tools-coverage" class="w-full bg-[#F9F7F2] py-16 sm:py-20 lg:py-24">
+        <div class="max-w-[1440px] mx-auto px-6 sm:px-12 lg:px-16 xl:px-20">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12 lg:mb-16">
+                <div>
+                    <p class="font-inter font-medium text-xs sm:text-sm tracking-[0.2em] text-[#C5A47E] uppercase mb-3">
+                        {{ $disciplines['subtitle'] ?? 'WHAT WE COVER' }}
+                    </p>
+                    <h2 class="font-playfair font-normal text-3xl sm:text-4xl lg:text-[42px] leading-[1.2] text-[#1C1B1A]">
+                        {{ $disciplines['heading'] ?? 'Every Key Dubai Property Check' }}
+                    </h2>
+                    @if(!empty($disciplines['body']))
+                        <p class="font-inter font-light text-sm sm:text-base text-[#858585] mt-4 max-w-2xl">
+                            {{ $disciplines['body'] }}
+                        </p>
+                    @endif
+                </div>
+                @if(count($toolsList) > 0)
+                    <a href="#tools-list" class="font-inter text-xs sm:text-sm font-medium text-[#9E7B3B] hover:text-[#1C1B1A] transition-colors shrink-0">
+                        View All Tools &rarr;
+                    </a>
                 @endif
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" style="gap: 24px;">
                 @foreach($coverItems as $cIdx => $cItem)
-                    <div class="bg-white border border-[#E8E3DA] rounded-[6px] p-6 sm:p-7 flex flex-col justify-between hover:border-[#D4BA8C] transition">
-                        <div class="space-y-3">
-                            <span class="font-cinzel font-bold text-sm text-[#BFA16A]">{{ $cItem['badge'] ?? sprintf('%02d', $cIdx + 1) }}</span>
-                            <h3 class="font-playfair text-xl font-medium text-[#1C1B1A]">{{ $cItem['title'] ?? '' }}</h3>
-                            <p class="font-inter font-light text-xs sm:text-sm text-[#6F6B64] leading-relaxed">{{ $cItem['text'] ?? '' }}</p>
+                    <div class="bg-white border border-gray-300 rounded-[6px] p-8 sm:p-10 lg:p-12 flex flex-col justify-between transition-all duration-300 hover:bg-[#F8F6F2] hover:border-[#D4BA8C] hover:shadow-[0_4px_20px_rgba(212,186,140,0.15)] group">
+                        <div>
+                            <div class="font-cinzel font-bold text-base text-[#BFA16A] mb-8">{{ $cItem['badge'] ?? sprintf('%02d', $cIdx + 1) }}</div>
+                            <div class="w-12 h-12 rounded-[6px] bg-[#F5F1E8] flex items-center justify-center mb-8">
+                                <svg class="w-5 h-5 text-[#BFA16A]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">{!! $defaultIcon !!}</svg>
+                            </div>
+                            <h3 class="font-playfair font-medium text-2xl text-[#BFA16A] mb-4">{{ $cItem['title'] ?? '' }}</h3>
+                            <p class="font-inter text-sm sm:text-[15px] text-[#858585] leading-relaxed">{{ $cItem['text'] ?? '' }}</p>
                         </div>
                         @if(!empty($cItem['link']))
-                            <div class="pt-5">
-                                <a href="{{ $cItem['link'] }}" class="font-inter text-xs font-semibold text-[#9E7B3B] hover:underline inline-flex items-center gap-1.5">
-                                    <span>Open Checker</span>
-                                    <span>&rarr;</span>
+                            <div class="pt-8 mt-auto">
+                                <a href="{{ $cItem['link'] }}" class="font-inter text-sm text-[#171717] group-hover:text-[#BFA16A] transition-colors inline-flex items-center gap-2 group/btn">
+                                    <span>Learn More</span>
+                                    <span class="transition-transform group-hover/btn:translate-x-1">&rarr;</span>
                                 </a>
                             </div>
                         @endif
@@ -227,91 +211,72 @@
     </section>
     @endif
 
-    <!-- 5. WHY PROPERTY OWNERS TRUST US -->
-    @if(!empty($trustSec['heading']))
-    <section class="w-full bg-white py-16 sm:py-20 border-b border-[#E8E3DA]">
-        <div class="max-w-[1440px] mx-auto px-6 sm:px-12 lg:px-16 xl:px-20 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-            <div class="lg:col-span-7 space-y-5">
-                <p class="font-inter font-medium text-xs tracking-[0.2em] text-[#C5A47E] uppercase">
-                    {{ $trustSec['eyebrow'] ?? 'WHY PROPERTY OWNERS TRUST US' }}
-                </p>
-                <h2 class="font-playfair font-normal text-3xl sm:text-4xl text-[#1C1B1A]">
-                    {{ $trustSec['heading'] }}
-                </h2>
-                <p class="font-inter font-light text-sm sm:text-base text-[#4A4843] leading-relaxed">
-                    {{ $trustSec['body'] ?? '' }}
-                </p>
-
-                @if(!empty($trustSec['stats']))
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-3">
-                        @foreach($trustSec['stats'] as $st)
-                            <div class="p-4 rounded-[6px] bg-[#FAF8F5] border border-[#E8E3DA]">
-                                <p class="font-playfair text-lg font-semibold text-[#1C1B1A]">{{ $st['figure'] ?? '' }}</p>
-                                <p class="font-inter text-xs text-[#6F6B64] mt-0.5">{{ $st['label'] ?? '' }}</p>
-                            </div>
-                        @endforeach
-                    </div>
-                @endif
-            </div>
-
-            <div class="lg:col-span-5">
-                @php
-                    $tImg = $trustSec['image'] ?? '/servicehero.png';
-                    $tImgSrc = str_starts_with($tImg, 'http') ? $tImg : asset(ltrim($tImg, '/'));
-                @endphp
-                <div class="rounded-[6px] overflow-hidden border border-[#E8E3DA] bg-[#FAF8F5]">
-                    <img src="{{ $tImgSrc }}" alt="{{ $trustSec['imageAlt'] ?? 'Dubai property document and number check before buying' }}" class="w-full h-72 sm:h-80 object-cover">
-                </div>
-            </div>
-        </div>
-    </section>
-    @endif
-
-    <!-- 6. TRUST PILLARS -->
-    @if(!empty($pillarItems))
-    <section class="w-full bg-[#1C1B1A] text-white py-12 sm:py-14">
-        <div class="max-w-[1440px] mx-auto px-6 sm:px-12 lg:px-16 xl:px-20 grid grid-cols-1 md:grid-cols-3 gap-6">
-            @foreach($pillarItems as $pil)
-                <div class="p-6 rounded-[6px] bg-[#242322] border border-[#3A3938] space-y-2">
-                    <h3 class="font-playfair text-lg text-[#C5A47E]">{{ $pil['title'] ?? '' }}</h3>
-                    <p class="font-inter font-light text-xs sm:text-sm text-[#D1D1D1] leading-relaxed">{{ $pil['text'] ?? '' }}</p>
-                </div>
-            @endforeach
-        </div>
-    </section>
+    <!-- 5. THE DIFFERENCE SECTION (Exact Services Difference Component - CMS #4 Services Difference) -->
+    @if($showDiffBlock)
+        @include('partials.services_difference_section', ['diffBlock' => $diffBlock])
     @endif
 
     @include('partials.global_sections.render', ['selectedSections' => $page->global_sections ?? [], 'slot' => 'before:FullContentSection'])
 
-    <!-- LONG CONTENT (Which checker do you need, Expert Insights, How they work, When to talk to FS Advisory) -->
+    <!-- 6. IN-DEPTH FULL CONTENT SECTION (CMS #5 Full Content) -->
     @include('partials.full_content')
 
-    <!-- GOLD CONSULTATION BANNER -->
-    <section class="w-full bg-white py-16 sm:py-20">
+    <!-- 7. TAILORED CONSULTATION BANNER ABOVE FAQS (Editable in CMS #6 Consultation Banner) -->
+    @php
+        $bannerBlock = $blocks['ToolsBannerSection'] ?? $blocks['tools-banner'] ?? [];
+        $bannerBlockModel = $page?->blocks->firstWhere('section_key', 'ToolsBannerSection') ?? $page?->blocks->firstWhere('id', 'tools-banner');
+        $showBannerBlock = !$bannerBlockModel || $bannerBlockModel->is_visible !== false;
+        $bannerHeadingText = trim(strip_tags($bannerBlock['heading'] ?? $bannerBlock['title'] ?? $disciplines['bannerTitle'] ?? $disciplines['bannerHeading'] ?? 'Not Sure About Your Result?'));
+        $bannerBodyText = trim(strip_tags($bannerBlock['body'] ?? $disciplines['bannerBody'] ?? 'Send us your checker result and documents. We will confirm the number before you sign or pay.'));
+        $bannerBtnText = $bannerBlock['buttonText'] ?? $disciplines['bannerButtonText'] ?? 'Book a Consultation';
+        $bannerBtnUrl = $bannerBlock['buttonUrl'] ?? $disciplines['bannerButtonUrl'] ?? '#booking-modal';
+    @endphp
+    @if($showBannerBlock)
+    <section class="w-full bg-white py-16 sm:py-20 lg:py-24">
         <div class="max-w-[1440px] mx-auto px-6 sm:px-12 lg:px-16 xl:px-20">
             <div class="bg-[#F9F7F2] border border-gray-300 rounded-[8px] p-8 sm:p-12 lg:p-16 flex flex-col lg:flex-row lg:items-center justify-between gap-8">
                 <div class="max-w-2xl">
+                    @php
+                        $bannerWords = preg_split('/\s+/', $bannerHeadingText, -1, PREG_SPLIT_NO_EMPTY);
+                        $bannerLastWord = count($bannerWords) > 1 ? array_pop($bannerWords) : '';
+                        $bannerFirstPart = implode(' ', $bannerWords);
+                    @endphp
                     <h2 class="font-playfair text-3xl sm:text-4xl lg:text-[40px] font-normal leading-[1.2] text-[#1C1B1A]">
-                        {{ $disciplines['bannerHeading'] ?? 'Not Sure About Your Result?' }}
+                        @if($bannerLastWord !== '')
+                            <span>{{ $bannerFirstPart }}</span>
+                            <span class="block text-[#C5A47E]" style="color: #C5A47E;">{{ $bannerLastWord }}</span>
+                        @else
+                            {{ $bannerHeadingText }}
+                        @endif
                     </h2>
                     <p class="font-inter font-light text-xs sm:text-sm text-[#858585] mt-4 sm:mt-5 max-w-xl leading-relaxed">
-                        {{ $disciplines['bannerBody'] ?? 'Send us your checker result and documents. We will confirm the number before you sign or pay.' }}
+                        {{ $bannerBodyText }}
                     </p>
                 </div>
 
                 <div class="flex-shrink-0">
-                    <a href="{{ $disciplines['bannerButtonUrl'] ?? 'https://fsadvisory.ae/contact' }}"
-                        class="inline-block px-8 py-3.5 sm:px-9 sm:py-4 rounded-[6px] text-white font-inter font-medium text-sm sm:text-[14.5px] transition-all duration-300 shadow-md hover:shadow-lg whitespace-nowrap"
-                        style="background: linear-gradient(135deg, #C5A47E 0%, #B89562 100%);">
-                        {{ $disciplines['bannerButtonText'] ?? 'Book a Consultation' }}
-                    </a>
+                    @if($bannerBtnUrl === '#booking-modal')
+                        <button type="button" onclick="window.openBookingModal()"
+                            class="px-8 py-3.5 sm:px-9 sm:py-4 rounded-[6px] text-white font-inter font-medium text-sm sm:text-[14.5px] transition-all duration-300 transform hover:-translate-y-0.5 active:translate-y-0 shadow-md hover:shadow-lg cursor-pointer whitespace-nowrap"
+                            style="background: linear-gradient(135deg, #C5A47E 0%, #B89562 100%);">
+                            {{ $bannerBtnText }}
+                        </button>
+                    @else
+                        <a href="{{ $bannerBtnUrl }}"
+                            class="inline-block px-8 py-3.5 sm:px-9 sm:py-4 rounded-[6px] text-white font-inter font-medium text-sm sm:text-[14.5px] transition-all duration-300 transform hover:-translate-y-0.5 active:translate-y-0 shadow-md hover:shadow-lg whitespace-nowrap"
+                            style="background: linear-gradient(135deg, #C5A47E 0%, #B89562 100%);">
+                            {{ $bannerBtnText }}
+                        </a>
+                    @endif
                 </div>
             </div>
         </div>
     </section>
+    @endif
 
     @include('partials.global_sections.render', ['selectedSections' => $page->global_sections ?? [], 'slot' => 'before:FaqSection'])
 
+    <!-- 8. FREQUENTLY ASKED QUESTIONS (CMS #6 FAQs) -->
     @include('partials.page_faqs')
 
     @include('partials.global_sections.render', ['selectedSections' => $page->global_sections ?? [], 'slot' => 'bottom'])

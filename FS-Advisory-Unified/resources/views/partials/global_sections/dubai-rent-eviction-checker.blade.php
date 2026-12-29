@@ -16,9 +16,9 @@
             <h2 class="font-cinzel font-normal text-2xl sm:text-3xl text-[#1C1B1A] uppercase leading-snug">
                 {{ $heading }}
             </h2>
-            <p class="font-inter font-light text-sm sm:text-base text-[#4A4843] leading-relaxed">
-                {{ $intro }}
-            </p>
+            <div class="font-inter font-light text-sm sm:text-base text-[#4A4843] leading-relaxed [&_p]:mb-1 [&_p:last-child]:mb-0">
+                {!! str_contains($intro, '<') ? $intro : e($intro) !!}
+            </div>
         </div>
 
         <!-- 2-Column Layout: Form Left, Result Panel Right -->

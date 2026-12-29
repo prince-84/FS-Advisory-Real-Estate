@@ -3,9 +3,24 @@
 @section('content')
 
 @php
+    $heroBlockModel = $page->blocks->firstWhere('type', 'ServiceHeroSection')
+        ?? $page->blocks->firstWhere('section_key', 'serv-hero')
+        ?? $page->blocks->first();
+    $contentBlockModel = $page->blocks->firstWhere('type', 'ServiceContentSection')
+        ?? $page->blocks->firstWhere('section_key', 'serv-content')
+        ?? $page->blocks->skip(1)->first();
+
     $heroContent = $hero['content'] ?? $hero ?? [];
     $contentData = $contentBlock['content'] ?? $contentBlock ?? [];
     $sections = is_array($contentData['sections'] ?? null) ? $contentData['sections'] : [];
+
+    $isToolPage = ($page->template === 'Tool');
+    $showHero = !$heroBlockModel || $heroBlockModel->is_visible !== false;
+    $showContent = (!$contentBlockModel || $contentBlockModel->is_visible !== false) && (!$isToolPage || !empty(trim(strip_tags((string) ($contentData['body'] ?? '')))) || !empty(trim((string) ($contentData['title'] ?? $contentData['heading'] ?? ''))));
+    $showProcess = ($sections['process']['is_visible'] ?? true) && (!$isToolPage || !empty(trim((string) ($sections['process']['heading'] ?? ''))));
+    $showCoverage = ($sections['coverage']['is_visible'] ?? true) && (!$isToolPage || !empty(trim((string) ($sections['coverage']['heading'] ?? ''))));
+    $showTrust = ($sections['trust']['is_visible'] ?? true) && (!$isToolPage || !empty(trim((string) ($sections['trust']['heading'] ?? ''))));
+    $showPillars = ($sections['pillars']['is_visible'] ?? true) && (!$isToolPage || !empty(trim((string) ($sections['pillars']['items'][0]['title'] ?? ''))) || !empty(trim((string) ($sections['banner']['heading'] ?? ''))));
 
     $rawHeroImg = trim((string) ($heroContent['image'] ?? ($heroContent['images'][0]['url'] ?? '')));
     $heroImgSrc = $rawHeroImg !== '' ? (str_starts_with($rawHeroImg, 'http') ? $rawHeroImg : asset(ltrim($rawHeroImg, '/'))) : '';
@@ -87,6 +102,7 @@
 @endphp
 
 <!-- 1. LUXURY HERO SHOWCASE SECTION -->
+@if($showHero)
 <section class="relative w-full min-h-[82vh] flex items-center overflow-hidden bg-[#F9F7F2] border-b border-[#E8E3DA]">
     <!-- Right Image Container (Empty neutral frame if no image uploaded yet) -->
     <div class="absolute inset-y-0 right-0 w-full lg:w-[54%] xl:w-[58%] z-0 h-full bg-[#EFECE5]">
@@ -147,11 +163,13 @@
         </div>
     </div>
 </section>
+@endif
 
 @include('partials.global_sections.render', ['selectedSections' => $page->global_sections ?? [], 'slot' => 'after:hero'])
 @include('partials.global_sections.render', ['selectedSections' => $page->global_sections ?? [], 'slot' => 'after:serv-hero'])
 
 <!-- 2. OUR PROCESS (4 NUMBERED STEP CARDS) -->
+@if($showProcess)
 <section class="w-full bg-white py-16 sm:py-20 lg:py-24 border-b border-[#E8E3DA]">
     <div class="max-w-[1440px] mx-auto px-6 sm:px-12 lg:px-16 xl:px-20 space-y-12">
         <div class="max-w-2xl space-y-2.5">
@@ -210,8 +228,10 @@
         </div>
     </div>
 </section>
+@endif
 
 <!-- 3. WHAT WE COVER (4 SERVICE SCOPE CARDS) -->
+@if($showCoverage)
 <section class="w-full bg-[#FAF8F5] py-16 sm:py-20 lg:py-24 border-b border-[#E8E3DA]">
     <div class="max-w-[1440px] mx-auto px-6 sm:px-12 lg:px-16 xl:px-20 space-y-12">
         <div class="text-center max-w-2xl mx-auto space-y-2.5">
@@ -247,8 +267,10 @@
         </div>
     </div>
 </section>
+@endif
 
 <!-- 4. WHY PROPERTY OWNERS TRUST US (SPLIT STATS + IMAGE PLACEHOLDER) -->
+@if($showTrust)
 <section class="w-full bg-white py-16 sm:py-20 lg:py-24 border-b border-[#E8E3DA]">
     <div class="max-w-[1440px] mx-auto px-6 sm:px-12 lg:px-16 xl:px-20">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
@@ -328,8 +350,10 @@
         </div>
     </div>
 </section>
+@endif
 
 <!-- 5. THREE TRUST PILLARS STRIP -->
+@if($showPillars)
 <section class="w-full bg-white py-14 sm:py-16 border-b border-[#E8E3DA]">
     <div class="max-w-[1440px] mx-auto px-6 sm:px-12 lg:px-16 xl:px-20">
         <div class="grid grid-cols-1 md:grid-cols-3 gap-8 text-center">
@@ -378,8 +402,10 @@
         </button>
     </div>
 </section>
+@endif
 
 <!-- 7. LONG-FORM RICH CONTENT & STICKY SIDEBAR (MATCHING INSIGHTS DETAIL) -->
+@if($showContent)
 <section class="w-full bg-white py-16 sm:py-24 border-b border-[#E8E3DA]">
     <div class="max-w-[1440px] mx-auto px-6 sm:px-12 lg:px-16 xl:px-20">
         <div class="service-detail-container">
@@ -594,6 +620,7 @@
         </div>
     </div>
 </section>
+@endif
 
 @include('partials.global_sections.render', ['selectedSections' => $page->global_sections ?? [], 'slot' => 'before:FaqSection'])
 @include('partials.global_sections.render', ['selectedSections' => $page->global_sections ?? [], 'slot' => 'bottom'])

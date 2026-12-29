@@ -23,6 +23,11 @@
         }
     }
 
+    // Auto-seed calculators on first load if missing from live DB
+    if (!empty($selectedKeys) && \App\Models\GlobalSection::where('category', 'Calculator')->count() === 0 && class_exists(\Database\Seeders\CalculatorGlobalSectionsSeeder::class)) {
+        (new \Database\Seeders\CalculatorGlobalSectionsSeeder())->run();
+    }
+
     // Fetch global sections keyed by section_key
     $availableSections = !empty($selectedKeys)
         ? \App\Models\GlobalSection::whereIn('section_key', $selectedKeys)->get()->keyBy('section_key')

@@ -128,6 +128,10 @@ class FrontendController extends Controller
 
     public function tools()
     {
+        if ((!Page::where('id', 'core-tools')->exists() || !\App\Models\PageBlock::where('id', 'tools-banner')->exists()) && class_exists(\Database\Seeders\ToolsMainPageSeeder::class)) {
+            (new \Database\Seeders\ToolsMainPageSeeder())->run();
+        }
+
         [$page, $blocks, $meta] = $this->getPageData('tools', [
             'title' => 'Dubai Real Estate Calculators & Checkers | FS Advisory',
             'description' => 'Free interactive Dubai real estate calculators and checkers for rent increases, eviction notices, Golden Visa eligibility, net rental yield, management fees, and off-plan escrow checks.',

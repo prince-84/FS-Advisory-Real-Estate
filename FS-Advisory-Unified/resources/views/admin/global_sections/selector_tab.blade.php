@@ -1,4 +1,7 @@
 @php
+    if (\App\Models\GlobalSection::where('category', 'Calculator')->count() === 0 && class_exists(\Database\Seeders\CalculatorGlobalSectionsSeeder::class)) {
+        (new \Database\Seeders\CalculatorGlobalSectionsSeeder())->run();
+    }
     $allGlobalSections = \App\Models\GlobalSection::where('is_active', true)->orderBy('order', 'asc')->get();
     $rawSelectedSections = $pageSelectedSections ?? ($page->global_sections ?? []);
     if (!is_array($rawSelectedSections)) {

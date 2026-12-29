@@ -65,6 +65,7 @@ HTML;
                 'order' => 1,
                 'is_visible' => true,
                 'content' => [
+                    'sectionName' => 'Tools Hero',
                     'subtitle' => 'FS Advisory Tools',
                     'heading' => 'Dubai Property Calculators and Checkers',
                     'title' => 'Dubai Property Calculators and Checkers',
@@ -84,6 +85,7 @@ HTML;
                 'order' => 2,
                 'is_visible' => true,
                 'content' => [
+                    'sectionName' => 'Tools Steps',
                     'eyebrow' => 'OUR PROCESS',
                     'heading' => 'How Our Checkers Work',
                     'subtitle' => 'Clear Dubai rules and real document numbers in four simple steps.',
@@ -122,6 +124,7 @@ HTML;
                 'order' => 3,
                 'is_visible' => true,
                 'content' => [
+                    'sectionName' => 'Tools Disciplines',
                     'eyebrow' => 'WHAT WE COVER',
                     'subtitle' => 'WHAT WE COVER',
                     'heading' => 'Every Key Dubai Property Check',
@@ -169,6 +172,7 @@ HTML;
                         ['title' => 'Numbers First', 'text' => 'Price, cost and rent checked in writing before any commitment.'],
                         ['title' => 'One Point of Contact', 'text' => 'Advisory, management and visa help from one team in Dubai.'],
                     ],
+                    'bannerTitle' => 'Not Sure About Your Result?',
                     'bannerHeading' => 'Not Sure About Your Result?',
                     'bannerBody' => 'Send us your checker result and documents. We will confirm the number before you sign or pay.',
                     'bannerButtonText' => 'Book a Consultation',
@@ -181,10 +185,31 @@ HTML;
                 'type' => 'SECTION',
                 'section_key' => 'ServicesDifferenceSection',
                 'order' => 4,
-                'is_visible' => false,
+                'is_visible' => true,
                 'content' => [
-                    'heading' => 'Independent Maths, Never Sales Hype',
-                    'body' => 'Every checker is built on real Dubai rules, RERA caps, DLD records, and Law No. 31 of 2026.',
+                    'sectionName' => 'Tools Difference',
+                    'eyebrow' => 'THE DIFFERENCE',
+                    'subtitle' => 'THE DIFFERENCE',
+                    'heading' => 'Why FS Advisory',
+                    'body' => 'FS Advisory checks the property, the price and the paperwork before you pay.',
+                    'items' => [
+                        [
+                            'title' => 'No Sales Pressure',
+                            'description' => 'We work for the buyer, seller and landlord, not the developer. Our advice reflects what the data supports, including when that means not proceeding.',
+                        ],
+                        [
+                            'title' => 'Real Rules & Records',
+                            'description' => 'Every checker on this page is built on real Dubai rules, RERA rent cap, Dubai Land Department records and Law No. 31 of 2026.',
+                        ],
+                        [
+                            'title' => 'Numbers First',
+                            'description' => 'Price, cost and rent checked in writing before any commitment. Real document figures give a correct answer, portal asking prices do not.',
+                        ],
+                        [
+                            'title' => 'One Point of Contact',
+                            'description' => 'Advisory, management and visa help from one team in Dubai, so your numbers and paperwork stay aligned from start to finish.',
+                        ],
+                    ],
                 ],
             ],
             [
@@ -199,10 +224,24 @@ HTML;
                 ],
             ],
             [
+                'id' => 'tools-banner',
+                'type' => 'section',
+                'section_key' => 'ToolsBannerSection',
+                'order' => 6,
+                'is_visible' => true,
+                'content' => [
+                    'sectionName' => 'Consultation Banner',
+                    'heading' => 'Not Sure About Your Result?',
+                    'body' => 'Send us your checker result and documents. We will confirm the number before you sign or pay.',
+                    'buttonText' => 'Book a Consultation',
+                    'buttonUrl' => 'https://fsadvisory.ae/contact',
+                ],
+            ],
+            [
                 'id' => 'block-tools-faqs',
                 'type' => 'FaqSection',
                 'section_key' => 'FaqSection',
-                'order' => 6,
+                'order' => 7,
                 'is_visible' => true,
                 'content' => [
                     'heading' => 'Frequently Asked Questions',

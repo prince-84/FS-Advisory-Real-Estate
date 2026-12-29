@@ -46,6 +46,10 @@ class AdminServicePageController extends Controller
      */
     public function index()
     {
+        if ($this->templateName === 'Tool' && (!Page::where('id', 'core-tools')->exists() || !PageBlock::where('id', 'tools-banner')->exists()) && class_exists(\Database\Seeders\ToolsMainPageSeeder::class)) {
+            (new \Database\Seeders\ToolsMainPageSeeder())->run();
+        }
+
         $servicePages = Page::with(['blocks' => function ($q) {
             $q->orderBy('order', 'asc');
         }])
@@ -69,13 +73,24 @@ class AdminServicePageController extends Controller
      */
     public function create()
     {
+        $isTool = $this->templateName === 'Tool';
         $page = new Page([
             'status' => 'Published',
             'template' => $this->templateName,
             'author' => 'FS Advisory Admin',
         ]);
 
-        $hero = [
+        $hero = $isTool ? [
+            'title' => '',
+            'subtitle' => '',
+            'body' => '',
+            'image' => '',
+            'buttonText' => '',
+            'buttonUrl' => '',
+            'secondaryButtonText' => '',
+            'secondaryButtonUrl' => '',
+            'is_visible' => true,
+        ] : [
             'title' => '',
             'subtitle' => $this->defaultHeroSubtitle,
             'body' => '',
@@ -84,15 +99,28 @@ class AdminServicePageController extends Controller
             'buttonUrl' => '#booking-modal',
             'secondaryButtonText' => $this->defaultSecondaryText,
             'secondaryButtonUrl' => $this->defaultSecondaryUrl,
+            'is_visible' => true,
         ];
 
-        $contentBlock = [
+        $contentBlock = $isTool ? [
+            'title' => '',
+            'subtitle' => '',
+            'body' => '',
+            'is_visible' => true,
+            'sections' => [],
+        ] : [
             'title' => 'Overview & Strategic Methodology',
             'subtitle' => 'IN-DEPTH ADVISORY SCOPE',
             'body' => '',
+            'is_visible' => true,
         ];
 
-        $faq = [
+        $faq = $isTool ? [
+            'heading' => '',
+            'subtitle' => '',
+            'is_visible' => true,
+            'items' => [],
+        ] : [
             'heading' => 'Frequently Asked Questions',
             'subtitle' => $this->defaultFaqSubtitle,
             'is_visible' => true,
@@ -178,8 +206,10 @@ class AdminServicePageController extends Controller
             'global_sections' => $request->input('global_sections', []),
         ]);
 
+        $isTool = $this->templateName === 'Tool';
+
         // 2. Handle Hero Image File Upload
-        $heroImagePath = $validated['hero_image'] ?: '/servicehero.png';
+        $heroImagePath = trim((string) ($validated['hero_image'] ?? ($isTool ? '' : '/servicehero.png')));
         if ($request->hasFile('hero_image_file')) {
             $file = $request->file('hero_image_file');
             if ($file->isValid()) {
@@ -199,16 +229,16 @@ class AdminServicePageController extends Controller
         $heroContent = [
             'heading' => $validated['hero_title'] ?: $validated['title'],
             'title' => $validated['hero_title'] ?: $validated['title'],
-            'subtitle' => $validated['hero_subtitle'] ?: $this->defaultHeroSubtitle,
+            'subtitle' => $validated['hero_subtitle'] ?? ($isTool ? '' : $this->defaultHeroSubtitle),
             'body' => $validated['hero_body'] ?: '',
             'image' => $heroImagePath,
-            'images' => [
+            'images' => $heroImagePath !== '' ? [
                 ['url' => $heroImagePath, 'alt' => $validated['title']],
-            ],
-            'buttonText' => $validated['hero_button_text'] ?: 'BOOK STRATEGY SESSION',
-            'buttonUrl' => $validated['hero_button_url'] ?: '#booking-modal',
-            'secondaryButtonText' => $validated['hero_secondary_button_text'] ?: $this->defaultSecondaryText,
-            'secondaryButtonUrl' => $validated['hero_secondary_button_url'] ?: $this->defaultSecondaryUrl,
+            ] : [],
+            'buttonText' => $validated['hero_button_text'] ?? ($isTool ? '' : 'BOOK STRATEGY SESSION'),
+            'buttonUrl' => $validated['hero_button_url'] ?? ($isTool ? '' : '#booking-modal'),
+            'secondaryButtonText' => $validated['hero_secondary_button_text'] ?? ($isTool ? '' : $this->defaultSecondaryText),
+            'secondaryButtonUrl' => $validated['hero_secondary_button_url'] ?? ($isTool ? '' : $this->defaultSecondaryUrl),
         ];
 
         PageBlock::create([
@@ -216,16 +246,16 @@ class AdminServicePageController extends Controller
             'page_id' => $page->id,
             'type' => 'ServiceHeroSection',
             'section_key' => 'serv-hero',
-            'is_visible' => true,
+            'is_visible' => $request->boolean('hero_is_visible', true),
             'order' => 1,
             'content' => $heroContent,
         ]);
 
         // 4. Create Content Block (Summernote Rich HTML + Structured Service Sections)
         $contentBlockData = [
-            'heading' => $validated['content_title'] ?: 'Overview & Strategic Methodology',
-            'title' => $validated['content_title'] ?: 'Overview & Strategic Methodology',
-            'subtitle' => $validated['content_subtitle'] ?: 'IN-DEPTH ADVISORY SCOPE',
+            'heading' => $validated['content_title'] ?? ($isTool ? '' : 'Overview & Strategic Methodology'),
+            'title' => $validated['content_title'] ?? ($isTool ? '' : 'Overview & Strategic Methodology'),
+            'subtitle' => $validated['content_subtitle'] ?? ($isTool ? '' : 'IN-DEPTH ADVISORY SCOPE'),
             'body' => $validated['content_body'] ?: '',
             'sections' => $this->extractServiceSections($request),
         ];
@@ -235,7 +265,7 @@ class AdminServicePageController extends Controller
             'page_id' => $page->id,
             'type' => 'ServiceContentSection',
             'section_key' => 'serv-content',
-            'is_visible' => true,
+            'is_visible' => $request->boolean('content_is_visible', true),
             'order' => 2,
             'content' => $contentBlockData,
         ]);
@@ -292,7 +322,7 @@ class AdminServicePageController extends Controller
             ?? $page->blocks->firstWhere('section_key', 'serv-content')
             ?? $page->blocks->skip(1)->first();
 
-        $hero = $heroBlock ? ($heroBlock->content ?? []) : [
+        $hero = $heroBlock ? array_merge($heroBlock->content ?? [], ['is_visible' => $heroBlock->is_visible ?? true]) : [
             'title' => $page->title,
             'subtitle' => $this->defaultHeroSubtitle,
             'body' => '',
@@ -301,12 +331,14 @@ class AdminServicePageController extends Controller
             'buttonUrl' => '#booking-modal',
             'secondaryButtonText' => $this->defaultSecondaryText,
             'secondaryButtonUrl' => $this->defaultSecondaryUrl,
+            'is_visible' => true,
         ];
 
-        $contentBlock = $contentBlockModel ? ($contentBlockModel->content ?? []) : [
+        $contentBlock = $contentBlockModel ? array_merge($contentBlockModel->content ?? [], ['is_visible' => $contentBlockModel->is_visible ?? true]) : [
             'title' => 'Overview & Strategic Methodology',
             'subtitle' => 'IN-DEPTH ADVISORY SCOPE',
             'body' => '',
+            'is_visible' => true,
         ];
 
         $faqBlock = $page->blocks->firstWhere('type', 'FaqSection')
@@ -426,25 +458,28 @@ class AdminServicePageController extends Controller
             }
         }
 
+        $isTool = $this->templateName === 'Tool';
         $heroContent['heading'] = $validated['hero_title'] ?: $validated['title'];
         $heroContent['title'] = $validated['hero_title'] ?: $validated['title'];
-        $heroContent['subtitle'] = $validated['hero_subtitle'] ?: $this->defaultHeroSubtitle;
+        $heroContent['subtitle'] = $validated['hero_subtitle'] ?? ($isTool ? '' : $this->defaultHeroSubtitle);
         $rawHeroBody = (string) ($validated['hero_body'] ?? '');
         $heroTextOnly = trim(strip_tags($rawHeroBody, '<img><iframe><video><audio><svg>'));
         $heroHasMedia = (bool) preg_match('/<(img|iframe|video|audio|svg)/i', $rawHeroBody);
         $heroContent['body'] = (!$heroHasMedia && $heroTextOnly === '') ? '' : $rawHeroBody;
         $heroContent['image'] = $heroImagePath;
-        $heroContent['images'] = [
+        $heroContent['images'] = $heroImagePath !== '' ? [
             ['url' => $heroImagePath, 'alt' => $validated['title']],
-        ];
-        $heroContent['buttonText'] = $validated['hero_button_text'] ?: 'BOOK STRATEGY SESSION';
-        $heroContent['buttonUrl'] = $validated['hero_button_url'] ?: '#booking-modal';
-        $heroContent['secondaryButtonText'] = $validated['hero_secondary_button_text'] ?: $this->defaultSecondaryText;
-        $heroContent['secondaryButtonUrl'] = $validated['hero_secondary_button_url'] ?: $this->defaultSecondaryUrl;
+        ] : [];
+        $heroContent['buttonText'] = $validated['hero_button_text'] ?? ($isTool ? '' : 'BOOK STRATEGY SESSION');
+        $heroContent['buttonUrl'] = $validated['hero_button_url'] ?? ($isTool ? '' : '#booking-modal');
+        $heroContent['secondaryButtonText'] = $validated['hero_secondary_button_text'] ?? ($isTool ? '' : $this->defaultSecondaryText);
+        $heroContent['secondaryButtonUrl'] = $validated['hero_secondary_button_url'] ?? ($isTool ? '' : $this->defaultSecondaryUrl);
 
+        $heroVisible = $request->boolean('hero_is_visible', true);
         if ($heroBlock) {
             $heroBlock->update([
                 'content' => $heroContent,
+                'is_visible' => $heroVisible,
                 'order' => 1,
             ]);
         } else {
@@ -453,7 +488,7 @@ class AdminServicePageController extends Controller
                 'page_id' => $page->id,
                 'type' => 'ServiceHeroSection',
                 'section_key' => 'serv-hero',
-                'is_visible' => true,
+                'is_visible' => $heroVisible,
                 'order' => 1,
                 'content' => $heroContent,
             ]);
@@ -464,9 +499,9 @@ class AdminServicePageController extends Controller
             ?? $page->blocks->firstWhere('section_key', 'serv-content');
 
         $contentBlockData = $contentBlockModel ? ($contentBlockModel->content ?? []) : [];
-        $contentBlockData['heading'] = $validated['content_title'] ?: 'Overview & Strategic Methodology';
-        $contentBlockData['title'] = $validated['content_title'] ?: 'Overview & Strategic Methodology';
-        $contentBlockData['subtitle'] = $validated['content_subtitle'] ?: 'IN-DEPTH ADVISORY SCOPE';
+        $contentBlockData['heading'] = $validated['content_title'] ?? ($isTool ? '' : 'Overview & Strategic Methodology');
+        $contentBlockData['title'] = $validated['content_title'] ?? ($isTool ? '' : 'Overview & Strategic Methodology');
+        $contentBlockData['subtitle'] = $validated['content_subtitle'] ?? ($isTool ? '' : 'IN-DEPTH ADVISORY SCOPE');
         $rawContentBody = (string) ($validated['content_body'] ?? '');
         $contentTextOnly = trim(strip_tags($rawContentBody, '<img><iframe><video><audio><svg>'));
         $contentHasMedia = (bool) preg_match('/<(img|iframe|video|audio|svg)/i', $rawContentBody);
@@ -475,9 +510,11 @@ class AdminServicePageController extends Controller
             $contentBlockData['sections'] = $this->extractServiceSections($request, $contentBlockData['sections'] ?? []);
         }
 
+        $contentVisible = $request->boolean('content_is_visible', true);
         if ($contentBlockModel) {
             $contentBlockModel->update([
                 'content' => $contentBlockData,
+                'is_visible' => $contentVisible,
                 'order' => 2,
             ]);
         } else {
@@ -486,7 +523,7 @@ class AdminServicePageController extends Controller
                 'page_id' => $page->id,
                 'type' => 'ServiceContentSection',
                 'section_key' => 'serv-content',
-                'is_visible' => true,
+                'is_visible' => $contentVisible,
                 'order' => 2,
                 'content' => $contentBlockData,
             ]);
@@ -571,6 +608,7 @@ class AdminServicePageController extends Controller
 
         if (isset($input['process']) && is_array($input['process'])) {
             $sections['process'] = [
+                'is_visible' => filter_var($input['process']['is_visible'] ?? true, FILTER_VALIDATE_BOOLEAN),
                 'eyebrow' => trim((string) ($input['process']['eyebrow'] ?? '')),
                 'heading' => trim((string) ($input['process']['heading'] ?? '')),
                 'subtitle' => trim((string) ($input['process']['subtitle'] ?? '')),
@@ -587,6 +625,7 @@ class AdminServicePageController extends Controller
 
         if (isset($input['coverage']) && is_array($input['coverage'])) {
             $sections['coverage'] = [
+                'is_visible' => filter_var($input['coverage']['is_visible'] ?? true, FILTER_VALIDATE_BOOLEAN),
                 'eyebrow' => trim((string) ($input['coverage']['eyebrow'] ?? '')),
                 'heading' => trim((string) ($input['coverage']['heading'] ?? '')),
                 'subtitle' => trim((string) ($input['coverage']['subtitle'] ?? '')),
@@ -617,6 +656,7 @@ class AdminServicePageController extends Controller
             }
 
             $sections['trust'] = [
+                'is_visible' => filter_var($input['trust']['is_visible'] ?? true, FILTER_VALIDATE_BOOLEAN),
                 'eyebrow' => trim((string) ($input['trust']['eyebrow'] ?? '')),
                 'heading' => trim((string) ($input['trust']['heading'] ?? '')),
                 'body' => trim((string) ($input['trust']['body'] ?? '')),
@@ -633,6 +673,7 @@ class AdminServicePageController extends Controller
 
         if (isset($input['pillars']) && is_array($input['pillars'])) {
             $sections['pillars'] = [
+                'is_visible' => filter_var($input['pillars']['is_visible'] ?? true, FILTER_VALIDATE_BOOLEAN),
                 'items' => array_values(array_map(function ($it) {
                     return [
                         'title' => trim((string) ($it['title'] ?? '')),

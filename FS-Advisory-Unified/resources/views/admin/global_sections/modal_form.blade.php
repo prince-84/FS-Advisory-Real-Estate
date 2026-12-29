@@ -50,12 +50,13 @@
     $isHero = str_contains($target, 'hero');
     $isOpportunities = str_contains($target, 'opportunit') && !$isCategories && !$isPlatform && !$isFeatures;
     $hasItemImages = $isInsights || $isBlog || $isBuyRent || $isLuxuryProps || $isOpportunities || $isMarkets || $isCategories || $isReviews || $isWhoWeAre || $isValues || $isFramework || $isClients || $isFeatures;
-    $showShowcaseImage = $isWhoWeAre || $isPlatform || $isHero || $hasSectionImage;
+    $isCalculator = strtolower(trim((string) ($section->category ?? ''))) === 'calculator';
+    $showShowcaseImage = !$isCalculator && ($isWhoWeAre || $isPlatform || $isHero || $hasSectionImage);
 
-    $showContentTab = !$isStats;
-    $showBody = !$isPlatform && !$isStats && !$isInsights && !$isLuxuryProps;
-    $showButtonsTab = $isConsultation || $isPrompt || $isLuxuryProps || $isHero || $isPlatform || $isWhoWeAre || !empty($btnTextVal);
-    $showRepeaterTab = $isStats || $isWhoWeAre || $isValues || $isMarkets || $isInsights || $isBlog || $isBuyRent || $isLuxuryProps || $isFramework || $isDisciplines || $isCategories || $isReviews || $isFaqs || count($itemsList) > 0;
+    $showContentTab = $isCalculator || !$isStats;
+    $showBody = $isCalculator || (!$isPlatform && !$isStats && !$isInsights && !$isLuxuryProps);
+    $showButtonsTab = !$isCalculator && ($isConsultation || $isPrompt || $isLuxuryProps || $isHero || $isPlatform || $isWhoWeAre || !empty($btnTextVal));
+    $showRepeaterTab = !$isCalculator && ($isStats || $isWhoWeAre || $isValues || $isMarkets || $isInsights || $isBlog || $isBuyRent || $isLuxuryProps || $isFramework || $isDisciplines || $isCategories || $isReviews || $isFaqs || count($itemsList) > 0);
     
     $repeaterLabel = 'Repeated Items / Cards';
     if ($isStats) $repeaterLabel = 'Statistics Counters';
