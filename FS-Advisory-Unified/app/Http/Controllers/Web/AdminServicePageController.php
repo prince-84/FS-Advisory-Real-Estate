@@ -184,7 +184,7 @@ class AdminServicePageController extends Controller
         $baseSlug = Str::slug($validated['slug'] ?: $validated['title']);
         $slug = $baseSlug;
         $count = 1;
-        while (Page::where('slug', $slug)->exists()) {
+        while (Page::where('template', $this->template)->where('slug', $slug)->exists()) {
             $slug = $baseSlug . '-' . $count;
             $count++;
         }
@@ -417,7 +417,7 @@ class AdminServicePageController extends Controller
         if ($newSlug !== $page->slug) {
             $baseSlug = $newSlug;
             $count = 1;
-            while (Page::where('slug', $newSlug)->where('id', '!=', $page->id)->exists()) {
+            while (Page::where('template', $this->template)->where('slug', $newSlug)->where('id', '!=', $page->id)->exists()) {
                 $newSlug = $baseSlug . '-' . $count;
                 $count++;
             }
@@ -579,7 +579,12 @@ class AdminServicePageController extends Controller
             ]);
         }
 
-        return redirect()->route($this->routePrefix . '.index')->with('success', "{$this->entityLabel} page '{$page->title}' updated successfully.");
+        $redirectParams = ['id' => $page->id];
+        if ($request->filled('active_tab')) {
+            $redirectParams['tab'] = $request->input('active_tab');
+        }
+
+        return redirect()->route($this->routePrefix . '.edit', $redirectParams)->with('success', "{$this->entityLabel} page '{$page->title}' updated successfully.");
     }
 
     /**

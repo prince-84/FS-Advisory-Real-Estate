@@ -51,7 +51,7 @@ class FrontendController extends Controller
             'blocks' => function ($q) {
                 $q->orderBy('order', 'asc');
             }
-        ])->where('slug', $slug)->first();
+        ])->where('slug', $slug)->whereNotIn('template', ['Service', 'Tool', 'Insight'])->first();
 
         $blocks = [];
         if ($page && $page->blocks) {
@@ -199,6 +199,7 @@ class FrontendController extends Controller
                 $q->orderBy('order', 'asc');
             }
         ])
+            ->where('template', $config['template'])
             ->where(function ($q) use ($cleanSlug, $slugPrefix, $idPrefixes) {
                 $q->where('slug', $cleanSlug)
                     ->orWhere('slug', $slugPrefix . $cleanSlug);
@@ -274,6 +275,7 @@ class FrontendController extends Controller
                 $q->orderBy('order', 'asc');
             }
         ])
+            ->where('template', 'Insight')
             ->where(function ($q) use ($cleanSlug) {
                 $q->where('slug', $cleanSlug)
                     ->orWhere('slug', 'insights/' . $cleanSlug)
@@ -433,7 +435,7 @@ class FrontendController extends Controller
             'blocks' => function ($q) {
                 $q->orderBy('order', 'asc');
             }
-        ])->where('slug', $slug)->first();
+        ])->where('slug', $slug)->whereNotIn('template', ['Service', 'Tool', 'Insight'])->first();
 
         if (!$page || strtolower($page->status) !== 'published') {
             abort(404);
@@ -656,7 +658,7 @@ class FrontendController extends Controller
                 'lastmod' => $this->formatLastmod($serviceLastMod),
             ],
             [
-                'loc' => $siteUrl . '/sitemap/tool-sitemap.xml',
+                'loc' => $siteUrl . '/sitemap/tools-sitemap.xml',
                 'lastmod' => $this->formatLastmod($toolLastMod),
             ],
             [
@@ -939,7 +941,7 @@ class FrontendController extends Controller
         return match ($section) {
             'page-sitemap', 'page', 'pages' => $this->pageSitemap(),
             'service-sitemap', 'service', 'services', 'project-sitemap', 'project', 'projects' => $this->serviceSitemap(),
-            'tool-sitemap', 'tool', 'tools' => $this->toolSitemap(),
+            'tools-sitemap', 'tool-sitemap', 'tool', 'tools' => $this->toolSitemap(),
             'insight-sitemap', 'insight', 'insights', 'blog-sitemap', 'blog', 'blogs' => $this->insightSitemap(),
             'dynamic-sitemap', 'dynamic' => $this->dynamicSitemap(),
             'legal-sitemap', 'legal' => $this->legalSitemap(),

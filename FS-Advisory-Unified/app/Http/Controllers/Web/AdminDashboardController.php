@@ -955,7 +955,12 @@ class AdminDashboardController extends Controller
             }
         }
 
-        return redirect()->route('admin.pages.edit', $page->id)->with('success', 'Page and blocks updated successfully.');
+        $redirectParams = ['id' => $page->id];
+        if ($request->filled('active_tab')) {
+            $redirectParams['tab'] = $request->input('active_tab');
+        }
+
+        return redirect()->route('admin.pages.edit', $redirectParams)->with('success', 'Page and blocks updated successfully.');
     }
 
     /**

@@ -126,7 +126,7 @@ class AdminInsightPageController extends Controller
         $baseSlug = Str::slug($validated['slug'] ?: $validated['title']);
         $slug = $baseSlug;
         $count = 1;
-        while (Page::where('slug', $slug)->exists()) {
+        while (Page::where('template', 'Insight')->where('slug', $slug)->exists()) {
             $slug = $baseSlug . '-' . $count;
             $count++;
         }
@@ -345,7 +345,7 @@ class AdminInsightPageController extends Controller
             $baseSlug = Str::slug($validated['slug']);
             $slug = $baseSlug;
             $count = 1;
-            while (Page::where('slug', $slug)->where('id', '!=', $page->id)->exists()) {
+            while (Page::where('template', 'Insight')->where('slug', $slug)->where('id', '!=', $page->id)->exists()) {
                 $slug = $baseSlug . '-' . $count;
                 $count++;
             }
@@ -506,7 +506,12 @@ class AdminInsightPageController extends Controller
             ]);
         }
 
-        return redirect()->route('admin.insights.pages.index')->with('success', "Article '{$page->title}' updated successfully.");
+        $redirectParams = ['id' => $page->id];
+        if ($request->filled('active_tab')) {
+            $redirectParams['tab'] = $request->input('active_tab');
+        }
+
+        return redirect()->route('admin.insights.pages.edit', $redirectParams)->with('success', "Article '{$page->title}' updated successfully.");
     }
 
     /**

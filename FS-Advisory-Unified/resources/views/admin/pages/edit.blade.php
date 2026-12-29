@@ -240,6 +240,7 @@
 
 <form method="POST" action="{{ route('admin.pages.update', $page->id) }}" enctype="multipart/form-data" class="space-y-6">
     @csrf
+    <input type="hidden" name="active_tab" id="active_tab_input" value="{{ request('tab', '') }}">
 
     <!-- Top Action Bar -->
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 rounded-[10px] border border-[#E8E4DC] shadow-[0_2px_8px_rgba(0,0,0,0.02)] sticky top-20 z-20">
@@ -3232,6 +3233,9 @@
 
 <script>
     function switchSectionTab(tabId) {
+        const activeTabInput = document.getElementById('active_tab_input');
+        if (activeTabInput) activeTabInput.value = tabId;
+
         // Hide all tab panels
         document.querySelectorAll('.section-tab-panel').forEach(function(panel) {
             panel.classList.add('hidden');
@@ -3261,6 +3265,13 @@
             activeBtn.classList.add('bg-[#FAF5EC]', 'text-[#9E7B3B]', 'font-semibold', 'border-l-4', 'border-[#BFA16A]', 'shadow-xs');
         }
     }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        const savedTab = new URLSearchParams(window.location.search).get('tab');
+        if (savedTab && document.getElementById(savedTab)) {
+            switchSectionTab(savedTab);
+        }
+    });
 
     function initSingleSummernote($el) {
         if ($el.data('summernote-ready')) {

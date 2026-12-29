@@ -14,7 +14,7 @@
                 {{ $subtitle }}
             </p>
             <h2 class="font-cinzel font-normal text-2xl sm:text-3xl text-[#1C1B1A] uppercase leading-snug">
-                {{ $heading }}
+                {{ $heading }} <span class="text-[#C5A47E]">{{ now()->timezone('Asia/Dubai')->format('l, M j, Y') }}</span>
             </h2>
             <div class="font-inter font-light text-sm sm:text-base text-[#4A4843] leading-relaxed [&_p]:mb-1 [&_p:last-child]:mb-0">
                 {!! str_contains($intro, '<') ? $intro : e($intro) !!}

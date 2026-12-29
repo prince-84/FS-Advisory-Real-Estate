@@ -194,6 +194,7 @@
 
 <form action="{{ $actionUrl }}" method="POST" enctype="multipart/form-data" id="insight-page-form" class="space-y-6 pb-12">
     @csrf
+    <input type="hidden" name="active_tab" id="active_tab_input" value="{{ request('tab', '') }}">
 
     <!-- Top Action & Navigation Header -->
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 rounded-[10px] border border-[#E8E4DC] shadow-[0_2px_8px_rgba(0,0,0,0.02)] sticky top-20 z-20">
@@ -1122,6 +1123,9 @@
 
     // Switch between vertical tabs smoothly
     function switchInsightTab(tabId) {
+        const activeTabInput = document.getElementById('active_tab_input');
+        if (activeTabInput) activeTabInput.value = tabId;
+
         // Hide all tab panels
         document.querySelectorAll('.ins-tab-panel').forEach(function(panel) {
             panel.classList.add('hidden');
@@ -1161,6 +1165,13 @@
             }
         }
     }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        const savedTab = new URLSearchParams(window.location.search).get('tab');
+        if (savedTab && document.getElementById(savedTab)) {
+            switchInsightTab(savedTab);
+        }
+    });
 
     // Initialize Summernote WYSIWYG Editor with Media Upload & Image Resizing
     function initInsightSummernote() {

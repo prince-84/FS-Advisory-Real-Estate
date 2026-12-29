@@ -300,6 +300,90 @@
     </script>
     @endif
 
+    @php
+        $faqSchemaItems = [];
+        $seenFaqQuestions = [];
+
+        $appendFaqPair = function ($rawQ, $rawA) use (&$faqSchemaItems, &$seenFaqQuestions) {
+            $q = trim(html_entity_decode(strip_tags((string) $rawQ), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+            $a = trim(preg_replace('/\s+/', ' ', html_entity_decode(strip_tags((string) $rawA), ENT_QUOTES | ENT_HTML5, 'UTF-8')));
+            if ($q !== '' && $a !== '' && !isset($seenFaqQuestions[$q])) {
+                $seenFaqQuestions[$q] = true;
+                $faqSchemaItems[] = [
+                    '@type' => 'Question',
+                    'name' => $q,
+                    'acceptedAnswer' => [
+                        '@type' => 'Answer',
+                        'text' => $a,
+                    ],
+                ];
+            }
+        };
+
+        if (isset($faqs) && is_iterable($faqs)) {
+            foreach ($faqs as $fItem) {
+                if (is_object($fItem)) {
+                    $appendFaqPair($fItem->question ?? '', $fItem->answer ?? '');
+                } elseif (is_array($fItem)) {
+                    $appendFaqPair($fItem['question'] ?? ($fItem['q'] ?? ''), $fItem['answer'] ?? ($fItem['a'] ?? ''));
+                }
+            }
+        }
+
+        $candidateBlocks = [];
+        if (isset($blocks) && is_iterable($blocks)) {
+            foreach ($blocks as $k => $b) {
+                $candidateBlocks[$k] = $b;
+            }
+        }
+        if (empty($candidateBlocks) && isset($page) && is_object($page)) {
+            try {
+                foreach ($page->blocks()->where('is_visible', true)->orderBy('order')->get() as $b) {
+                    $candidateBlocks[] = $b;
+                }
+            } catch (\Throwable $e) {
+            }
+        }
+
+        foreach ($candidateBlocks as $bKeyIndex => $b) {
+            if (is_object($b)) {
+                if (isset($b->is_visible) && !$b->is_visible) continue;
+                $bType = (string) ($b->type ?? '');
+                $bKey = (string) ($b->section_key ?? $bKeyIndex);
+                $bContent = is_array($b->content ?? null) ? $b->content : [];
+            } elseif (is_array($b)) {
+                if (isset($b['is_visible']) && !$b['is_visible']) continue;
+                $bType = (string) ($b['type'] ?? '');
+                $bKey = (string) ($b['section_key'] ?? $bKeyIndex);
+                $bContent = isset($b['content']) && is_array($b['content']) ? $b['content'] : $b;
+            } else {
+                continue;
+            }
+
+            if ($bType === 'FaqSection' || $bKey === 'FaqSection' || stripos($bKey, 'faq') !== false || stripos($bType, 'faq') !== false) {
+                $bItems = $bContent['items'] ?? ($bContent['faqs'] ?? []);
+                if (is_array($bItems)) {
+                    foreach ($bItems as $item) {
+                        if (!is_array($item)) continue;
+                        $appendFaqPair(
+                            $item['question'] ?? ($item['q'] ?? ($item['title'] ?? '')),
+                            $item['answer'] ?? ($item['a'] ?? ($item['text'] ?? ($item['value'] ?? '')))
+                        );
+                    }
+                }
+            }
+        }
+    @endphp
+    @if(!empty($faqSchemaItems))
+    <script type="application/ld+json">
+    {!! json_encode([
+        '@context' => 'https://schema.org',
+        '@type' => 'FAQPage',
+        'mainEntity' => $faqSchemaItems,
+    ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT) !!}
+    </script>
+    @endif
+
     <!-- International Telephone Input (Country Flag & Dialing Codes with Validation) -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/intl-tel-input@24.6.0/build/css/intlTelInput.min.css">
     <script src="https://cdn.jsdelivr.net/npm/intl-tel-input@24.6.0/build/js/intlTelInput.min.js"></script>

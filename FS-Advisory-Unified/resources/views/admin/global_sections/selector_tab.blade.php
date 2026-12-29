@@ -1,5 +1,5 @@
 @php
-    if (\App\Models\GlobalSection::where('category', 'Calculator')->count() === 0 && class_exists(\Database\Seeders\CalculatorGlobalSectionsSeeder::class)) {
+    if ((!\App\Models\GlobalSection::where('section_key', 'dubai-sell-off-plan-break-even-calculator')->exists() || \App\Models\GlobalSection::where('category', 'Calculator')->count() === 0) && class_exists(\Database\Seeders\CalculatorGlobalSectionsSeeder::class)) {
         (new \Database\Seeders\CalculatorGlobalSectionsSeeder())->run();
     }
     $allGlobalSections = \App\Models\GlobalSection::where('is_active', true)->orderBy('order', 'asc')->get();

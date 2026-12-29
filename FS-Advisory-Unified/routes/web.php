@@ -14,7 +14,7 @@ Route::get('/robots.txt', [FrontendController::class, 'robots'])->name('robots')
 Route::get('/sitemap.xml', [FrontendController::class, 'sitemap'])->name('sitemap');
 Route::get('/sitemap/page-sitemap.xml', [FrontendController::class, 'pageSitemap'])->name('sitemap.pages');
 Route::get('/sitemap/service-sitemap.xml', [FrontendController::class, 'serviceSitemap'])->name('sitemap.services');
-Route::get('/sitemap/tool-sitemap.xml', [FrontendController::class, 'toolSitemap'])->name('sitemap.tools');
+Route::get('/sitemap/tools-sitemap.xml', [FrontendController::class, 'toolSitemap'])->name('sitemap.tools');
 Route::get('/sitemap/insight-sitemap.xml', [FrontendController::class, 'insightSitemap'])->name('sitemap.insights');
 Route::get('/sitemap/blog-sitemap.xml', [FrontendController::class, 'insightSitemap'])->name('sitemap.blogs');
 Route::get('/sitemap/dynamic-sitemap.xml', [FrontendController::class, 'dynamicSitemap'])->name('sitemap.dynamic');

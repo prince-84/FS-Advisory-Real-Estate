@@ -74,6 +74,38 @@ class CalculatorGlobalSectionsSeeder extends Seeder
                 'desc' => 'Portfolio document intake checklist and per-property net yield calculator.',
                 'order' => 107,
             ],
+            [
+                'key' => 'dubai-eviction-notice-date-calculator',
+                'name' => 'Dubai Eviction Notice Checker and Date Calculator',
+                'subtitle' => 'FREE CHECKER • NO SIGN-UP',
+                'body' => 'Check your eviction notice dates, rent increase cap, Ejari status, and estimated RDC filing fee in seconds.',
+                'desc' => 'Tenant and overseas landlord eviction notice date calculator, RERA rent cap, POA & Ejari checks, and RDC fee estimator.',
+                'order' => 108,
+            ],
+            [
+                'key' => 'dubai-sell-from-abroad-proceeds-calculator',
+                'name' => 'Sell Your Dubai Property From Abroad — Net Proceeds Calculator',
+                'subtitle' => 'OVERSEAS SELLER NET PROCEEDS CALCULATOR',
+                'body' => 'Estimate your net proceeds in hand after mortgage settlement, developer dues, commission, and transfer costs without travelling to Dubai.',
+                'desc' => 'Overseas seller net proceeds calculator with mortgage early settlement estimate, NOC dues, and commission VAT.',
+                'order' => 109,
+            ],
+            [
+                'key' => 'dubai-buying-cost-calculator',
+                'name' => 'Dubai Buying Cost Calculator — DLD Fees and Cash Needed',
+                'subtitle' => 'CASH TO KEYS & DLD FEE CALCULATOR',
+                'body' => 'Calculate DLD transfer fees, trustee charges, mortgage costs, first-year service charges, and total cash needed to get your keys.',
+                'desc' => 'Cash & mortgage buying cost calculator with DLD fee, trustee fee bands, bank fees, and first-year service charges.',
+                'order' => 110,
+            ],
+            [
+                'key' => 'dubai-sell-off-plan-break-even-calculator',
+                'name' => 'Sell Off-Plan Property in Dubai Before Handover — Break-Even Calculator',
+                'subtitle' => 'OFF-PLAN RESALE BREAK-EVEN CALCULATOR',
+                'body' => 'Calculate your exact break-even resale price, premium needed, cash back in hand, and net profit or loss before handover.',
+                'desc' => 'Off-plan resale break-even price, premium percentage, cash back, and net profit or loss calculator.',
+                'order' => 111,
+            ],
         ];
 
         foreach ($items as $it) {
