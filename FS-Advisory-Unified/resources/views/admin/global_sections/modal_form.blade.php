@@ -71,7 +71,7 @@
     elseif ($isFaqs) $repeaterLabel = 'FAQs Questions & Answers';
 @endphp
 
-<div class="bg-white rounded-[12px] shadow-2xl border border-[#E8E4DC] overflow-hidden w-full flex flex-col" style="display: flex; flex-direction: column; max-height: 70vh; overflow: hidden;">
+<div class="bg-white rounded-[12px] shadow-2xl border border-[#E8E4DC] overflow-hidden w-full flex flex-col" style="display: flex; flex-direction: column; height: 100%; max-height: 100%; overflow: hidden;">
     <!-- Modal Header -->
     <div class="px-5 py-3 border-b border-[#E8E4DC] bg-[#FAF8F5] flex items-center justify-between shrink-0" style="flex-shrink: 0;">
         <div class="flex items-center gap-2.5">
@@ -96,7 +96,7 @@
     <div id="modalErrorAlert" class="hidden mx-5 mt-3 p-3 rounded-[6px] bg-red-50 border border-red-200 text-red-700 text-xs shrink-0"></div>
 
     <!-- Modal Scrollable Body -->
-    <form id="ajaxGlobalSectionEditForm" action="{{ $actionUrl }}" method="POST" enctype="multipart/form-data" class="overflow-y-auto px-5 py-4 space-y-4 flex-1 min-h-0" style="flex: 1 1 0%; min-height: 0; overflow-y: auto; scrollbar-width: thin;">
+    <form id="ajaxGlobalSectionEditForm" action="{{ $actionUrl }}" method="POST" enctype="multipart/form-data" onsubmit="event.preventDefault(); submitAjaxGlobalSectionForm();" class="overflow-y-auto px-5 py-4 space-y-4 flex-1 min-h-0" style="flex: 1 1 0%; min-height: 0; overflow-y: auto; scrollbar-width: thin;">
         @csrf
 
         <!-- Identity & Status Box -->

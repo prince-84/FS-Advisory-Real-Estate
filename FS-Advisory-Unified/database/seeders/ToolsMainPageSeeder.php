@@ -10,7 +10,7 @@ class ToolsMainPageSeeder extends Seeder
 {
     public function run(): void
     {
-        $existing = Page::where('id', 'core-tools')->orWhere('slug', 'tools')->first();
+        $page = Page::where('id', 'core-tools')->orWhere('slug', 'tools')->first();
         $pageData = [
             'page_name' => 'Tools',
             'title' => 'Dubai Property Calculators and Checkers',
@@ -25,9 +25,8 @@ class ToolsMainPageSeeder extends Seeder
             'meta_keywords' => 'dubai property calculators, dubai rent increase calculator, dubai buying cost calculator, golden visa checker dubai',
             'canonical_url' => 'https://fsadvisory.ae/tools',
         ];
-        if ($existing) {
-            $existing->update($pageData);
-            $page = $existing;
+        if ($page) {
+            $page->update($pageData);
         } else {
             $page = Page::create(array_merge(['id' => 'core-tools'], $pageData));
         }
