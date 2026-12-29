@@ -133,6 +133,10 @@ class FrontendController extends Controller
             'description' => 'Free interactive Dubai real estate calculators and checkers for rent increases, eviction notices, Golden Visa eligibility, net rental yield, management fees, and off-plan escrow checks.',
         ]);
 
+        if ($page && strtolower((string) $page->status) === 'draft') {
+            abort(404);
+        }
+
         $toolPages = Page::with(['blocks' => function ($q) {
             $q->orderBy('order', 'asc');
         }])

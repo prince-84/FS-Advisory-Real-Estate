@@ -359,9 +359,131 @@ class AdminDashboardController extends Controller
 
         if ($page->id === 'core-advisory') {
             $this->ensureAdvisoryBlocks($page);
+        } elseif ($page->id === 'core-tools' || $page->slug === 'tools') {
+            $this->ensureToolsBlocks($page);
         }
 
         return view('admin.pages.edit', compact('page'));
+    }
+
+    /**
+     * Ensure the dedicated Tools CMS sections exist on the Tools page without touching other pages.
+     */
+    private function ensureToolsBlocks(Page $page): void
+    {
+        $hasSteps = $page->blocks->contains(fn($b) => $b->section_key === 'ServicesStepsSection' || $b->id === 'tools-steps');
+        $hasDisc = $page->blocks->contains(fn($b) => $b->section_key === 'ServicesDisciplinesSection' || $b->id === 'tools-disciplines');
+        $hasFull = $page->blocks->contains(fn($b) => $b->section_key === 'FullContentSection' || $b->type === 'FullContentSection');
+
+        if ($hasSteps && $hasDisc && $hasFull) {
+            return;
+        }
+
+        if ($page->template !== 'Tools') {
+            $page->template = 'Tools';
+            $page->save();
+        }
+
+        PageBlock::where('page_id', $page->id)->where('section_key', 'FaqSection')->update(['order' => 6]);
+
+        $missing = [];
+        if (!$hasSteps) {
+            $missing[] = [
+                'id' => PageBlock::where('id', 'tools-steps')->exists() ? $page->id . '-steps' : 'tools-steps',
+                'type' => 'section',
+                'section_key' => 'ServicesStepsSection',
+                'is_visible' => true,
+                'order' => 2,
+                'content' => [
+                    'sectionName' => '2. How Our Checkers Work',
+                    'eyebrow' => 'OUR PROCESS',
+                    'heading' => 'How Our Checkers Work',
+                    'subtitle' => 'Clear Dubai rules and real document numbers in four simple steps.',
+                    'items' => [
+                        ['step' => '01', 'title' => 'Pick Your Checker', 'text' => 'Rent, buying cost, Golden Visa, net rent or escrow.', 'paragraph' => 'Choose the checker that matches your decision, from rent increase to escrow safety, and start with the question you need answered first.'],
+                        ['step' => '02', 'title' => 'Enter Your Figures', 'text' => 'Ejari rent, price, dues and dates from your documents.', 'paragraph' => 'Use real figures from your Ejari contract, developer statement and bank letter, not portal asking prices, so the answer matches your documents.'],
+                        ['step' => '03', 'title' => 'See The Answer', 'text' => 'Clear result with the rule behind the number.', 'paragraph' => 'The checker shows the result on the page with the Dubai rule behind it, RERA cap, DLD record or Law No. 31 of 2026, so you know why.'],
+                        ['step' => '04', 'title' => 'Talk To Us', 'text' => 'Document check before you sign or pay.', 'paragraph' => 'If the result is close to a limit or looks wrong, send us your documents and we confirm the number before you sign or pay anything.'],
+                    ],
+                ],
+            ];
+        }
+
+        if (!$hasDisc) {
+            $missing[] = [
+                'id' => PageBlock::where('id', 'tools-disciplines')->exists() ? $page->id . '-disciplines' : 'tools-disciplines',
+                'type' => 'section',
+                'section_key' => 'ServicesDisciplinesSection',
+                'is_visible' => true,
+                'order' => 3,
+                'content' => [
+                    'sectionName' => '3. Every Key Dubai Property Check',
+                    'eyebrow' => 'WHAT WE COVER',
+                    'subtitle' => 'WHAT WE COVER',
+                    'heading' => 'Every Key Dubai Property Check',
+                    'body' => 'From RERA rent caps to off-plan escrow verification, run the exact check you need.',
+                    'items' => [
+                        ['badge' => '01', 'title' => 'Rent Checkers', 'text' => 'RERA cap, 90-day notice and eviction rule checks.', 'link' => 'https://fsadvisory.ae/tools/dubai-rent-increase-eviction-notice-checker'],
+                        ['badge' => '02', 'title' => 'Buying Cost', 'text' => 'Transfer fee, agency and total cash to keys.', 'link' => 'https://fsadvisory.ae/tools/dubai-buying-cost-calculator'],
+                        ['badge' => '03', 'title' => 'Visa and Net Rent', 'text' => 'Golden Visa value and rent after service charges.', 'link' => 'https://fsadvisory.ae/tools/dubai-golden-visa-property-checker'],
+                        ['badge' => '04', 'title' => 'Deal and Escrow', 'text' => 'Below original price and off-plan safety checks.', 'link' => 'https://fsadvisory.ae/tools/dubai-escrow-oqood-checker'],
+                    ],
+                    'trust' => [
+                        'eyebrow' => 'WHY PROPERTY OWNERS TRUST US',
+                        'heading' => 'Why Property Owners Trust Us',
+                        'body' => 'FS Advisory checks the property, the price and the paperwork before you pay. Every checker on this page is built on the real Dubai rules, RERA rent cap, Dubai Land Department records and Law No. 31 of 2026, so the answer you see matches the documents you will sign.',
+                        'image' => '/servicehero.png',
+                        'imageAlt' => 'Dubai property document and number check before buying',
+                        'stats' => [
+                            ['figure' => 'Free checkers', 'label' => 'No sign up needed'],
+                            ['figure' => 'Real rules', 'label' => 'RERA, DLD and Law 31 based'],
+                            ['figure' => 'Document check', 'label' => 'Before you sign or pay'],
+                        ],
+                    ],
+                    'pillars' => [
+                        ['title' => 'Independent Advice', 'text' => 'We work for the buyer, seller and landlord, not the developer.'],
+                        ['title' => 'Numbers First', 'text' => 'Price, cost and rent checked in writing before any commitment.'],
+                        ['title' => 'One Point of Contact', 'text' => 'Advisory, management and visa help from one team in Dubai.'],
+                    ],
+                    'bannerHeading' => 'Not Sure About Your Result?',
+                    'bannerBody' => 'Send us your checker result and documents. We will confirm the number before you sign or pay.',
+                    'bannerButtonText' => 'Book a Consultation',
+                    'bannerButtonUrl' => 'https://fsadvisory.ae/contact',
+                    'bannerImageAlt' => 'Talk to FS Advisory Dubai about your checker result',
+                ],
+            ];
+        }
+
+        if (!$hasFull) {
+            $missing[] = [
+                'id' => PageBlock::where('id', 'block-tools-fullcontent')->exists() ? $page->id . '-fullcontent' : 'block-tools-fullcontent',
+                'type' => 'FullContentSection',
+                'section_key' => 'FullContentSection',
+                'is_visible' => true,
+                'order' => 5,
+                'content' => [
+                    'sectionName' => '4. Full In-Depth Content',
+                    'heading' => 'Dubai Property Calculators and Checkers Guide',
+                    'body' => '<p>Every Dubai property decision has a number behind it. Rent increase, buying cost, Golden Visa value, net rent after service charges, or the cash you keep when you sell. These free calculators and checkers give you that number first, before you sign, pay or accept an offer.</p>',
+                ],
+            ];
+        }
+
+        foreach ($missing as $m) {
+            PageBlock::updateOrCreate(
+                ['id' => $m['id']],
+                [
+                    'page_id' => $page->id,
+                    'type' => $m['type'],
+                    'section_key' => $m['section_key'],
+                    'is_visible' => $m['is_visible'],
+                    'order' => $m['order'],
+                    'content' => $m['content'],
+                ]
+            );
+        }
+
+        $page->load(['blocks' => fn($q) => $q->orderBy('order', 'asc')]);
     }
 
     /**
