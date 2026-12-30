@@ -244,7 +244,7 @@
                     <h2 class="font-playfair text-3xl sm:text-4xl lg:text-[40px] font-normal leading-[1.2] text-[#1C1B1A]">
                         @if($bannerLastWord !== '')
                             <span>{{ $bannerFirstPart }}</span>
-                            <span class="block text-[#C5A47E]" style="color: #C5A47E;">{{ $bannerLastWord }}</span>
+                            <span class="text-[#C5A47E]" style="color: #C5A47E;">{{ $bannerLastWord }}</span>
                         @else
                             {{ $bannerHeadingText }}
                         @endif

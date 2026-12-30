@@ -15,6 +15,7 @@ Route::get('/sitemap.xml', [FrontendController::class, 'sitemap'])->name('sitema
 Route::get('/sitemap/page-sitemap.xml', [FrontendController::class, 'pageSitemap'])->name('sitemap.pages');
 Route::get('/sitemap/service-sitemap.xml', [FrontendController::class, 'serviceSitemap'])->name('sitemap.services');
 Route::get('/sitemap/tools-sitemap.xml', [FrontendController::class, 'toolSitemap'])->name('sitemap.tools');
+Route::get('/sitemap/overseas-sitemap.xml', [FrontendController::class, 'overseasSitemap'])->name('sitemap.overseas');
 Route::get('/sitemap/insight-sitemap.xml', [FrontendController::class, 'insightSitemap'])->name('sitemap.insights');
 Route::get('/sitemap/blog-sitemap.xml', [FrontendController::class, 'insightSitemap'])->name('sitemap.blogs');
 Route::get('/sitemap/dynamic-sitemap.xml', [FrontendController::class, 'dynamicSitemap'])->name('sitemap.dynamic');
@@ -30,6 +31,8 @@ Route::get('/services', [FrontendController::class, 'services'])->name('services
 Route::get('/services/{slug}', [FrontendController::class, 'serviceDetail'])->name('services.show');
 Route::get('/tools', [FrontendController::class, 'tools'])->name('tools');
 Route::get('/tools/{slug}', [FrontendController::class, 'toolDetail'])->name('tools.show');
+Route::get('/overseas', [FrontendController::class, 'overseas'])->name('overseas');
+Route::get('/overseas/{slug}', [FrontendController::class, 'overseasDetail'])->name('overseas.show');
 Route::get('/insights', [FrontendController::class, 'insights'])->name('insights');
 Route::get('/insights/{slug}', [FrontendController::class, 'insightDetail'])->name('insights.show');
 Route::get('/market-insights', function () {
@@ -100,6 +103,14 @@ Route::prefix('admin')->group(function () {
         Route::get('/tools/pages/{id}/edit', [\App\Http\Controllers\Web\AdminToolPageController::class, 'edit'])->name('admin.tools.pages.edit');
         Route::post('/tools/pages/{id}', [\App\Http\Controllers\Web\AdminToolPageController::class, 'update'])->name('admin.tools.pages.update');
         Route::post('/tools/pages/{id}/delete', [\App\Http\Controllers\Web\AdminToolPageController::class, 'destroy'])->name('admin.tools.pages.destroy');
+
+        // Overseas Dynamic Detail Pages CRUD
+        Route::get('/overseas/pages', [\App\Http\Controllers\Web\AdminOverseasPageController::class, 'index'])->name('admin.overseas.pages.index');
+        Route::get('/overseas/pages/create', [\App\Http\Controllers\Web\AdminOverseasPageController::class, 'create'])->name('admin.overseas.pages.create');
+        Route::post('/overseas/pages', [\App\Http\Controllers\Web\AdminOverseasPageController::class, 'store'])->name('admin.overseas.pages.store');
+        Route::get('/overseas/pages/{id}/edit', [\App\Http\Controllers\Web\AdminOverseasPageController::class, 'edit'])->name('admin.overseas.pages.edit');
+        Route::post('/overseas/pages/{id}', [\App\Http\Controllers\Web\AdminOverseasPageController::class, 'update'])->name('admin.overseas.pages.update');
+        Route::post('/overseas/pages/{id}/delete', [\App\Http\Controllers\Web\AdminOverseasPageController::class, 'destroy'])->name('admin.overseas.pages.destroy');
 
         // Insights Dynamic Detail Pages CRUD
         Route::get('/insights/pages', [\App\Http\Controllers\Web\AdminInsightPageController::class, 'index'])->name('admin.insights.pages.index');

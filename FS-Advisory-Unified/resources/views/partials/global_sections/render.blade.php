@@ -24,7 +24,7 @@
     }
 
     // Auto-seed calculators on first load if missing from live DB
-    if (!empty($selectedKeys) && (!\App\Models\GlobalSection::where('section_key', 'dubai-sell-off-plan-break-even-calculator')->exists() || \App\Models\GlobalSection::where('category', 'Calculator')->count() === 0) && class_exists(\Database\Seeders\CalculatorGlobalSectionsSeeder::class)) {
+    if (!empty($selectedKeys) && (!\App\Models\GlobalSection::where('section_key', 'dubai-rent-vs-buy-calculator')->exists() || \App\Models\GlobalSection::where('category', 'Calculator')->count() === 0) && class_exists(\Database\Seeders\CalculatorGlobalSectionsSeeder::class)) {
         (new \Database\Seeders\CalculatorGlobalSectionsSeeder())->run();
     }
 

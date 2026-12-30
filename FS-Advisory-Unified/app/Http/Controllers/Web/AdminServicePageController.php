@@ -51,6 +51,11 @@ class AdminServicePageController extends Controller
             if ((!$toolsMainPage || !PageBlock::where('page_id', $toolsMainPage->id)->where('id', 'tools-banner')->exists()) && class_exists(\Database\Seeders\ToolsMainPageSeeder::class)) {
                 (new \Database\Seeders\ToolsMainPageSeeder())->run();
             }
+        } elseif ($this->templateName === 'Overseas') {
+            $overseasMainPage = Page::where('id', 'core-overseas')->orWhere('slug', 'overseas')->first();
+            if ((!$overseasMainPage || !PageBlock::where('page_id', $overseasMainPage->id)->where('id', 'overseas-banner')->exists()) && class_exists(\Database\Seeders\OverseasMainPageSeeder::class)) {
+                (new \Database\Seeders\OverseasMainPageSeeder())->run();
+            }
         }
 
         $servicePages = Page::with(['blocks' => function ($q) {
@@ -76,22 +81,24 @@ class AdminServicePageController extends Controller
      */
     public function create()
     {
-        $isTool = $this->templateName === 'Tool';
+        $isTool = in_array($this->templateName, ['Tool', 'Overseas'], true);
         $page = new Page([
             'status' => 'Published',
             'template' => $this->templateName,
             'author' => 'FS Advisory Admin',
         ]);
 
+        $isOverseas = $this->templateName === 'Overseas';
+
         $hero = $isTool ? [
             'title' => '',
             'subtitle' => '',
             'body' => '',
             'image' => '',
-            'buttonText' => '',
-            'buttonUrl' => '',
-            'secondaryButtonText' => '',
-            'secondaryButtonUrl' => '',
+            'buttonText' => $isOverseas ? 'BOOK STRATEGY SESSION' : '',
+            'buttonUrl' => $isOverseas ? '#booking-modal' : '',
+            'secondaryButtonText' => $isOverseas ? 'Talk to FS Advisory' : '',
+            'secondaryButtonUrl' => $isOverseas ? 'https://wa.me/971524474422' : '',
             'is_visible' => true,
         ] : [
             'title' => '',
@@ -209,7 +216,7 @@ class AdminServicePageController extends Controller
             'global_sections' => $request->input('global_sections', []),
         ]);
 
-        $isTool = $this->templateName === 'Tool';
+        $isTool = in_array($this->templateName, ['Tool', 'Overseas'], true);
 
         // 2. Handle Hero Image File Upload
         $heroImagePath = trim((string) ($validated['hero_image'] ?? ($isTool ? '' : '/servicehero.png')));
@@ -305,7 +312,12 @@ class AdminServicePageController extends Controller
             ],
         ]);
 
-        return redirect()->route($this->routePrefix . '.index')->with('success', "{$this->entityLabel} page '{$page->title}' created successfully.");
+        $redirectParams = ['id' => $page->id];
+        if ($request->filled('active_tab')) {
+            $redirectParams['tab'] = $request->input('active_tab');
+        }
+
+        return redirect()->route($this->routePrefix . '.edit', $redirectParams)->with('success', "{$this->entityLabel} page '{$page->title}' created successfully.");
     }
 
     /**
@@ -461,7 +473,7 @@ class AdminServicePageController extends Controller
             }
         }
 
-        $isTool = $this->templateName === 'Tool';
+        $isTool = in_array($this->templateName, ['Tool', 'Overseas'], true);
         $heroContent['heading'] = $validated['hero_title'] ?: $validated['title'];
         $heroContent['title'] = $validated['hero_title'] ?: $validated['title'];
         $heroContent['subtitle'] = $validated['hero_subtitle'] ?? ($isTool ? '' : $this->defaultHeroSubtitle);

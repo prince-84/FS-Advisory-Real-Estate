@@ -53,9 +53,9 @@
                 @endif
             </a>
 
-            <a href="{{ route('contact') }}" class="font-inter font-normal text-[11px] leading-[100%] tracking-[0.05em] uppercase transition-colors duration-200 relative py-1 {{ $current === 'contact' ? 'text-[#BFA16A]' : 'text-[#4A4843] hover:text-[#BFA16A]' }}">
-                CONTACT
-                @if($current === 'contact')
+            <a href="{{ route('tools') }}" class="font-inter font-normal text-[11px] leading-[100%] tracking-[0.05em] uppercase transition-colors duration-200 relative py-1 {{ ($current === 'tools' || str_starts_with($current, 'tools/')) ? 'text-[#BFA16A]' : 'text-[#4A4843] hover:text-[#BFA16A]' }}">
+                TOOLS
+                @if($current === 'tools' || str_starts_with($current, 'tools/'))
                     <span class="absolute bottom-0 left-0 w-full h-[1.5px] bg-[#BFA16A] rounded-full"></span>
                 @endif
             </a>
@@ -99,7 +99,7 @@
         <a href="{{ route('opportunities') }}" class="block font-inter text-sm uppercase py-2 {{ $current === 'opportunities' ? 'text-[#BFA16A] font-bold' : 'text-[#4A4843]' }}">Opportunities</a>
         <a href="{{ route('insights') }}" class="block font-inter text-sm uppercase py-2 {{ in_array($current, ['insights', 'market-insights']) ? 'text-[#BFA16A] font-bold' : 'text-[#4A4843]' }}">Insights</a>
         <a href="{{ route('services') }}" class="block font-inter text-sm uppercase py-2 {{ $current === 'services' ? 'text-[#BFA16A] font-bold' : 'text-[#4A4843]' }}">Services</a>
-        <a href="{{ route('contact') }}" class="block font-inter text-sm uppercase py-2 {{ $current === 'contact' ? 'text-[#BFA16A] font-bold' : 'text-[#4A4843]' }}">Contact</a>
+        <a href="{{ route('tools') }}" class="block font-inter text-sm uppercase py-2 {{ ($current === 'tools' || str_starts_with($current, 'tools/')) ? 'text-[#BFA16A] font-bold' : 'text-[#4A4843]' }}">Tools</a>
         <a href="{{ route('kyc') }}" class="block font-inter text-sm uppercase py-2 {{ in_array($current, ['kyc', 'kyc-form']) ? 'text-[#BFA16A] font-bold' : 'text-[#4A4843]' }}">KYC Form</a>
         <a href="https://properties.fsadvisory.ae" target="_blank" rel="noopener noreferrer" class="block font-inter text-sm uppercase py-2 text-[#4A4843] hover:text-[#BFA16A]">Buy &amp; Sell</a>
         <div class="pt-2">

@@ -51,7 +51,7 @@ class FrontendController extends Controller
             'blocks' => function ($q) {
                 $q->orderBy('order', 'asc');
             }
-        ])->where('slug', $slug)->whereNotIn('template', ['Service', 'Tool', 'Insight'])->first();
+        ])->where('slug', $slug)->whereNotIn('template', ['Service', 'Tool', 'Overseas', 'Insight'])->first();
 
         $blocks = [];
         if ($page && $page->blocks) {
@@ -157,6 +157,37 @@ class FrontendController extends Controller
         return view('pages.tools', compact('page', 'blocks', 'meta', 'toolPages'));
     }
 
+    public function overseas()
+    {
+        $overseasMainPage = Page::where('id', 'core-overseas')->orWhere('slug', 'overseas')->first();
+        if ((!$overseasMainPage || !\App\Models\PageBlock::where('page_id', $overseasMainPage->id)->where('id', 'overseas-banner')->exists()) && class_exists(\Database\Seeders\OverseasMainPageSeeder::class)) {
+            (new \Database\Seeders\OverseasMainPageSeeder())->run();
+        }
+
+        [$page, $blocks, $meta] = $this->getPageData('overseas', [
+            'title' => 'Overseas Dubai Property Advisory | FS Advisory',
+            'description' => 'Independent Dubai real estate guidance for overseas buyers, sellers, and landlords investing in Dubai without travelling.',
+        ]);
+
+        if ($page && strtolower((string) $page->status) === 'draft') {
+            abort(404);
+        }
+
+        $overseasPages = Page::with(['blocks' => function ($q) {
+            $q->orderBy('order', 'asc');
+        }])
+            ->whereRaw("LOWER(status) = 'published'")
+            ->where('id', '!=', 'core-overseas')
+            ->where(function ($q) {
+                $q->where('template', 'Overseas')
+                    ->orWhere('id', 'like', 'overseas-%');
+            })
+            ->orderBy('created_at', 'desc')
+            ->get();
+
+        return view('pages.overseas', compact('page', 'blocks', 'meta', 'overseasPages'));
+    }
+
     /**
      * Dynamic Service Detail Page (/services/{slug})
      */
@@ -182,6 +213,20 @@ class FrontendController extends Controller
             'template' => 'Tool',
             'idPrefixes' => ['tool-'],
             'otherHeading' => 'Other Advisory Tools',
+        ]);
+    }
+
+    /**
+     * Dynamic Overseas Detail Page (/overseas/{slug})
+     */
+    public function overseasDetail($slug)
+    {
+        return $this->renderDisciplineDetail($slug, [
+            'urlPrefix' => '/overseas',
+            'slugPrefix' => 'overseas/',
+            'template' => 'Overseas',
+            'idPrefixes' => ['overseas-'],
+            'otherHeading' => 'Other Overseas Guides',
         ]);
     }
 
@@ -435,7 +480,7 @@ class FrontendController extends Controller
             'blocks' => function ($q) {
                 $q->orderBy('order', 'asc');
             }
-        ])->where('slug', $slug)->whereNotIn('template', ['Service', 'Tool', 'Insight'])->first();
+        ])->where('slug', $slug)->whereNotIn('template', ['Service', 'Tool', 'Overseas', 'Insight'])->first();
 
         if (!$page || strtolower($page->status) !== 'published') {
             abort(404);
@@ -642,6 +687,11 @@ class FrontendController extends Controller
                 $q->where('template', 'Tool')->orWhere('id', 'like', 'tool-%');
             })->max('updated_at') ?: $pageLastMod;
 
+        $overseasLastMod = Page::whereRaw("LOWER(status) = 'published'")
+            ->where(function ($q) {
+                $q->where('template', 'Overseas')->orWhere('id', 'like', 'overseas-%');
+            })->max('updated_at') ?: $pageLastMod;
+
         $insightLastMod = Page::where('id', '!=', 'core-insights')
             ->whereRaw("LOWER(status) = 'published'")
             ->where(function ($q) {
@@ -660,6 +710,10 @@ class FrontendController extends Controller
             [
                 'loc' => $siteUrl . '/sitemap/tools-sitemap.xml',
                 'lastmod' => $this->formatLastmod($toolLastMod),
+            ],
+            [
+                'loc' => $siteUrl . '/sitemap/overseas-sitemap.xml',
+                'lastmod' => $this->formatLastmod($overseasLastMod),
             ],
             [
                 'loc' => $siteUrl . '/sitemap/blog-sitemap.xml',
@@ -827,6 +881,36 @@ class FrontendController extends Controller
     }
 
     /**
+     * Sub-Sitemap: Dynamic Overseas Pages (/overseas/{slug})
+     */
+    public function overseasSitemap()
+    {
+        $siteUrl = $this->getSiteOrigin();
+        $overseasPages = Page::whereRaw("LOWER(status) = 'published'")
+            ->where('id', '!=', 'core-overseas')
+            ->where(function ($q) {
+                $q->where('template', 'Overseas')
+                    ->orWhere('id', 'like', 'overseas-%');
+            })
+            ->get();
+
+        $urls = [];
+        foreach ($overseasPages as $ov) {
+            $cleanSlug = preg_replace('#^overseas/#', '', ltrim($ov->slug, '/'));
+            $urls[] = [
+                'loc' => $siteUrl . '/overseas/' . $cleanSlug,
+                'lastmod' => $this->formatLastmod($ov->updated_at),
+                'changefreq' => 'weekly',
+                'priority' => '0.8',
+            ];
+        }
+
+        return response($this->buildXmlUrlset($urls), 200)
+            ->header('Content-Type', 'application/xml')
+            ->header('Cache-Control', 'public, max-age=60');
+    }
+
+    /**
      * Sub-Sitemap: Market Insights & Blog Articles (/insights/{slug})
      */
     public function insightSitemap()
@@ -942,6 +1026,7 @@ class FrontendController extends Controller
             'page-sitemap', 'page', 'pages' => $this->pageSitemap(),
             'service-sitemap', 'service', 'services', 'project-sitemap', 'project', 'projects' => $this->serviceSitemap(),
             'tools-sitemap', 'tool-sitemap', 'tool', 'tools' => $this->toolSitemap(),
+            'overseas-sitemap', 'overseas' => $this->overseasSitemap(),
             'insight-sitemap', 'insight', 'insights', 'blog-sitemap', 'blog', 'blogs' => $this->insightSitemap(),
             'dynamic-sitemap', 'dynamic' => $this->dynamicSitemap(),
             'legal-sitemap', 'legal' => $this->legalSitemap(),

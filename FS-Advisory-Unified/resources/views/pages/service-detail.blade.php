@@ -14,7 +14,7 @@
     $contentData = $contentBlock['content'] ?? $contentBlock ?? [];
     $sections = is_array($contentData['sections'] ?? null) ? $contentData['sections'] : [];
 
-    $isToolPage = ($page->template === 'Tool' || str_starts_with((string) $page->id, 'tool-'));
+    $isToolPage = ($page->template === 'Tool' || $page->template === 'Overseas' || str_starts_with((string) $page->id, 'tool-') || str_starts_with((string) $page->id, 'overseas-'));
     $showHero = !$heroBlockModel || $heroBlockModel->is_visible !== false;
     $showContent = (!$contentBlockModel || $contentBlockModel->is_visible !== false) && (!$isToolPage || !empty(trim(strip_tags((string) ($contentData['body'] ?? '')))));
     $showProcess = ($sections['process']['is_visible'] ?? true) && (!$isToolPage || !empty(trim((string) ($sections['process']['heading'] ?? ''))));

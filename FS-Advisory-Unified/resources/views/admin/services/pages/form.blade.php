@@ -14,7 +14,7 @@
     $eRoute = $cfg['routePrefix'];
     $eUrl = $cfg['urlPrefix'];
     $isEdit = !empty($page->id);
-    $isToolCreate = !$isEdit && ($eLabel === 'Tool');
+    $isToolCreate = !$isEdit && (in_array($cfg['template'] ?? '', ['Tool', 'Overseas'], true) || in_array($eLabel, ['Tool', 'Overseas', 'Overseas Page'], true));
     $actionUrl = $isEdit ? route($eRoute . '.update', $page->id) : route($eRoute . '.store');
     $heroCleanImage = ltrim($hero['image'] ?? ($hero['images'][0]['url'] ?? ($isToolCreate ? '' : 'servicehero.png')), '/');
     $heroExistingImage = $hero['image'] ?? ($hero['images'][0]['url'] ?? ($isToolCreate ? '' : '/servicehero.png'));

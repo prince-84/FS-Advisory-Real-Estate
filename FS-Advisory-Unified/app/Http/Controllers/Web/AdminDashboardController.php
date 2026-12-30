@@ -65,10 +65,11 @@ class AdminDashboardController extends Controller
     {
         return Page::where('id', 'not like', 'service-%')
             ->where('id', 'not like', 'tool-%')
+            ->where('id', 'not like', 'overseas-%')
             ->where('id', 'not like', 'insight-%')
             ->where('id', 'not like', 'review-%')
             ->where(function ($q) {
-                $q->whereNull('template')->orWhere('template', '!=', 'Tool');
+                $q->whereNull('template')->orWhereNotIn('template', ['Service', 'Tool', 'Overseas', 'Insight']);
             });
     }
 

@@ -106,6 +106,38 @@ class CalculatorGlobalSectionsSeeder extends Seeder
                 'desc' => 'Off-plan resale break-even price, premium percentage, cash back, and net profit or loss calculator.',
                 'order' => 111,
             ],
+            [
+                'key' => 'dubai-mortgage-affordability-calculator',
+                'name' => 'Dubai Mortgage Affordability Calculator',
+                'subtitle' => 'UAE CENTRAL BANK LIMITS & CASH NEEDED',
+                'body' => 'Calculate your maximum loan, maximum home price, required down payment, DLD and closing fees, and the exact limit holding your borrowing back.',
+                'desc' => '3-mode UAE Central Bank mortgage affordability, salary needed, and cash-I-have calculator.',
+                'order' => 112,
+            ],
+            [
+                'key' => 'dubai-price-per-sqft-calculator',
+                'name' => 'Dubai Price per Sq Ft Calculator',
+                'subtitle' => 'DLD AREA MEDIAN & USABLE AREA CHECKER',
+                'body' => 'Calculate headline and usable price per sq ft, compare against DLD area medians, and see if a property is fairly priced or overpriced.',
+                'desc' => '3-mode DLD price per sq ft checker, property comparison, and budget-to-size calculator.',
+                'order' => 113,
+            ],
+            [
+                'key' => 'dubai-off-plan-vs-ready-calculator',
+                'name' => 'Dubai Off-Plan vs Ready Property Calculator',
+                'subtitle' => 'TRUE PREMIUM, LOST RENT & BREAK-EVEN COMPARISON',
+                'body' => 'Compare an off-plan purchase against a ready home after lost net rent, payment plan time-value benefit, DLD waivers, and closing costs.',
+                'desc' => 'Off-plan vs ready true premium, lost rent, DLD waiver, and break-even price comparison.',
+                'order' => 114,
+            ],
+            [
+                'key' => 'dubai-rent-vs-buy-calculator',
+                'name' => 'Dubai Rent vs Buy Calculator',
+                'subtitle' => 'TRUE NET COST, EQUITY & BREAK-EVEN YEAR',
+                'body' => 'Compare renting versus buying in Dubai over your exact stay horizon, including buying/selling fees, mortgage interest, Ejari, and opportunity cost.',
+                'desc' => 'Full 25-year rent vs buy net cost, payment breakdown, residency LTV, and break-even year calculator.',
+                'order' => 115,
+            ],
         ];
 
         foreach ($items as $it) {
