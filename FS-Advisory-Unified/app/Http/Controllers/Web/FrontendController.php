@@ -159,11 +159,6 @@ class FrontendController extends Controller
 
     public function overseas()
     {
-        $overseasMainPage = Page::where('id', 'core-overseas')->orWhere('slug', 'overseas')->first();
-        if ((!$overseasMainPage || !\App\Models\PageBlock::where('page_id', $overseasMainPage->id)->where('section_key', 'ServicesStepsSection')->exists()) && class_exists(\Database\Seeders\OverseasMainPageSeeder::class)) {
-            (new \Database\Seeders\OverseasMainPageSeeder())->run();
-        }
-
         [$page, $blocks, $meta] = $this->getPageData('overseas', [
             'title' => 'Overseas Dubai Property Advisory | FS Advisory',
             'description' => 'Independent Dubai real estate guidance for overseas buyers, sellers, and landlords investing in Dubai without travelling.',

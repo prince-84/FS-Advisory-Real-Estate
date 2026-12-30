@@ -51,11 +51,6 @@ class AdminServicePageController extends Controller
             if ((!$toolsMainPage || !PageBlock::where('page_id', $toolsMainPage->id)->where('id', 'tools-banner')->exists()) && class_exists(\Database\Seeders\ToolsMainPageSeeder::class)) {
                 (new \Database\Seeders\ToolsMainPageSeeder())->run();
             }
-        } elseif ($this->templateName === 'Overseas') {
-            $overseasMainPage = Page::where('id', 'core-overseas')->orWhere('slug', 'overseas')->first();
-            if ((!$overseasMainPage || !PageBlock::where('page_id', $overseasMainPage->id)->where('section_key', 'ServicesStepsSection')->exists()) && class_exists(\Database\Seeders\OverseasMainPageSeeder::class)) {
-                (new \Database\Seeders\OverseasMainPageSeeder())->run();
-            }
         }
 
         $servicePages = Page::with(['blocks' => function ($q) {
