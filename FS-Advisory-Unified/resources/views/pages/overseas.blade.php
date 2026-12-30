@@ -5,12 +5,12 @@
     @php
         $hero = $blocks['OverseasHeroSection'] ?? $blocks['overseas-hero'] ?? [];
         $disciplines = $blocks['OverseasDisciplinesSection'] ?? $blocks['overseas-disciplines'] ?? [];
-        $stepsBlock = $blocks['OverseasStepsSection'] ?? $blocks['overseas-steps'] ?? [];
-        $stepsBlockModel = $page?->blocks->firstWhere('section_key', 'OverseasStepsSection') ?? $page?->blocks->firstWhere('id', 'overseas-steps');
+        $stepsBlock = $blocks['ServicesStepsSection'] ?? $blocks['OverseasStepsSection'] ?? $blocks['overseas-steps'] ?? [];
+        $stepsBlockModel = $page?->blocks->firstWhere('section_key', 'ServicesStepsSection') ?? $page?->blocks->firstWhere('section_key', 'OverseasStepsSection') ?? $page?->blocks->firstWhere('id', 'overseas-steps');
         $showStepsBlock = !$stepsBlockModel || $stepsBlockModel->is_visible !== false;
 
-        $diffBlock = $blocks['OverseasDifferenceSection'] ?? $blocks['overseas-difference'] ?? [];
-        $diffBlockModel = $page?->blocks->firstWhere('section_key', 'OverseasDifferenceSection') ?? $page?->blocks->firstWhere('id', 'overseas-difference');
+        $diffBlock = $blocks['ServicesDifferenceSection'] ?? $blocks['OverseasDifferenceSection'] ?? $blocks['overseas-difference'] ?? [];
+        $diffBlockModel = $page?->blocks->firstWhere('section_key', 'ServicesDifferenceSection') ?? $page?->blocks->firstWhere('section_key', 'OverseasDifferenceSection') ?? $page?->blocks->firstWhere('id', 'overseas-difference');
         $showDiffBlock = !$diffBlockModel || $diffBlockModel->is_visible !== false;
 
         $coverItems = $disciplines['items'] ?? [];

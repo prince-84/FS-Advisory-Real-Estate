@@ -53,7 +53,7 @@ class AdminServicePageController extends Controller
             }
         } elseif ($this->templateName === 'Overseas') {
             $overseasMainPage = Page::where('id', 'core-overseas')->orWhere('slug', 'overseas')->first();
-            if ((!$overseasMainPage || !PageBlock::where('page_id', $overseasMainPage->id)->where('id', 'overseas-banner')->exists()) && class_exists(\Database\Seeders\OverseasMainPageSeeder::class)) {
+            if ((!$overseasMainPage || !PageBlock::where('page_id', $overseasMainPage->id)->where('section_key', 'ServicesStepsSection')->exists()) && class_exists(\Database\Seeders\OverseasMainPageSeeder::class)) {
                 (new \Database\Seeders\OverseasMainPageSeeder())->run();
             }
         }
