@@ -59,13 +59,17 @@ class AdminDashboardController extends Controller
     }
 
     /**
-     * Base query for standalone website pages (excludes Service & Insight detail pages managed in their own tabs).
+     * Base query for standalone website pages (excludes Service, Tool & Insight detail pages managed in their own tabs).
      */
     private function standalonePagesQuery()
     {
         return Page::where('id', 'not like', 'service-%')
+            ->where('id', 'not like', 'tool-%')
             ->where('id', 'not like', 'insight-%')
-            ->where('id', 'not like', 'review-%');
+            ->where('id', 'not like', 'review-%')
+            ->where(function ($q) {
+                $q->whereNull('template')->orWhere('template', '!=', 'Tool');
+            });
     }
 
     /**
