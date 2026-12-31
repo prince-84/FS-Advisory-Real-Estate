@@ -309,18 +309,52 @@
                 @endphp
 
                 <!-- Tabs 1 to N: Section Blocks -->
-                @foreach($page->blocks as $idx => $block)
+                @php
+                    $sidebarBlocks = $page->blocks;
+                    if (($page->id ?? '') === 'core-home' || ($page->slug ?? '') === 'home') {
+                        $homePriority = [
+                            'HeroSection' => 1, 'home-hero' => 1,
+                            'WatchStoriesSection' => 2, 'watch-stories' => 2,
+                            'WhoWeAreHomeSection' => 3, 'home-whoweare' => 3,
+                            'HomeStatsSection' => 4, 'home-stats' => 4,
+                            'FeaturedOpportunitiesSection' => 5, 'home-opportunities' => 5,
+                            'BuyRentShowcaseSection' => 6, 'home-buy-rent' => 6,
+                            'LuxuryPropertiesSection' => 7, 'home-luxury-properties' => 7,
+                            'PromptConsultationSection' => 8, 'home-prompt-consultation' => 8,
+                            'VisitOfficeSection' => 9, 'home-visit-office' => 9,
+                            'BlogCardsSection' => 10, 'home-blog-cards' => 10,
+                            'InsightsSection' => 11, 'home-insights' => 11,
+                            'OffPlanPropertiesSection' => 12, 'home-offplan' => 12,
+                            'BuyerGuideHomeSection' => 13, 'home-buyerguide' => 13,
+                            'ReviewsHomeSection' => 14, 'home-reviews' => 14,
+                            'FaqSection' => 15, 'home-faqs' => 15,
+                        ];
+                        $sidebarBlocks = $sidebarBlocks->sortBy(function ($b) use ($homePriority) {
+                            $key = $b->section_key ?? $b->type ?? '';
+                            foreach ($homePriority as $match => $rank) {
+                                if (stripos($b->id, $match) !== false || strcasecmp($key, $match) === 0 || strcasecmp($b->type ?? '', $match) === 0) {
+                                    return $rank;
+                                }
+                            }
+                            return 100 + (int) ($b->order ?? 0);
+                        })->values();
+                    }
+                    $displayNum = 0;
+                @endphp
+                @foreach($sidebarBlocks as $idx => $block)
                     @php
                         if ($hasNewAdvisorySections && (in_array($block->id, ['advisory-framework', 'advisory-clients']) || in_array($block->section_key, ['AdvisoryFrameworkSection', 'WhoWeWorkWithSection']))) {
                             continue;
                         }
+                        $displayNum++;
                         $content = $block->content ?? [];
-                        $blockName = $content['sectionName'] ?? $block->section_key ?? $block->type ?? ('Section ' . ($idx + 1));
+                        $blockName = $content['sectionName'] ?? $block->section_key ?? $block->type ?? ('Section ' . $displayNum);
                         $isFaqTab = ($block->type === 'FaqSection' || $block->section_key === 'FaqSection' || in_array($block->section_key, ['home-buyerguide', 'BuyerGuideHomeSection']) || stripos($blockName, 'FAQ') !== false);
                         $friendlyName = $isFaqTab ? 'FAQs' : str_replace(['Section', 'core-', 'serv-', 'ins-'], '', $blockName);
+                        $friendlyName = preg_replace('/^\d+\.\s*/', '', trim($friendlyName));
                         $friendlyName = preg_replace('/(?<!\ )[A-Z]/', ' $0', $friendlyName);
                         $friendlyName = trim($friendlyName);
-                        $isFirstTab = ($idx === 0);
+                        $isFirstTab = ($displayNum === 1);
                     @endphp
                     <button
                         type="button"
@@ -330,7 +364,7 @@
                     >
                         <div class="flex items-center gap-3 min-w-0">
                             <span class="w-7 h-7 rounded-[6px] {{ $isFirstTab ? 'bg-white border-[#EADBCA] text-[#9E7B3B]' : 'bg-[#FAF8F5] border-[#E8E4DC] text-[#8C877F]' }} border flex items-center justify-center text-[11px] font-mono font-bold flex-shrink-0">
-                                #{{ $block->order }}
+                                #{{ $displayNum }}
                             </span>
                             <div class="truncate">
                                 <span class="text-xs font-medium block {{ $isFirstTab ? 'text-[#9E7B3B] font-semibold' : 'text-[#1C1B1A]' }} truncate">{{ $friendlyName ?: $blockName }}</span>
@@ -514,6 +548,9 @@
                         || in_array($block->section_key, ['BlogCardsSection']));
                     $isLuxuryPropsBlock = ($block->id === 'home-luxury-properties'
                         || in_array($block->section_key, ['LuxuryPropertiesSection']));
+                    $isWatchStoriesBlock = ($block->id === 'home-watch-stories'
+                        || $block->type === 'WatchStoriesSection'
+                        || in_array($block->section_key, ['WatchStoriesSection']));
                     $isServicesStepsBlock = ($block->id === 'services-steps'
                         || in_array($block->section_key, ['ServicesStepsSection']));
                     $isServicesDiffBlock = ($block->id === 'services-difference'
@@ -794,7 +831,83 @@
                             </div>
                         @endif
 
-                        @if($isStatsBlock)
+                        @if($isWatchStoriesBlock)
+                            <!-- WATCH / INSTAGRAM STORIES EDITOR -->
+                            <div class="bg-[#FAF8F5] border border-[#E8E4DC] rounded-[10px] p-5 sm:p-6 space-y-5">
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                    <div>
+                                        <label class="block text-xs font-semibold text-[#4B4845] uppercase tracking-wider mb-1.5">Section Heading</label>
+                                        <input type="text" name="blocks[{{ $block->id }}][heading]" value="{{ $content['heading'] ?? 'Watch' }}" placeholder="Watch" class="w-full px-3.5 py-2 rounded-[8px] bg-white border border-[#DCD6CC] text-sm text-[#1C1B1A]">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-semibold text-[#4B4845] uppercase tracking-wider mb-1.5">Section Subtitle</label>
+                                        <input type="text" name="blocks[{{ $block->id }}][subtitle]" value="{{ $content['subtitle'] ?? '60-second answers from our team' }}" placeholder="60-second answers from our team" class="w-full px-3.5 py-2 rounded-[8px] bg-white border border-[#DCD6CC] text-sm text-[#1C1B1A]">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-semibold text-[#4B4845] uppercase tracking-wider mb-1.5">Right Link Label (Optional)</label>
+                                        <input type="text" name="blocks[{{ $block->id }}][buttonText]" value="{{ $content['buttonText'] ?? 'All videos' }}" placeholder="All videos" class="w-full px-3.5 py-2 rounded-[8px] bg-white border border-[#DCD6CC] text-sm text-[#1C1B1A]">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-semibold text-[#4B4845] uppercase tracking-wider mb-1.5">Right Link URL (Optional)</label>
+                                        <input type="text" name="blocks[{{ $block->id }}][buttonUrl]" value="{{ $content['buttonUrl'] ?? 'https://www.instagram.com/fsrealestateadvisory/' }}" placeholder="https://www.instagram.com/..." class="w-full px-3.5 py-2 rounded-[8px] bg-white border border-[#DCD6CC] text-sm font-mono text-[#1C1B1A]">
+                                    </div>
+                                </div>
+
+                                <div class="flex items-center justify-between border-t border-[#EAE6DF] pt-4">
+                                    <h4 class="text-xs font-semibold uppercase tracking-wider text-[#1C1B1A]">Instagram / Story Items</h4>
+                                    <button type="button" onclick="addWatchStoryItem('{{ $block->id }}')" class="px-3.5 py-1.5 rounded-[6px] bg-[#BFA16A] text-white text-xs font-semibold cursor-pointer">+ Add Story</button>
+                                </div>
+
+                                <div id="watch-stories-list-{{ $block->id }}" class="space-y-4">
+                                    @foreach(($content['items'] ?? []) as $sIdx => $stItem)
+                                        <div class="watch-story-row bg-white border border-[#E8E4DC] rounded-[8px] p-4 space-y-3">
+                                            <div class="flex items-center justify-between gap-2 pb-2 border-b border-[#F2EFE9]">
+                                                <div class="flex items-center gap-2">
+                                                    <span class="px-2 py-0.5 rounded bg-[#BFA16A] text-white text-[11px] font-mono font-bold">#{{ $sIdx + 1 }}</span>
+                                                    <span class="text-xs font-semibold text-[#1C1B1A]">{{ !empty($stItem['title']) ? $stItem['title'] : 'New Story / Reel' }}</span>
+                                                </div>
+                                                <button type="button" onclick="this.closest('.watch-story-row').remove()" class="text-xs font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 px-2.5 py-1 rounded cursor-pointer">Delete</button>
+                                            </div>
+                                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                                                <div>
+                                                    <label class="block text-xs font-medium text-[#4B4845] mb-1.5">Title / Short Para</label>
+                                                    <input type="text" name="blocks[{{ $block->id }}][items][{{ $sIdx }}][title]" value="{{ $stItem['title'] ?? '' }}" placeholder="e.g. Buying property in Dubai..." class="w-full px-3.5 py-2.5 rounded-[8px] bg-[#FAF8F5] border border-[#DCD6CC] text-xs text-[#1C1B1A] focus:outline-none focus:border-[#BFA16A]">
+                                                </div>
+                                                <div>
+                                                    <label class="block text-xs font-medium text-[#4B4845] mb-1.5">Instagram / Video Link</label>
+                                                    <input type="text" name="blocks[{{ $block->id }}][items][{{ $sIdx }}][instagram_url]" value="{{ $stItem['instagram_url'] ?? '' }}" placeholder="https://www.instagram.com/reel/..." class="w-full px-3.5 py-2.5 rounded-[8px] bg-[#FAF8F5] border border-[#DCD6CC] text-xs font-mono text-[#1C1B1A] focus:outline-none focus:border-[#BFA16A]">
+                                                </div>
+                                                <div>
+                                                    <label class="block text-xs font-medium text-[#4B4845] mb-1.5">Upload Video (.mp4 / .webm &mdash; Auto-plays in popup)</label>
+                                                    <input type="file" accept="video/mp4,video/webm,video/quicktime" name="blocks[{{ $block->id }}][items][{{ $sIdx }}][video_file]" class="w-full px-3 py-2 rounded-[8px] bg-[#FAF8F5] border border-[#DCD6CC] text-xs text-[#1C1B1A]">
+                                                </div>
+                                                <div>
+                                                    <label class="block text-xs font-medium text-[#4B4845] mb-1.5">Or Video URL (.mp4 / YouTube Shorts)</label>
+                                                    <input type="text" name="blocks[{{ $block->id }}][items][{{ $sIdx }}][video_url]" value="{{ $stItem['video_url'] ?? '' }}" placeholder="/uploads/pages/video.mp4 or https://youtube.com/shorts/..." class="w-full px-3.5 py-2.5 rounded-[8px] bg-[#FAF8F5] border border-[#DCD6CC] text-xs font-mono text-[#1C1B1A] focus:outline-none focus:border-[#BFA16A]">
+                                                </div>
+                                                <div>
+                                                    <label class="block text-xs font-medium text-[#4B4845] mb-1.5">Thumbnail Image</label>
+                                                    <div class="flex items-center gap-3">
+                                                        @php
+                                                            $stImg = trim((string) ($stItem['image'] ?? ''));
+                                                            $stImgSrc = $stImg !== '' ? (str_starts_with($stImg, 'http') ? $stImg : asset(ltrim($stImg, '/'))) : '';
+                                                        @endphp
+                                                        <img id="watch-thumb-preview-{{ $block->id }}-{{ $sIdx }}"
+                                                            src="{{ $stImgSrc }}"
+                                                            alt="Thumbnail preview"
+                                                            class="w-12 h-12 rounded-full object-cover border border-[#BFA16A] shrink-0 {{ $stImgSrc !== '' ? '' : 'hidden' }}">
+                                                        <input type="file" accept="image/*" name="blocks[{{ $block->id }}][items][{{ $sIdx }}][image_file]"
+                                                            onchange="previewWatchThumb(this, 'watch-thumb-preview-{{ $block->id }}-{{ $sIdx }}')"
+                                                            class="w-full px-3 py-2 rounded-[8px] bg-[#FAF8F5] border border-[#DCD6CC] text-xs text-[#1C1B1A]">
+                                                    </div>
+                                                    <input type="hidden" name="blocks[{{ $block->id }}][items][{{ $sIdx }}][image]" value="{{ $stItem['image'] ?? '' }}">
+                                                </div>
+                                            </div>
+                                        </div>
+                                    @endforeach
+                                </div>
+                            </div>
+                        @elseif($isStatsBlock)
                             <!-- DEDICATED 4 COUNTER SETUP (FIGURE & TEXT ONLY) -->
                             <div class="bg-[#FAF8F5] border border-[#E8E4DC] rounded-[10px] p-5 sm:p-6 space-y-4">
                                 <div class="flex items-center justify-between border-b border-[#EAE6DF] pb-3">
@@ -3272,6 +3385,64 @@
             switchSectionTab(savedTab);
         }
     });
+
+    function addWatchStoryItem(blockId) {
+        const list = document.getElementById('watch-stories-list-' + blockId);
+        if (!list) return;
+        const count = list.querySelectorAll('.watch-story-row').length + 1;
+        const idx = (count - 1) + '_' + Date.now();
+        const card = document.createElement('div');
+        card.className = 'watch-story-row bg-white border border-[#E8E4DC] rounded-[8px] p-4 space-y-3';
+        card.innerHTML = `
+            <div class="flex items-center justify-between gap-2 pb-2 border-b border-[#F2EFE9]">
+                <div class="flex items-center gap-2">
+                    <span class="px-2 py-0.5 rounded bg-[#BFA16A] text-white text-[11px] font-mono font-bold">#${count}</span>
+                    <span class="text-xs font-semibold text-[#1C1B1A]">New Story / Reel</span>
+                </div>
+                <button type="button" onclick="this.closest('.watch-story-row').remove()" class="text-xs font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 px-2.5 py-1 rounded cursor-pointer">Delete</button>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div>
+                    <label class="block text-xs font-medium text-[#4B4845] mb-1.5">Title / Short Para</label>
+                    <input type="text" name="blocks[${blockId}][items][${idx}][title]" value="" placeholder="e.g. Buying property in Dubai..." class="w-full px-3.5 py-2.5 rounded-[8px] bg-[#FAF8F5] border border-[#DCD6CC] text-xs text-[#1C1B1A] focus:outline-none focus:border-[#BFA16A]">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-[#4B4845] mb-1.5">Instagram / Video Link</label>
+                    <input type="text" name="blocks[${blockId}][items][${idx}][instagram_url]" value="" placeholder="https://www.instagram.com/reel/..." class="w-full px-3.5 py-2.5 rounded-[8px] bg-[#FAF8F5] border border-[#DCD6CC] text-xs font-mono text-[#1C1B1A] focus:outline-none focus:border-[#BFA16A]">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-[#4B4845] mb-1.5">Upload Video (.mp4 / .webm &mdash; Auto-plays in popup)</label>
+                    <input type="file" accept="video/mp4,video/webm,video/quicktime" name="blocks[${blockId}][items][${idx}][video_file]" class="w-full px-3 py-2 rounded-[8px] bg-[#FAF8F5] border border-[#DCD6CC] text-xs text-[#1C1B1A]">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-[#4B4845] mb-1.5">Or Video URL (.mp4 / YouTube Shorts)</label>
+                    <input type="text" name="blocks[${blockId}][items][${idx}][video_url]" value="" placeholder="/uploads/pages/video.mp4 or https://youtube.com/shorts/..." class="w-full px-3.5 py-2.5 rounded-[8px] bg-[#FAF8F5] border border-[#DCD6CC] text-xs font-mono text-[#1C1B1A] focus:outline-none focus:border-[#BFA16A]">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-[#4B4845] mb-1.5">Thumbnail Image</label>
+                    <div class="flex items-center gap-3">
+                        <img id="watch-thumb-preview-${blockId}-${idx}" src="" alt="Thumbnail preview" class="w-12 h-12 rounded-full object-cover border border-[#BFA16A] shrink-0 hidden">
+                        <input type="file" accept="image/*" name="blocks[${blockId}][items][${idx}][image_file]"
+                            onchange="previewWatchThumb(this, 'watch-thumb-preview-${blockId}-${idx}')"
+                            class="w-full px-3 py-2 rounded-[8px] bg-[#FAF8F5] border border-[#DCD6CC] text-xs text-[#1C1B1A]">
+                    </div>
+                    <input type="hidden" name="blocks[${blockId}][items][${idx}][image]" value="">
+                </div>
+            </div>
+        `;
+        list.appendChild(card);
+    }
+
+    function previewWatchThumb(input, previewId) {
+        const img = document.getElementById(previewId);
+        if (!img || !input.files || !input.files[0]) return;
+        const reader = new FileReader();
+        reader.onload = function (e) {
+            img.src = e.target.result;
+            img.classList.remove('hidden');
+        };
+        reader.readAsDataURL(input.files[0]);
+    }
 
     function initSingleSummernote($el) {
         if ($el.data('summernote-ready')) {

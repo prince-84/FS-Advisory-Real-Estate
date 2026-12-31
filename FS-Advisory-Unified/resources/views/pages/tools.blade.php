@@ -136,9 +136,9 @@
                     Dubai Property Calculators &amp; Checkers
                 </h2>
             </div>
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" style="gap: 24px;">
-                @foreach($toolsList as $tool)
-                    <div class="bg-white border border-gray-300 rounded-[6px] p-8 sm:p-10 lg:p-12 flex flex-col justify-between transition-all duration-300 hover:bg-[#F8F6F2] hover:border-[#D4BA8C] hover:shadow-[0_4px_20px_rgba(212,186,140,0.15)] group">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" style="gap: 24px;" id="toolsListGrid">
+                @foreach($toolsList as $tIdx => $tool)
+                    <div class="tools-auto-card {{ $tIdx >= 9 ? 'hidden' : '' }} bg-white border border-gray-300 rounded-[6px] p-8 sm:p-10 lg:p-12 flex flex-col justify-between transition-all duration-300 hover:bg-[#F8F6F2] hover:border-[#D4BA8C] hover:shadow-[0_4px_20px_rgba(212,186,140,0.15)] group">
                         <div>
                             <div class="font-cinzel font-bold text-base text-[#BFA16A] mb-8">{{ $tool['number'] }}</div>
                             <div class="w-12 h-12 rounded-[6px] bg-[#F5F1E8] flex items-center justify-center mb-8">
@@ -149,13 +149,22 @@
                         </div>
                         <div class="pt-8 mt-auto">
                             <a href="{{ url($tool['link']) }}" class="font-inter text-sm text-[#171717] group-hover:text-[#BFA16A] transition-colors inline-flex items-center gap-2 group/btn">
-                                <span>Open Tool</span>
+                                <span>Open Calculator</span>
                                 <span class="transition-transform group-hover/btn:translate-x-1">&rarr;</span>
                             </a>
                         </div>
                     </div>
                 @endforeach
             </div>
+            @if(count($toolsList) > 9)
+                <div class="mt-10 text-center" id="toolsShowMoreWrap">
+                    <button type="button" onclick="(function(){ const hidden = document.querySelectorAll('#toolsListGrid .tools-auto-card.hidden'); hidden.forEach((el, i) => { if (i < 9) el.classList.remove('hidden'); }); if (document.querySelectorAll('#toolsListGrid .tools-auto-card.hidden').length === 0) { document.getElementById('toolsShowMoreWrap').classList.add('hidden'); } })()"
+                        class="px-8 py-3.5 rounded-[6px] text-white font-poppins font-medium text-xs tracking-[0.14em] uppercase shadow-sm hover:shadow-md transition-all duration-300 cursor-pointer"
+                        style="background: linear-gradient(135deg, #C5A47E 0%, #B89562 100%);">
+                        Show More
+                    </button>
+                </div>
+            @endif
         </div>
     </section>
     @endif

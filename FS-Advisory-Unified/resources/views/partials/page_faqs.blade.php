@@ -196,33 +196,5 @@
             }
         </script>
     </section>
-
-    <!-- Schema.org FAQPage JSON-LD Structured Data -->
-    @php
-        $schemaEntities = array_values(array_filter(array_map(function($item) {
-            $q = trim(strip_tags($item['question'] ?? $item['title'] ?? ''));
-            $a = trim(strip_tags($item['answer'] ?? $item['text'] ?? $item['value'] ?? ''));
-            if ($q === '' || $a === '') {
-                return null;
-            }
-            return [
-                chr(64) . 'type' => 'Question',
-                'name' => $q,
-                'acceptedAnswer' => [
-                    chr(64) . 'type' => 'Answer',
-                    'text' => $a,
-                ],
-            ];
-        }, $faqItemsList ?? [])));
-    @endphp
-    @if(!empty($schemaEntities) && !in_array(trim(request()->path(), '/'), ['privacy-policy', 'terms-conditions', 'disclaimer', 'cookie-policy', 'contact']))
-        <script type="application/ld+json">
-        {!! json_encode([
-            chr(64) . 'context' => 'https://schema.org',
-            chr(64) . 'type' => 'FAQPage',
-            'mainEntity' => $schemaEntities,
-        ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}
-        </script>
-    @endif
 @endif
 

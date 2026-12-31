@@ -14,7 +14,8 @@
     $contentData = $contentBlock['content'] ?? $contentBlock ?? [];
     $sections = is_array($contentData['sections'] ?? null) ? $contentData['sections'] : [];
 
-    $isToolPage = ($page->template === 'Tool' || $page->template === 'Overseas' || str_starts_with((string) $page->id, 'tool-') || str_starts_with((string) $page->id, 'overseas-'));
+    $isOverseasPage = ($page->template === 'Overseas' || str_starts_with((string) $page->id, 'overseas-'));
+    $isToolPage = ($page->template === 'Tool' || $isOverseasPage || str_starts_with((string) $page->id, 'tool-'));
     $showHero = !$heroBlockModel || $heroBlockModel->is_visible !== false;
     $showContent = (!$contentBlockModel || $contentBlockModel->is_visible !== false) && (!$isToolPage || !empty(trim(strip_tags((string) ($contentData['body'] ?? '')))));
     $showProcess = ($sections['process']['is_visible'] ?? true) && (!$isToolPage || !empty(trim((string) ($sections['process']['heading'] ?? ''))));
@@ -120,7 +121,9 @@
             <nav class="flex items-center gap-2 text-xs font-inter tracking-wider uppercase text-[#858585]">
                 <a href="{{ route('home') }}" class="hover:text-[#BFA16A] transition-colors">Home</a>
                 <span>/</span>
-                @if($isToolPage)
+                @if($isOverseasPage)
+                    <a href="{{ route('overseas') }}" class="hover:text-[#BFA16A] transition-colors">Overseas</a>
+                @elseif($isToolPage)
                     <a href="{{ route('tools') }}" class="hover:text-[#BFA16A] transition-colors">Tools</a>
                 @else
                     <a href="{{ route('services') }}" class="hover:text-[#BFA16A] transition-colors">Services</a>

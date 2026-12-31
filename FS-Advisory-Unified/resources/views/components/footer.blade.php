@@ -36,28 +36,40 @@
         </div>
 
         <!-- Row 2: Navigation Columns + Right Info Area -->
-        <div class="pt-10 sm:pt-12 pb-8 sm:pb-10 grid grid-cols-2 md:grid-cols-4 lg:grid-cols-12 gap-8 lg:gap-6">
+        @php
+            $visibleFooterCols = array_values(array_filter($footerCfg['columns'] ?? [], function ($c) {
+                return trim((string) ($c['heading'] ?? '')) !== '' || !empty($c['links']);
+            }));
+        @endphp
+        <div class="pt-10 sm:pt-12 pb-8 sm:pb-10 flex flex-col lg:flex-row lg:items-start lg:justify-between gap-10">
             
-            <!-- Dynamic 4 Navigation Columns -->
-            @foreach(($footerCfg['columns'] ?? []) as $col)
-                <div class="lg:col-span-2 space-y-4">
-                    <h4 class="font-poppins font-medium text-xs sm:text-[13px] tracking-[0.18em] text-[#BFA16A] uppercase">
-                        {{ $col['heading'] ?? '' }}
-                    </h4>
-                    <ul class="space-y-3 font-poppins font-normal text-xs sm:text-[13.5px] text-white">
-                        @foreach(($col['links'] ?? []) as $lnk)
-                            @php
-                                $lnkUrl = trim((string) ($lnk['url'] ?? '#'));
-                                $href = str_starts_with($lnkUrl, 'http') || str_starts_with($lnkUrl, '#') ? $lnkUrl : url($lnkUrl);
-                            @endphp
-                            <li><a href="{{ $href }}" class="hover:text-[#BFA16A] transition-colors">{{ $lnk['label'] ?? '' }}</a></li>
-                        @endforeach
-                    </ul>
-                </div>
-            @endforeach
+            <!-- Dynamic Navigation Columns (Auto-adjusts cleanly for any column count on desktop & mobile) -->
+            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:flex lg:flex-wrap lg:justify-between lg:items-start gap-x-8 gap-y-8 lg:gap-x-6 flex-1">
+                @foreach($visibleFooterCols as $col)
+                    <div class="space-y-4 min-w-[130px]">
+                        <h4 class="font-poppins font-medium text-xs sm:text-[13px] tracking-[0.18em] text-[#BFA16A] uppercase">
+                            {{ $col['heading'] ?? '' }}
+                        </h4>
+                        <ul class="space-y-3 font-poppins font-normal text-xs sm:text-[13.5px] text-white">
+                            @foreach(($col['links'] ?? []) as $lnk)
+                                @php
+                                    $lnkUrl = trim((string) ($lnk['url'] ?? ''));
+                                    $hasLink = $lnkUrl !== '' && $lnkUrl !== '#';
+                                    $href = $hasLink ? (str_starts_with($lnkUrl, 'http') || str_starts_with($lnkUrl, '#') ? $lnkUrl : url($lnkUrl)) : '';
+                                @endphp
+                                @if($hasLink)
+                                    <li><a href="{{ $href }}" class="hover:text-[#BFA16A] transition-colors">{{ $lnk['label'] ?? '' }}</a></li>
+                                @else
+                                    <li><span class="text-white/90">{{ $lnk['label'] ?? '' }}</span></li>
+                                @endif
+                            @endforeach
+                        </ul>
+                    </div>
+                @endforeach
+            </div>
 
-            <!-- Column 5: Right Info Block (Location + Tagline + Social Icons) -->
-            <div class="col-span-2 md:col-span-4 lg:col-span-4 flex flex-col lg:items-end lg:text-right space-y-2.5 pt-4 lg:pt-0">
+            <!-- Right Info Block (Location + Tagline + Social Icons) -->
+            <div class="w-full lg:w-[260px] shrink-0 flex flex-col lg:items-end lg:text-right space-y-2.5 pt-2 lg:pt-0">
                 <h3 class="font-poppins font-semibold text-2xl sm:text-[26px] text-white leading-tight">
                     {{ $footerCfg['location_heading'] ?? 'Dubai, UAE' }}
                 </h3>

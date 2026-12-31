@@ -270,6 +270,34 @@ class AdminDashboardController extends Controller
             $q->orderBy('order', 'asc');
         }])->findOrFail($id);
 
+        if ($page->slug === 'home' || $page->id === 'core-home') {
+            $watchExists = $page->blocks->firstWhere('section_key', 'WatchStoriesSection')
+                ?? $page->blocks->firstWhere('id', 'home-watch-stories');
+            if (!$watchExists) {
+                PageBlock::firstOrCreate(
+                    ['id' => 'home-watch-stories'],
+                    [
+                        'page_id' => $page->id,
+                        'type' => 'WatchStoriesSection',
+                        'section_key' => 'WatchStoriesSection',
+                        'is_visible' => true,
+                        'order' => 2,
+                        'content' => [
+                            'sectionName' => 'Watch / Instagram Stories',
+                            'heading' => 'Watch',
+                            'subtitle' => '60-second answers from our team',
+                            'buttonText' => 'All videos',
+                            'buttonUrl' => 'https://www.instagram.com/fsrealestateadvisory/',
+                            'items' => [],
+                        ],
+                    ]
+                );
+                $page->load(['blocks' => function ($q) {
+                    $q->orderBy('order', 'asc');
+                }]);
+            }
+        }
+
         // Ensure all pages (except 'home' which has dedicated Off-Plan section) have ONLY ONE Content section block
         if ($page->slug !== 'home') {
             $contentBlocks = $page->blocks->filter(function ($b) {
@@ -913,7 +941,21 @@ class AdminDashboardController extends Controller
                                 ? ''
                                 : (array_key_exists('link', $item) ? trim((string) $item['link']) : trim((string) ($existingItem['link'] ?? '')));
 
-                            if ($fig !== '' || $txt !== '' || $image !== '' || $icon !== '' || $badge !== '' || $score !== '') {
+                            $videoUrl = array_key_exists('video_url', $item) ? trim((string) $item['video_url']) : trim((string) ($existingItem['video_url'] ?? ''));
+                            $instagramUrl = array_key_exists('instagram_url', $item) ? trim((string) $item['instagram_url']) : trim((string) ($existingItem['instagram_url'] ?? ''));
+                            $uploadedVideoFile = $request->file("blocks.{$blockId}.items.{$idx}.video_file");
+                            if ($uploadedVideoFile && $uploadedVideoFile->isValid()) {
+                                $uploadDir = public_path('uploads/' . $uploadFolder);
+                                if (!file_exists($uploadDir)) {
+                                    mkdir($uploadDir, 0755, true);
+                                }
+                                $vExt = $uploadedVideoFile->getClientOriginalExtension() ?: 'mp4';
+                                $vName = time() . '_story_' . $idx . '_' . \Illuminate\Support\Str::slug(pathinfo($uploadedVideoFile->getClientOriginalName(), PATHINFO_FILENAME)) . '.' . $vExt;
+                                $uploadedVideoFile->move($uploadDir, $vName);
+                                $videoUrl = '/uploads/' . $uploadFolder . '/' . $vName;
+                            }
+
+                            if ($fig !== '' || $txt !== '' || $image !== '' || $icon !== '' || $badge !== '' || $score !== '' || $videoUrl !== '' || $instagramUrl !== '') {
                                 $savedItems[] = [
                                     'title' => $fig,
                                     'figure' => $fig,
@@ -935,6 +977,8 @@ class AdminDashboardController extends Controller
                                     'price' => $price,
                                     'image' => $image ?: $icon,
                                     'link' => $link,
+                                    'video_url' => $videoUrl,
+                                    'instagram_url' => $instagramUrl,
                                     'icon' => $icon ?: $image,
                                 ];
                             }
@@ -1328,6 +1372,12 @@ class AdminDashboardController extends Controller
         $raw = SiteSetting::where('key', 'footer_settings')->value('value');
         $saved = is_string($raw) ? (json_decode($raw, true) ?: []) : (is_array($raw) ? $raw : []);
         $footer = array_replace_recursive($defaults, $saved);
+        if (isset($saved['columns']) && is_array($saved['columns'])) {
+            $footer['columns'] = $saved['columns'];
+        }
+        if (isset($saved['legal_links']) && is_array($saved['legal_links'])) {
+            $footer['legal_links'] = $saved['legal_links'];
+        }
 
         return view('admin.footer.index', compact('footer'));
     }
@@ -1347,10 +1397,12 @@ class AdminDashboardController extends Controller
                 $label = trim(strip_tags((string) ($lnk['label'] ?? '')));
                 $url = trim((string) ($lnk['url'] ?? ''));
                 if ($label !== '') {
-                    $links[] = ['label' => $label, 'url' => $url !== '' ? $url : '#'];
+                    $links[] = ['label' => $label, 'url' => $url];
                 }
             }
-            $columns[] = ['heading' => $heading, 'links' => $links];
+            if ($heading !== '' || !empty($links)) {
+                $columns[] = ['heading' => $heading, 'links' => $links];
+            }
         }
 
         $legalLinks = [];

@@ -310,10 +310,10 @@
             if ($q !== '' && $a !== '' && !isset($seenFaqQuestions[$q])) {
                 $seenFaqQuestions[$q] = true;
                 $faqSchemaItems[] = [
-                    '@type' => 'Question',
+                    chr(64) . 'type' => 'Question',
                     'name' => $q,
                     'acceptedAnswer' => [
-                        '@type' => 'Answer',
+                        chr(64) . 'type' => 'Answer',
                         'text' => $a,
                     ],
                 ];
@@ -374,11 +374,11 @@
             }
         }
     @endphp
-    @if(!empty($faqSchemaItems))
+    @if(!empty($faqSchemaItems) && !in_array(trim(request()->path(), '/'), ['privacy-policy', 'terms-conditions', 'disclaimer', 'cookie-policy', 'contact']))
     <script type="application/ld+json">
     {!! json_encode([
-        '@context' => 'https://schema.org',
-        '@type' => 'FAQPage',
+        chr(64) . 'context' => 'https://schema.org',
+        chr(64) . 'type' => 'FAQPage',
         'mainEntity' => $faqSchemaItems,
     ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT) !!}
     </script>

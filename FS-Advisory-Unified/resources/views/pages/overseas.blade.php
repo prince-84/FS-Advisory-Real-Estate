@@ -136,9 +136,9 @@
                     Overseas Dubai Property Guides
                 </h2>
             </div>
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" style="gap: 24px;">
-                @foreach($overseasList as $ov)
-                    <div class="bg-white border border-gray-300 rounded-[6px] p-8 sm:p-10 lg:p-12 flex flex-col justify-between transition-all duration-300 hover:bg-[#F8F6F2] hover:border-[#D4BA8C] hover:shadow-[0_4px_20px_rgba(212,186,140,0.15)] group">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" style="gap: 24px;" id="overseasListGrid">
+                @foreach($overseasList as $oIdx => $ov)
+                    <div class="overseas-auto-card {{ $oIdx >= 9 ? 'hidden' : '' }} bg-white border border-gray-300 rounded-[6px] p-8 sm:p-10 lg:p-12 flex flex-col justify-between transition-all duration-300 hover:bg-[#F8F6F2] hover:border-[#D4BA8C] hover:shadow-[0_4px_20px_rgba(212,186,140,0.15)] group">
                         <div>
                             <div class="font-cinzel font-bold text-base text-[#BFA16A] mb-8">{{ $ov['number'] }}</div>
                             <div class="w-12 h-12 rounded-[6px] bg-[#F5F1E8] flex items-center justify-center mb-8">
@@ -156,6 +156,15 @@
                     </div>
                 @endforeach
             </div>
+            @if(count($overseasList) > 9)
+                <div class="mt-10 text-center" id="overseasShowMoreWrap">
+                    <button type="button" onclick="(function(){ const hidden = document.querySelectorAll('#overseasListGrid .overseas-auto-card.hidden'); hidden.forEach((el, i) => { if (i < 9) el.classList.remove('hidden'); }); if (document.querySelectorAll('#overseasListGrid .overseas-auto-card.hidden').length === 0) { document.getElementById('overseasShowMoreWrap').classList.add('hidden'); } })()"
+                        class="px-8 py-3.5 rounded-[6px] text-white font-poppins font-medium text-xs tracking-[0.14em] uppercase shadow-sm hover:shadow-md transition-all duration-300 cursor-pointer"
+                        style="background: linear-gradient(135deg, #C5A47E 0%, #B89562 100%);">
+                        Show More
+                    </button>
+                </div>
+            @endif
         </div>
     </section>
     @endif

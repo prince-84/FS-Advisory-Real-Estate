@@ -101,8 +101,12 @@
 
                     <!-- Right Text Container -->
                     <div class="lg:col-span-6 space-y-4 lg:pl-4">
+                        @php
+                            $stepLabelText = trim((string) ($step['label'] ?? ''));
+                            $isGenericStepLabel = $stepLabelText === '' || preg_match('/^step\s*0*' . ($sIdx + 1) . '$/i', $stepLabelText);
+                        @endphp
                         <span class="font-inter text-[11px] font-semibold tracking-[0.2em] text-[#C5A47E] uppercase block">
-                            STEP {{ sprintf('%02d', $sIdx + 1) }} &mdash; {{ $step['label'] }}
+                            STEP {{ sprintf('%02d', $sIdx + 1) }}@if(!$isGenericStepLabel) &mdash; {{ $stepLabelText }}@endif
                         </span>
                         <h3 class="font-playfair text-2xl sm:text-3xl font-medium text-[#1C1B1A] leading-snug">
                             {{ $step['title'] }}
