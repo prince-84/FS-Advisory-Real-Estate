@@ -73,8 +73,8 @@
                     FS Advisory guides/checks documents; DLD channels register Ejari; FS is not a DLD trustee.
                 </div>
 
-                <a id="{{ $uid }}_wa" href="https://wa.me/971524474422" target="_blank" rel="noopener noreferrer"
-                    class="w-full min-h-[46px] inline-flex items-center justify-center gap-2 rounded-[6px] bg-[#25D366] hover:bg-[#1ebe5d] text-white font-inter text-xs font-semibold tracking-[0.15em] uppercase transition">
+                <a id="{{ $uid }}_wa" href="https://wa.me/971524474422" target="_blank" rel="noopener noreferrer" style="min-height: 46px;"
+                    class="w-full py-3 px-5 inline-flex items-center justify-center gap-2 rounded-[6px] bg-[#25D366] hover:bg-[#1ebe5d] text-white font-inter text-xs font-semibold tracking-[0.15em] uppercase transition">
                     WhatsApp FS Advisory (+971 52 447 4422)
                 </a>
             </div>

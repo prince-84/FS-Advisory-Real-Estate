@@ -81,8 +81,8 @@
                         <p id="{{ $uid }}_err_blocking_payer" class="hidden text-[11px] text-red-600 mt-1 font-inter"></p>
                     </div>
 
-                    <button type="button" id="{{ $uid }}_submit"
-                        class="w-full min-h-[48px] bg-[#1C1B1A] hover:bg-[#BFA16A] text-white font-inter text-xs font-semibold tracking-[0.18em] uppercase rounded-[6px] transition cursor-pointer">
+                    <button type="button" id="{{ $uid }}_submit" style="min-height: 48px;"
+                        class="w-full py-3.5 px-5 bg-[#1C1B1A] hover:bg-[#BFA16A] text-white font-inter text-xs font-semibold tracking-[0.18em] uppercase rounded-[6px] transition cursor-pointer">
                         Check my total
                     </button>
                 </form>
@@ -115,8 +115,8 @@
 
                     <div id="{{ $uid }}_warnings" class="rounded-[6px] bg-amber-50 border border-amber-200 p-3.5 text-xs font-inter text-amber-900 space-y-1.5"></div>
 
-                    <a id="{{ $uid }}_wa" href="https://wa.me/971524474422" target="_blank" rel="noopener noreferrer"
-                        class="w-full min-h-[46px] inline-flex items-center justify-center gap-2 rounded-[6px] bg-[#25D366] hover:bg-[#1ebe5d] text-white font-inter text-xs font-semibold tracking-[0.15em] uppercase transition">
+                    <a id="{{ $uid }}_wa" href="https://wa.me/971524474422" target="_blank" rel="noopener noreferrer" style="min-height: 46px;"
+                        class="w-full py-3 px-5 inline-flex items-center justify-center gap-2 rounded-[6px] bg-[#25D366] hover:bg-[#1ebe5d] text-white font-inter text-xs font-semibold tracking-[0.15em] uppercase transition">
                         WhatsApp FS Advisory
                     </a>
 
