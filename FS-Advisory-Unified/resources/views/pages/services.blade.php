@@ -195,6 +195,41 @@
                 } else {
                     $servicesList = $defaultServices;
                 }
+
+                if (isset($servicePages) && $servicePages->count() > 0) {
+                    $existingSlugs = [];
+                    foreach ($servicesList as $existing) {
+                        $existingLink = trim((string) ($existing['link'] ?? ''), '/');
+                        $existingSlug = $existingLink && $existingLink !== 'services'
+                            ? preg_replace('#^services/#', '', $existingLink)
+                            : \Illuminate\Support\Str::slug($existing['title'] ?? '');
+                        if ($existingSlug) {
+                            $existingSlugs[] = $existingSlug;
+                        }
+                    }
+
+                    foreach ($servicePages as $sp) {
+                        $cleanSvcSlug = preg_replace('#^services/#', '', ltrim((string) $sp->slug, '/'));
+                        if (in_array($cleanSvcSlug, $existingSlugs, true)) {
+                            continue;
+                        }
+                        $existingSlugs[] = $cleanSvcSlug;
+                        $sHero = $sp->blocks->firstWhere('type', 'ServiceHeroSection')
+                            ?? $sp->blocks->firstWhere('section_key', 'serv-hero')
+                            ?? $sp->blocks->first();
+                        $sHeroContent = $sHero ? ($sHero->content ?? []) : [];
+                        $rawDesc = trim(strip_tags($sHeroContent['body'] ?? ($sp->meta_description ?? '')));
+                        $nextIdx = count($servicesList);
+                        $fallbackSvc = $defaultServices[$nextIdx % count($defaultServices)] ?? $defaultServices[0];
+                        $servicesList[] = [
+                            'number' => sprintf('%02d', $nextIdx + 1),
+                            'title' => $sp->page_name ?: $sp->title,
+                            'description' => \Illuminate\Support\Str::limit($rawDesc ?: 'Comprehensive Dubai real estate advisory service.', 140),
+                            'link' => '/services/' . $cleanSvcSlug,
+                            'icon' => $fallbackSvc['icon'],
+                        ];
+                    }
+                }
             @endphp
 
             <!-- Six Containers Grid with 24px spacing and #E7E7E7 border stroke -->

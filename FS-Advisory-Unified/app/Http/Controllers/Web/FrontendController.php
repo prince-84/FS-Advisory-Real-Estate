@@ -51,7 +51,14 @@ class FrontendController extends Controller
             'blocks' => function ($q) {
                 $q->orderBy('order', 'asc');
             }
-        ])->where('slug', $slug)->whereNotIn('template', ['Service', 'Tool', 'Overseas', 'Insight'])->first();
+        ])->where('slug', $slug)
+            ->whereNotIn('template', ['Service', 'Tool', 'Overseas', 'Insight'])
+            ->where('id', 'not like', 'service-%')
+            ->where('id', 'not like', 'svc-%')
+            ->where('id', 'not like', 'tool-%')
+            ->where('id', 'not like', 'overseas-%')
+            ->where('id', 'not like', 'insight-%')
+            ->first();
 
         $blocks = [];
         if ($page && $page->blocks) {
@@ -123,7 +130,25 @@ class FrontendController extends Controller
             'description' => 'From property advisory and management to UAE Golden Visa and Power of Attorney support, discover our six disciplines under one contact.',
         ]);
 
-        return view('pages.services', compact('page', 'blocks', 'meta'));
+        $servicePages = Page::with(['blocks' => function ($q) {
+            $q->orderBy('order', 'asc');
+        }])
+            ->whereRaw("LOWER(status) = 'published'")
+            ->where('id', '!=', 'core-services')
+            ->where(function ($q) {
+                $q->where('template', 'Service')
+                    ->orWhere(function ($sub) {
+                        $sub->where('template', 'Custom')
+                            ->where(function ($idQ) {
+                                $idQ->where('id', 'like', 'service-%')
+                                    ->orWhere('id', 'like', 'svc-%');
+                            });
+                    });
+            })
+            ->orderBy('created_at', 'desc')
+            ->get();
+
+        return view('pages.services', compact('page', 'blocks', 'meta', 'servicePages'));
     }
 
     public function tools()
@@ -239,7 +264,19 @@ class FrontendController extends Controller
                 $q->orderBy('order', 'asc');
             }
         ])
-            ->where('template', $config['template'])
+            ->where(function ($q) use ($config) {
+                $q->where('template', $config['template']);
+                if ($config['template'] === 'Service') {
+                    $q->orWhere(function ($sub) use ($config) {
+                        $sub->where('template', 'Custom')
+                            ->where(function ($idQ) use ($config) {
+                                foreach ($config['idPrefixes'] as $prefix) {
+                                    $idQ->orWhere('id', 'like', $prefix . '%');
+                                }
+                            });
+                    });
+                }
+            })
             ->where(function ($q) use ($cleanSlug, $slugPrefix, $idPrefixes) {
                 $q->where('slug', $cleanSlug)
                     ->orWhere('slug', $slugPrefix . $cleanSlug);
@@ -475,7 +512,14 @@ class FrontendController extends Controller
             'blocks' => function ($q) {
                 $q->orderBy('order', 'asc');
             }
-        ])->where('slug', $slug)->whereNotIn('template', ['Service', 'Tool', 'Overseas', 'Insight'])->first();
+        ])->where('slug', $slug)
+            ->whereNotIn('template', ['Service', 'Tool', 'Overseas', 'Insight'])
+            ->where('id', 'not like', 'service-%')
+            ->where('id', 'not like', 'svc-%')
+            ->where('id', 'not like', 'tool-%')
+            ->where('id', 'not like', 'overseas-%')
+            ->where('id', 'not like', 'insight-%')
+            ->first();
 
         if (!$page || strtolower($page->status) !== 'published') {
             abort(404);
