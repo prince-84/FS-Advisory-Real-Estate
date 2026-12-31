@@ -780,6 +780,7 @@ class FrontendController extends Controller
             ['path' => '/opportunities', 'slug' => 'opportunities', 'priority' => '0.9', 'changefreq' => 'daily'],
             ['path' => '/services', 'slug' => 'services', 'priority' => '0.8', 'changefreq' => 'weekly'],
             ['path' => '/tools', 'slug' => 'tools', 'priority' => '0.8', 'changefreq' => 'weekly'],
+            ['path' => '/overseas', 'slug' => 'overseas', 'priority' => '0.8', 'changefreq' => 'weekly'],
             ['path' => '/insights', 'slug' => 'insights', 'priority' => '0.8', 'changefreq' => 'weekly'],
             ['path' => '/contact', 'slug' => 'contact', 'priority' => '0.7', 'changefreq' => 'monthly'],
         ];
@@ -800,7 +801,7 @@ class FrontendController extends Controller
 
         // Append published custom dynamic pages created in CMS
         $excludeSlugs = [
-            'home', 'about', 'advisory', 'opportunities', 'services', 'insights',
+            'home', 'about', 'advisory', 'opportunities', 'services', 'tools', 'overseas', 'insights',
             'market-insights', 'contact', 'kyc', 'kyc-form', 'thank-you',
             'privacy-policy', 'terms-conditions', 'disclaimer', 'cookie-policy',
         ];
@@ -811,11 +812,12 @@ class FrontendController extends Controller
                 $q->where('template', 'Dynamic')
                     ->orWhere('template', 'Custom')
                     ->orWhereNull('template')
-                    ->orWhereNotIn('template', ['Service', 'Tool', 'Insight', 'Legal']);
+                    ->orWhereNotIn('template', ['Service', 'Tool', 'Overseas', 'Insight', 'Legal']);
             })
             ->where('id', 'not like', 'service-%')
             ->where('id', 'not like', 'svc-%')
             ->where('id', 'not like', 'tool-%')
+            ->where('id', 'not like', 'overseas-%')
             ->where('id', 'not like', 'insight-%')
             ->where('id', 'not like', 'ins-%')
             ->get();
