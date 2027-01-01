@@ -755,7 +755,7 @@ class FrontendController extends Controller
                 'lastmod' => $this->formatLastmod($overseasLastMod),
             ],
             [
-                'loc' => $siteUrl . '/sitemap/blog-sitemap.xml',
+                'loc' => $siteUrl . '/sitemap/insights-sitemap.xml',
                 'lastmod' => $this->formatLastmod($insightLastMod),
             ],
         ];
@@ -778,10 +778,6 @@ class FrontendController extends Controller
             ['path' => '/about', 'slug' => 'about', 'priority' => '0.8', 'changefreq' => 'weekly'],
             ['path' => '/advisory', 'slug' => 'advisory', 'priority' => '0.8', 'changefreq' => 'weekly'],
             ['path' => '/opportunities', 'slug' => 'opportunities', 'priority' => '0.9', 'changefreq' => 'daily'],
-            ['path' => '/services', 'slug' => 'services', 'priority' => '0.8', 'changefreq' => 'weekly'],
-            ['path' => '/tools', 'slug' => 'tools', 'priority' => '0.8', 'changefreq' => 'weekly'],
-            ['path' => '/overseas', 'slug' => 'overseas', 'priority' => '0.8', 'changefreq' => 'weekly'],
-            ['path' => '/insights', 'slug' => 'insights', 'priority' => '0.8', 'changefreq' => 'weekly'],
             ['path' => '/contact', 'slug' => 'contact', 'priority' => '0.7', 'changefreq' => 'monthly'],
         ];
 
@@ -876,6 +872,7 @@ class FrontendController extends Controller
             ->get();
 
         $urls = [];
+        $this->prependSitemapMainUrl($urls, $siteUrl, 'core-services', 'services', '/services');
         foreach ($servicePages as $svc) {
             $cleanSlug = preg_replace('#^services/#', '', ltrim($svc->slug, '/'));
             $urls[] = [
@@ -906,6 +903,7 @@ class FrontendController extends Controller
             ->get();
 
         $urls = [];
+        $this->prependSitemapMainUrl($urls, $siteUrl, 'core-tools', 'tools', '/tools');
         foreach ($toolPages as $tool) {
             $cleanSlug = preg_replace('#^tools/#', '', ltrim($tool->slug, '/'));
             $urls[] = [
@@ -936,6 +934,7 @@ class FrontendController extends Controller
             ->get();
 
         $urls = [];
+        $this->prependSitemapMainUrl($urls, $siteUrl, 'core-overseas', 'overseas', '/overseas');
         foreach ($overseasPages as $ov) {
             $cleanSlug = preg_replace('#^overseas/#', '', ltrim($ov->slug, '/'));
             $urls[] = [
@@ -967,6 +966,7 @@ class FrontendController extends Controller
             ->get();
 
         $urls = [];
+        $this->prependSitemapMainUrl($urls, $siteUrl, 'core-insights', 'insights', '/insights');
         foreach ($insightPages as $ins) {
             $cleanSlug = preg_replace('#^insights/#', '', ltrim($ins->slug, '/'));
             $urls[] = [
@@ -980,6 +980,22 @@ class FrontendController extends Controller
         return response($this->buildXmlUrlset($urls), 200)
             ->header('Content-Type', 'application/xml')
             ->header('Cache-Control', 'public, max-age=60');
+    }
+
+    /**
+     * Prepend a section main page (e.g. /services, /tools, /overseas, /insights) at the top of its sub-sitemap.
+     */
+    protected function prependSitemapMainUrl(array &$urls, string $siteUrl, string $pageId, string $slug, string $path): void
+    {
+        $mainPage = Page::where('id', $pageId)->orWhere('slug', $slug)->first();
+        if (!$mainPage || strtolower((string) $mainPage->status) !== 'draft') {
+            $urls[] = [
+                'loc' => $siteUrl . $path,
+                'lastmod' => $this->formatLastmod($mainPage?->updated_at),
+                'changefreq' => 'weekly',
+                'priority' => '0.9',
+            ];
+        }
     }
 
     /**
@@ -1068,7 +1084,7 @@ class FrontendController extends Controller
             'service-sitemap', 'service', 'services', 'project-sitemap', 'project', 'projects' => $this->serviceSitemap(),
             'tools-sitemap', 'tool-sitemap', 'tool', 'tools' => $this->toolSitemap(),
             'overseas-sitemap', 'overseas' => $this->overseasSitemap(),
-            'insight-sitemap', 'insight', 'insights', 'blog-sitemap', 'blog', 'blogs' => $this->insightSitemap(),
+            'insight-sitemap', 'insights-sitemap', 'insight', 'insights', 'blog-sitemap', 'blog', 'blogs' => $this->insightSitemap(),
             'dynamic-sitemap', 'dynamic' => $this->dynamicSitemap(),
             'legal-sitemap', 'legal' => $this->legalSitemap(),
             default => abort(404),

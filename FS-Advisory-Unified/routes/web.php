@@ -17,6 +17,7 @@ Route::get('/sitemap/service-sitemap.xml', [FrontendController::class, 'serviceS
 Route::get('/sitemap/tools-sitemap.xml', [FrontendController::class, 'toolSitemap'])->name('sitemap.tools');
 Route::get('/sitemap/overseas-sitemap.xml', [FrontendController::class, 'overseasSitemap'])->name('sitemap.overseas');
 Route::get('/sitemap/insight-sitemap.xml', [FrontendController::class, 'insightSitemap'])->name('sitemap.insights');
+Route::get('/sitemap/insights-sitemap.xml', [FrontendController::class, 'insightSitemap'])->name('sitemap.insights.plural');
 Route::get('/sitemap/blog-sitemap.xml', [FrontendController::class, 'insightSitemap'])->name('sitemap.blogs');
 Route::get('/sitemap/dynamic-sitemap.xml', [FrontendController::class, 'dynamicSitemap'])->name('sitemap.dynamic');
 Route::get('/sitemap/legal-sitemap.xml', [FrontendController::class, 'legalSitemap'])->name('sitemap.legal');
